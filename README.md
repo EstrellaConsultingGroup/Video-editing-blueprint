@@ -31,10 +31,10 @@ bash video-editing-blueprint/install.sh
 ```
 
 The installer is safe to rerun. It:
-1. fetches the [effects skill](https://github.com/Vibha-Ramprakash/claude-video-effects) this builds on (face and body tracking, fonts, 51 single effects) and runs its setup;
-2. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility);
-3. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
-4. copies the 13 skills into `~/.claude/skills`.
+1. copies all 14 skills into `~/.claude/skills`: `effects`, `video-styles` and the 12 `style-*` skills;
+2. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
+3. runs the effects skill's setup (a Python environment with MediaPipe, OpenCV and Pillow);
+4. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility).
 
 Needs ffmpeg and Python 3.10+. The first transcription downloads a small Whisper model from Hugging Face.
 
@@ -42,6 +42,7 @@ Needs ffmpeg and Python 3.10+. The first transcription downloads a small Whisper
 
 ```
 skills/
+  effects/                 51 single effects + face/body tracking, fonts, models (bundled, MIT)
   video-styles/            hub skill: workflow, style picker, layer reference
     SKILL.md
     styles.json            the 12 style recipes
@@ -68,6 +69,6 @@ Rendering takes about 7x the video length on a laptop CPU at 1080p.
 
 ## Credits
 
-- Built on [claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects), fetched at install time and not redistributed here.
+- `skills/effects` is [claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) by Vibha Ramprakash (MIT licence), bundled unchanged at commit `60840ac`, the version these styles were tested against. Its fonts are under the SIL Open Font License, and its models under MIT (YuNet) and Apache 2.0 (MediaPipe Selfie Segmenter). The licence files are included in that folder. Use it on its own with `/effects`.
 - The style categories follow common creator editing genres. Every look here is an original implementation and doesn't copy any creator's or product's templates.
 - Preview frames use a public-domain NASA portrait and sample photos bundled with scikit-image. The test voice is a speech synthesiser, so a few captions in the reel contain mishears.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Creator-style edits for talking-head videos, built on top of the `effects` skill.
 
-  style.py list                                   the 12 styles
+  style.py list                                   the styles
   style.py prep  in.mp4 [--jumpcut]               transcribe (and optionally cut the pauses) -> in_cut.mp4
   style.py plan  <style> in.mp4 [options]         write an editable plan: in_<style>.json
   style.py render plan.json in.mp4 out.mp4        render (adds sound effects unless --no-sfx)
@@ -24,6 +24,14 @@ from fx import (effect, clamp, ease_out, ease_inout, ease_back, font, text_img, 
 
 fx.CARD_FX = tuple(fx.CARD_FX) + ('sk-photo', 'sk-cutaway')
 STYLES_JSON = os.path.join(os.path.dirname(HERE), 'styles.json')
+FONTS_DIR = os.path.join(os.path.dirname(HERE), 'fonts')  # OFL fonts from blotato/contentskills themes
+for _k, (_f, _w) in {'comic': ('Bangers-Regular.ttf', None), 'comicb': ('ComicNeue-Bold.ttf', None), 'chalk': ('Caveat-Variable.ttf', (700,)),
+                     'bebas': ('BebasNeue-Regular.ttf', None), 'elite': ('SpecialElite-Regular.ttf', None), 'spray': ('RubikSprayPaint-Regular.ttf', None),
+                     'stencil': ('BlackOpsOne-Regular.ttf', None), 'oldstd': ('OldStandardTT-Bold.ttf', None), 'orbit': ('Orbitron-Variable.ttf', (800,)),
+                     'techmono': ('ShareTechMono-Regular.ttf', None), 'tight': ('InterTight-Variable.ttf', (800,)), 'tightl': ('InterTight-Variable.ttf', (480,))}.items():
+    if os.path.exists(os.path.join(FONTS_DIR, _f)):
+        fx.FONT[_k] = os.path.join(FONTS_DIR, _f)
+        if _w: fx.WGHT[_k] = _w
 
 
 # ======================================================================
@@ -124,6 +132,17 @@ GRADES = {
     'clean':     dict(sat=1.06, con=1.05, lift=0.0, crush=0.0, warm=0.15, sh=(0, 0, 0), hi=(0, 0, 0)),
     'paper':     dict(sat=0.9, con=1.0, lift=0.04, crush=0.0, warm=0.55, sh=(0.01, 0.0, -0.01), hi=(0.03, 0.02, -0.02)),
     'mono':      dict(sat=0.0, con=1.2, lift=0.02, crush=0.0, warm=0.0, sh=(0, 0, 0), hi=(0, 0, 0)),
+    # looks rebuilt from the blotato/contentskills themes
+    'comic':     dict(sat=1.35, con=1.22, lift=0.0, crush=0.03, warm=0.15, sh=(0, 0, 0.02), hi=(0.02, 0.01, -0.02)),
+    'chalk':     dict(sat=0.9, con=1.04, lift=0.02, crush=0.0, warm=0.1, sh=(-0.02, 0.025, 0.0), hi=(0.01, 0.01, -0.01)),
+    'grunge':    dict(sat=0.55, con=1.32, lift=0.0, crush=0.05, warm=0.25, sh=(0.01, 0.0, -0.01), hi=(0.03, 0.02, -0.01)),
+    'horror':    dict(sat=0.35, con=1.18, lift=0.0, crush=0.07, warm=-0.7, sh=(-0.02, 0.02, 0.035), hi=(0.0, 0.01, 0.01)),
+    'archive':   dict(sat=0.0, con=1.28, lift=0.05, crush=0.02, warm=0.0, sh=(0, 0, 0.01), hi=(0.02, 0.015, 0.0)),
+    'scifi':     dict(sat=0.85, con=1.16, lift=0.0, crush=0.03, warm=-1.0, sh=(-0.03, 0.03, 0.06), hi=(0.0, 0.02, 0.03)),
+    'glass':     dict(sat=1.05, con=1.06, lift=0.02, crush=0.0, warm=-0.15, sh=(0, 0, 0.01), hi=(0.01, 0.01, 0.01)),
+    'fashion':   dict(sat=0.82, con=1.14, lift=0.0, crush=0.02, warm=0.05, sh=(0, 0, 0), hi=(0.01, 0.01, 0.0)),
+    'airy':      dict(sat=0.95, con=0.93, lift=0.06, crush=0.0, warm=0.35, sh=(0.0, 0.02, 0.0), hi=(0.03, 0.025, 0.0)),
+    'minimal':   dict(sat=0.88, con=1.08, lift=0.0, crush=0.04, warm=0.0, sh=(0, 0, 0), hi=(0, 0, 0)),
 }
 LUMA = np.float32([0.299, 0.587, 0.114])
 
@@ -150,7 +169,7 @@ def apply_grade(img, p, amount=1.0):
     return o
 
 
-@effect('sk-grade', 'a colour grade for the whole clip (look=retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono)')
+@effect('sk-grade', 'a colour grade for the whole clip (look=retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono, comic, chalk, grunge, horror, archive, scifi, glass, fashion, airy, minimal)')
 def sk_grade(c, e):
     p = GRADES.get(e.o.get('look', 'clean'), GRADES['clean'])
     c.img = apply_grade(c.img, p, float(e.o.get('amount', 1.0)) * clamp(c.lt / 0.2 if e.start > 0.05 else 1))
@@ -172,6 +191,18 @@ def sk_finish(c, e):
         g = cv2.resize(g, (W, H))[..., None] * leak
         lc = np.float32(col(o.get('leak_color'), (255, 140, 60))) / 255
         c.img = 1 - (1 - c.img) * (1 - g * lc)
+    ht = float(o.get('halftone', 0))
+    if ht:  # comic Ben-Day dots in the shadows
+        k = ('ht', W, H)
+        if k not in e.state:
+            sp = W / 95; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u, v = (xx + yy) * 0.7071 / sp, (xx - yy) * 0.7071 / sp
+            e.state[k] = (0.5 + 0.5 * np.cos(2 * np.pi * u) * np.cos(2 * np.pi * v)).astype(np.float32)
+        lum = c.img @ LUMA
+        c.img *= (1 - ht * np.clip((e.state[k] - lum * 1.25) * 3, 0, 1))[..., None]
+    fl = float(o.get('flicker', 0))
+    if fl:  # a failing lamp: random dips in brightness
+        rnd = random.Random(int(c.t * c.fps) // 2)
+        if rnd.random() < 0.14: c.img *= 1 - fl * rnd.uniform(0.3, 1.0)
     if o.get('scan'):
         k = ('scan', W, H)
         if k not in e.state:
@@ -234,6 +265,18 @@ CAP = {
     'hand':    dict(kind='hand', size=0.068, fill=(28, 28, 32), hl=(205, 40, 56), stroke=0, upper=False, words=4, tape=True, shadow=0),
     'sticker': dict(kind='bold', size=0.078, fill=(255, 255, 255), hl=(255, 226, 60), stroke=0.16, stroke_fill=(255, 64, 129), upper=True, words=3, grow=1.15, shadow=6, tilt=True),
     'mono':    dict(kind='mono', size=0.052, fill=(235, 240, 245), hl=(80, 220, 255), stroke=0, upper=False, words=5, box=(14, 16, 20, 225), shadow=0),
+    # styles rebuilt from the blotato/contentskills themes
+    'comic':   dict(kind='comicb', size=0.062, fill=(22, 18, 28), hl=(226, 36, 44), stroke=0, upper=True, words=4, box=(255, 246, 205, 255), outline=(22, 18, 28), hard=True, radius=0.12, shadow=0, grow=1.08),
+    'chalk':   dict(kind='chalk', size=0.09, fill=(245, 242, 230), hl=(247, 217, 91), stroke=0, upper=False, words=4, box=(31, 58, 48, 235), shadow=0, grow=1.06),
+    'grunge':  dict(kind='anton', size=0.09, fill=(11, 10, 9), hl=(242, 68, 15), stroke=0, upper=True, words=3, tape=True, tape_color=(236, 230, 216), shadow=0, tilt=True),
+    'horror':  dict(scrim=0.5, kind='bebas', size=0.078, fill=(233, 230, 223), hl=(224, 85, 107), stroke=0, upper=True, words=4, shadow=10),
+    'archive': dict(kind='bebas', size=0.076, fill=(245, 242, 235), hl=(232, 190, 110), stroke=0, upper=True, words=5, box=(11, 16, 23, 235), radius=0.06, shadow=0),
+    'hud':     dict(kind='techmono', size=0.056, fill=(233, 252, 255), hl=(62, 240, 255), stroke=0, upper=True, words=4, box=(4, 7, 12, 210), outline=(62, 240, 255), radius=0.1, shadow=0),
+    'glass':   dict(kind='tight', size=0.064, fill=(10, 15, 28), hl=(61, 123, 255), stroke=0, upper=False, words=4, box=(255, 255, 255, 150), frost=True, radius=0.5, shadow=0),
+    'fashion': dict(kind='montb', size=0.105, fill=(255, 255, 255), hl=(255, 255, 255), stroke=0, upper=True, words=1, one=True, shadow=8),
+    'lifestyle': dict(kind='tight', size=0.068, fill=(43, 34, 28), hl=(216, 105, 74), stroke=0, upper=False, words=4, box=(245, 248, 233, 240), radius=0.6, shadow=6),
+    'minimal': dict(scrim=0.35, kind='tightl', size=0.058, fill=(205, 205, 208), hl=(255, 255, 255), stroke=0, upper=False, words=7, reveal=True, shadow=8, sentence=True),
+    'ransom':  dict(kind='bold', size=0.072, fill=(0, 0, 0), hl=(0, 0, 0), words=3, upper=True, ransom=True),
 }
 
 
@@ -284,11 +327,15 @@ def render_caption(tokens, cfg, W, nchars=None):
                 tp = tape_strip(bx1 - bx0, by1 - by0, color=tuple(cfg.get('tape_color', (255, 226, 77))), alpha=235, seed=li + len(tokens))
                 im.alpha_composite(tp, (int(bx0), int(by0)))
             else:
-                d.rounded_rectangle([bx0, by0, bx1, by1], int(S * 0.28), fill=tuple(cfg['box']))
+                r = int(S * cfg.get('radius', 0.28)); r = min(r, int((by1 - by0) / 2))
+                if cfg.get('hard'): d.rounded_rectangle([bx0 + S * 0.1, by0 + S * 0.12, bx1 + S * 0.1, by1 + S * 0.12], r, fill=tuple(cfg.get('outline', (0, 0, 0))) + (255,))
+                d.rounded_rectangle([bx0, by0, bx1, by1], r, fill=tuple(cfg['box']),
+                                    outline=tuple(cfg['outline']) + (255,) if cfg.get('outline') else None, width=max(2, int(S * 0.07)) if cfg.get('outline') else 0)
         ty = y + (lh - (asc + desc)) / 2
         for i in ln:
             t, st = tokens[i]; sz = sizes[i]; ff = font(kind, sz)
             if shown <= 0: break
+            if st == 0 and cfg.get('reveal'): x += widths[i] + space; continue
             if len(t) > shown: t = t[:shown]
             shown -= len(t) + 1
             fill = cfg['hl'] if st == 1 else cfg['fill']
@@ -304,7 +351,51 @@ def render_caption(tokens, cfg, W, nchars=None):
     return im
 
 
-@effect('sk-captions', 'burned-in captions synced to your words (style=pop, clean, box, type, serif, hand, sticker, mono)')
+RANSOM_TILES = [((243, 234, 218), (43, 33, 24)), ((43, 33, 24), (243, 234, 218)), ((242, 69, 45), (255, 255, 255)), ((255, 214, 10), (22, 18, 28)),
+                ((250, 250, 250), (242, 69, 45)), ((143, 182, 220), (22, 18, 28))]
+RANSOM_FONTS = ['anton', 'bold', 'didoneb', 'mono', 'comic', 'stencil', 'bebas']
+
+
+def render_ransom(tokens, W, size=0.072, maxw=0.84):
+    """Collage captions: every word cut from a different magazine (its own paper tile, font and tilt)."""
+    S = int(W * size); tiles = []
+    for i, (t, st) in enumerate(tokens):
+        h = sum(map(ord, t)) + i
+        bg, fg = RANSOM_TILES[h % len(RANSOM_TILES)]; kind = RANSOM_FONTS[(h // 3) % len(RANSOM_FONTS)]
+        if kind not in fx.FONT: kind = 'anton'
+        sz = int(S * (1.12 if st == 1 else 1.0))
+        ti = text_img(t, sz, kind, fill=fg)
+        tile = Image.new('RGBA', (ti.width + int(sz * 0.2), ti.height + int(sz * 0.1)), bg + (255,))
+        tile.putalpha(torn_mask(tile.width, tile.height, (2, 2, 2, 2), max(2, sz * 0.04), seed=h))
+        tile.alpha_composite(ti, (int(sz * 0.1), int(sz * 0.05)))
+        tiles.append(tile.rotate(((h % 9) - 4) * 1.4, Image.BICUBIC, expand=True))
+    lines, cur, cw, gap = [], [], 0, int(S * 0.08)
+    for tl in tiles:
+        if cur and cw + gap + tl.width > W * maxw: lines.append(cur); cur, cw = [], 0
+        cw += (gap if cur else 0) + tl.width; cur.append(tl)
+    if cur: lines.append(cur)
+    lw = [sum(t.width for t in ln) + gap * (len(ln) - 1) for ln in lines]; lh = [max(t.height for t in ln) for ln in lines]
+    im = Image.new('RGBA', (max(lw) + 8, sum(lh) + 8), (0, 0, 0, 0)); y = 4
+    for ln, w_, h_ in zip(lines, lw, lh):
+        x = (im.width - w_) // 2
+        for t in ln: im.alpha_composite(t, (x, y + (h_ - t.height) // 2)); x += t.width + gap
+        y += h_
+    return shadowed(im, blur=max(4, S // 10), dy=max(3, S // 14), alpha=140)
+
+
+def frost(c, im, cx, cy, sigma=0.022, lift=0.0):
+    """Frosted glass: blur the picture under the opaque part of `im` (placed centred on cx, cy)."""
+    a = np.asarray(im.split()[3], np.float32) / 255
+    h, w = a.shape; x0, y0 = int(cx - w / 2), int(cy - h / 2)
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(c.W, x0 + w), min(c.H, y0 + h)
+    if X1 <= X0 or Y1 <= Y0: return
+    reg = c.img[Y0:Y1, X0:X1]; m = (a[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0] > 0.2).astype(np.float32)[..., None]
+    b = cv2.GaussianBlur(reg, (0, 0), c.W * sigma)
+    if lift: b = b + (1 - b) * lift
+    c.img[Y0:Y1, X0:X1] = reg * (1 - m) + b * m
+
+
+@effect('sk-captions', 'burned-in captions synced to your words (style=pop, clean, box, type, serif, hand, sticker, mono, comic, chalk, grunge, horror, archive, hud, glass, fashion, lifestyle, minimal, ransom; hide=[[t0,t1],...])')
 def sk_captions(c, e):
     cfg = cached(e, 'cfg', lambda: {**CAP.get(e.o.get('style', 'pop'), CAP['pop']), **({'hl': col(e.o['color'])} if e.o.get('color') else {}),
                                      **({'scale': float(e.o['scale'])} if e.o.get('scale') else {})})
@@ -317,13 +408,22 @@ def sk_captions(c, e):
             out.append((g[0]['s'] - 0.04, min(nxt - 0.02, g[-1]['e'] + 0.6), g))
         return out
     gs = cached(e, 'groups', mk); t = c.t
+    if any(float(h0) <= t < float(h1) for h0, h1 in e.o.get('hide', [])): return
     gi = next((i for i, (a, b, _) in enumerate(gs) if a <= t < b), None)
     if gi is None: return
     a, b, g = gs[gi]
     act = max([j for j, w in enumerate(g) if w['s'] <= t] or [0])
     upper, lower = cfg.get('upper'), cfg.get('lower')
     words = [clean_word(w['w'], upper, lower, keep_punct=cfg.get('type') or cfg.get('sentence')) for w in g]
-    if cfg.get('type'):
+    if cfg.get('ransom'):
+        im = cached(e, (gi, act), lambda: render_ransom([(x, 1 if j == act else 2) for j, x in enumerate(words) if j <= act], c.W, cfg['size'] * cfg.get('scale', 1)))
+    elif cfg.get('one'):  # one word at a time, letters coming out of a soft blur
+        w = g[act]; cw = words[act]; p = clamp((t - w['s']) / 0.22); n = max(1, int(math.ceil(len(cw) * p))); bl = int((1 - p) * 4)
+        def mk1():
+            im1 = render_caption([(cw, 1)], cfg, c.W, nchars=n)
+            return im1.filter(ImageFilter.GaussianBlur(bl * c.W / 540)) if bl else im1
+        im = cached(e, (gi, act, n, bl), mk1)
+    elif cfg.get('type'):
         done = sum(len(x) + 1 for x in words[:act]); cw = words[act]; w = g[act]
         frac = clamp((t - w['s']) / max(0.08, (w['e'] - w['s']) * 0.7))
         n = done + int(math.ceil(len(cw) * frac))
@@ -343,6 +443,7 @@ def sk_captions(c, e):
         hh = int(c.H * 0.2); y0 = int(y - hh / 2); prof = cached(e, ('scrim', hh), lambda: (np.sin(np.linspace(0, math.pi, hh)) ** 1.5).astype(np.float32))
         a0, a1 = max(0, y0), min(c.H, y0 + hh)
         if a1 > a0: c.img[a0:a1] *= (1 - prof[a0 - y0:a1 - y0] * cfg['scrim'] * clamp((t - a) / 0.15 + 0.6))[:, None, None]
+    if cfg.get('frost') and al > 0.5: frost(c, im, c.W / 2, y, lift=0.12)
     place(c, im, c.W / 2, y + (1 - k) * c.H * 0.012 * (0 if sc != 1 else 1), sc, rot, al, guard=True)
     # sticky one-time evals in e.state can grow large in long videos: drop old groups
     if len(e.state) > 400:
@@ -418,14 +519,11 @@ def sk_sticker(c, e):
     kind = e.o.get('kind', 'star'); S = c.W * float(e.o.get('size', 0.2))
     clr = col(e.o.get('color'), STICKER_COLORS[hash(kind) % len(STICKER_COLORS)])
     im = cached(e, 'im', lambda: make_sticker(kind, S, clr, e.o.get('text'), int(e.start * 10)))
-    side = e.o.get('side', 'right')
-    if 'x' in e.o: x = float(e.o['x']) * c.W
-    else: x = c.fx + (1 if side == 'right' else -1) * c.fw * float(e.o.get('dx', 1.25))
-    y = float(e.o['y']) * c.H if 'y' in e.o else c.fy - c.fw * float(e.o.get('dy', 0.55))
-    x = clamp(x, im.width * 0.5, c.W - im.width * 0.5)
+    x, y, sgn, sc = beside_head(c, e, im.width, im.height)
+    if 'y' not in e.o: y = c.fy - c.fw * float(e.o.get('dy', 0.55))
     k = ease_back(c.lt / 0.25); wob = math.sin(c.lt * 6) * 4 * (1 - clamp(c.lt / 1.2))
-    rot = float(e.o.get('rot', (12 if side == 'right' else -12))) + wob
-    place(c, im, x, y, max(0.01, k), rot, fade_io(c, e, 0.02, 0.15), guard=True)
+    rot = float(e.o.get('rot', 12 * sgn)) + wob
+    place(c, im, x, y, max(0.01, sc * k), rot, fade_io(c, e, 0.02, 0.15), guard=True)
 
 
 @effect('sk-photo', 'a polaroid of your photo pops into the frame (images, index, caption, side, tape)')
@@ -481,14 +579,44 @@ def sk_cutaway(c, e):
 # ======================================================================
 # motion type, notifications, callouts, wipes
 # ======================================================================
-@effect('sk-kinetic', 'one big word slams in (behind you by default) with a motion blur (text, color, pos=behind|front|low)')
+def kinetic_letters(c, e, txt, clr, kind, mode):
+    S = int(c.W * float(e.o.get('size', 0.3))); f = font(kind, S)
+    if f.getlength(txt) > c.W * 0.84: S = int(S * c.W * 0.84 / f.getlength(txt)); f = font(kind, S)
+    n = len(txt); order = list(range(n))
+    if mode == 'random': random.Random(sum(map(ord, txt))).shuffle(order)
+    m = int(clamp(c.lt / max(0.05, 0.045 * n)) * n + 0.999)
+    vis = frozenset(order[:m])
+    def mk():
+        sp = S * float(e.o.get('tracking', 0.06)); w = sum(f.getlength(ch) for ch in txt) + sp * (n - 1)
+        bb = f.getbbox('A'); im = Image.new('RGBA', (int(w + S * 0.4), int(bb[3] + S * 0.3)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = S * 0.2
+        for i, ch in enumerate(txt):
+            if i in vis: d.text((x, S * 0.1), ch, font=f, fill=clr + (255,))
+            x += f.getlength(ch) + sp
+        return shadowed(im, max(4, S // 14), max(2, S // 24), 140)
+    im = cached(e, ('L', vis), mk)
+    out = clamp((c.lt - (e.d - 0.3)) / 0.3)
+    if out > 0: im = im.resize((im.width, int(im.height * (1 + 2.5 * out ** 2))), Image.BILINEAR)
+    pos = e.o.get('pos', 'behind')
+    y = above_head(c, im.height) if pos == 'behind' else (c.H * 0.72 if pos == 'low' else c.H * 0.5)
+    if 'y' in e.o: y = float(e.o['y']) * c.H
+    y = max(y, c.H * SAFE_TOP + im.height / 2)
+    place(c, im, c.W / 2, y, 1, 0, clamp(c.lt / 0.05) * (1 - out), behind=pos == 'behind', guard=pos != 'behind')
+
+
+@effect('sk-kinetic', 'one big word slams in (behind you by default) with a motion blur (text, color, pos=behind|front|low, y=0-1, font, size, stroke=colour, reveal=stagger|random)')
 def sk_kinetic(c, e):
     txt = str(e.o.get('text', 'WOW')).upper(); clr = col(e.o.get('color'), (250, 244, 230))
     kind = e.o.get('font', 'anton')
-    im = cached(e, 'im', lambda: fit_text(txt, c.W * 0.84, kind, int(c.W * float(e.o.get('size', 0.42))), fill=clr, shadow=10))
+    stroke = e.o.get('stroke'); rv = e.o.get('reveal')
+    if rv:  # letters switch on one by one (stagger) or in random order, then leave as vertical streaks
+        return kinetic_letters(c, e, txt, clr, kind, rv)
+    im = cached(e, 'im', lambda: fit_text(txt, c.W * 0.84, kind, int(c.W * float(e.o.get('size', 0.42))), fill=clr, shadow=10,
+                                          **({'stroke': max(2, int(c.W * 0.008)), 'stroke_fill': col(stroke)} if stroke else {})))
     p = ease_out(c.lt / 0.2); s = 1.55 - 0.55 * p + 0.04 * (c.lt / e.d)
     pos = e.o.get('pos', 'behind')
     y = above_head(c, im.height) if pos == 'behind' else (c.H * 0.72 if pos == 'low' else c.H * 0.5)
+    if 'y' in e.o: y = float(e.o['y']) * c.H
+    y = max(y, c.H * SAFE_TOP + im.height * s / 2)  # keep the word under the app's top bar
     al = fade_io(c, e, 0.06, 0.15)
     behind = pos == 'behind'
     if p < 1:
@@ -603,7 +731,7 @@ def spaced(s, size, kind, fill, sp):
     return fx.tracked(s, size, kind, tuple(fill), sp)
 
 
-@effect('sk-frame', 'a frame over the whole video (kind=paper, retro, vhs, editorial, tech, progress)')
+@effect('sk-frame', 'a frame over the whole video (kind=paper, retro, vhs, editorial, tech, progress, hud, chalk, grunge, archive)')
 def sk_frame(c, e):
     kind = e.o.get('kind', 'paper'); W, H = c.W, c.H; S = W / 1080
     if kind == 'paper':
@@ -668,6 +796,8 @@ def sk_frame(c, e):
         fr = int((c.t % 1) * c.fps)
         tc = text_img(f'{int(c.t // 3600):02d}:{int(c.t // 60) % 60:02d}:{int(c.t) % 60:02d}:{fr:02d}', int(W * 0.032), 'mono', fill=(255, 255, 255))
         comp(c, tc, W * 0.93 - tc.width, W * 0.065)
+    elif kind in ('hud', 'chalk', 'grunge', 'archive'):
+        _frame_extra(c, e, kind)
     elif kind == 'progress':
         total = float(e.o.get('total', e.end)) or 1
         h = max(4, int(H * 0.006)); w = int(W * clamp(c.t / total))
@@ -689,6 +819,194 @@ def sk_lower_third(c, e):
         return im
     im = cached(e, 'im', mk); k = ease_out(c.lt / 0.45)
     comp(c, im, W * 0.07 - (1 - k) * W * 0.05, H * float(e.o.get('y', 0.085)), fade_io(c, e, 0.3, 0.3), guard=True)
+
+
+# ======================================================================
+# layers rebuilt from the blotato/contentskills themes
+# ======================================================================
+def beside_head(c, e, w, h, dx=0.95):
+    """Centre for a graphic of size w x h beside the head, on the side with room (shrunk to fit). Returns x, y, sign, scale."""
+    m = c.W * 0.035; gap = c.fw * 0.62
+    room = {1: c.W - m - (c.fx + gap), -1: (c.fx - gap) - m}
+    want = 1 if e.o.get('side', 'right') == 'right' else -1
+    sgn = want if room[want] >= w * 0.8 or room[want] >= room[-want] else -want
+    sc = clamp(room[sgn] / w, 0.55, 1.0)
+    if 'x' in e.o: x, sc = float(e.o['x']) * c.W, 1.0
+    else: x = c.fx + sgn * (gap + w * sc / 2)
+    y = float(e.o['y']) * c.H if 'y' in e.o else c.fy - c.fw * float(e.o.get('dy', 0.45))
+    x = clamp(x, w * sc * 0.5 + m, c.W - m - w * sc * 0.5)
+    return x, clamp(y, c.H * SAFE_TOP + h * sc * 0.5, c.H * 0.76 - h * sc * 0.5), sgn, sc
+
+
+@effect('sk-burst', 'a comic-book burst with a shouted word pops in beside your head (text, color, side, size)')
+def sk_burst(c, e):
+    txt = str(e.o.get('text', 'POW')).upper(); clr = col(e.o.get('color'), (255, 214, 30)); ink = (22, 18, 28)
+    def mk():
+        S = int(c.W * float(e.o.get('size', 0.34))); im = Image.new('RGBA', (S, int(S * 0.86)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        rnd = random.Random(sum(map(ord, txt))); n = 13; cx, cy = S / 2, im.height / 2; pts = []
+        for i in range(n * 2):
+            a = math.pi * 2 * i / (n * 2) + 0.1; r = 0.47 if i % 2 == 0 else rnd.uniform(0.29, 0.35)
+            pts.append((cx + S * r * math.cos(a), cy + S * r * 0.8 * math.sin(a)))
+        d.polygon([(x + S * 0.03, y + S * 0.035) for x, y in pts], fill=ink + (255,))
+        d.polygon(pts, fill=clr + (255,)); d.line(pts + pts[:1], fill=ink + (255,), width=max(3, S // 55), joint='curve')
+        t = fit_text(txt, S * 0.56, 'comic' if 'comic' in fx.FONT else 'anton', int(S * 0.3), fill=(226, 36, 44), stroke=max(2, S // 70), stroke_fill=ink)
+        im.alpha_composite(t, (int(cx - t.width / 2), int(cy - t.height / 2)))
+        return im
+    im = cached(e, 'im', mk); x, y, sgn, sc = beside_head(c, e, im.width, im.height)
+    k = ease_back(c.lt / 0.18); boil = math.sin(c.t * 25) * 1.5
+    place(c, im, x, y, max(0.01, sc * k * (1 + 0.02 * math.sin(c.lt * 9))), sgn * 8 + boil, fade_io(c, e, 0.02, 0.12), guard=True)
+
+
+@effect('sk-stamp', 'a rubber stamp slams onto the frame (text, color, side, x, y, rot)')
+def sk_stamp(c, e):
+    txt = str(e.o.get('text', 'APPROVED')).upper(); clr = col(e.o.get('color'), (242, 68, 15))
+    def mk():
+        S = int(c.W * float(e.o.get('size', 0.075))); t = text_img(txt, S, 'stencil' if 'stencil' in fx.FONT else 'anton', fill=clr)
+        pad = int(S * 0.35); im = Image.new('RGBA', (t.width + 2 * pad, t.height + 2 * pad), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        lw = max(3, S // 10)
+        d.rectangle([lw, lw, im.width - lw, im.height - lw], outline=clr + (255,), width=lw)
+        d.rectangle([lw * 3, lw * 3, im.width - lw * 3, im.height - lw * 3], outline=clr + (255,), width=max(1, lw // 2))
+        im.alpha_composite(t, (pad, pad))
+        rng = np.random.default_rng(len(txt)); n = cv2.GaussianBlur(rng.random((im.height, im.width)).astype(np.float32), (0, 0), 1.6)
+        a = np.asarray(im.split()[3], np.float32) * (n > np.quantile(n, 0.22))
+        im.putalpha(Image.fromarray(a.astype(np.uint8)))
+        return im
+    im = cached(e, 'im', mk); x, y, sgn, sc = beside_head(c, e, im.width, im.height)
+    if 'y' not in e.o: y = clamp(c.fy + c.fw * 1.5, c.H * 0.3, c.H * 0.7)
+    k = clamp(c.lt / 0.12); s = sc * (1.7 - 0.7 * ease_out(k))
+    place(c, im, x, y, s, float(e.o.get('rot', -sgn * 9)), clamp(c.lt / 0.05) * fade_io(c, e, 0, 0.15) * 0.92, guard=True)
+
+
+def card_bg(kind, w, h, r):
+    if kind == 'glass': return rrect(w, h, r, (255, 255, 255, 120), outline=(255, 255, 255, 230), width=3)
+    if kind == 'dark': return rrect(w, h, r, (22, 22, 24, 235))
+    if kind == 'comic':
+        im = Image.new('RGBA', (int(w + 14), int(h + 16)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rectangle([12, 14, w + 12, h + 14], fill=(22, 18, 28, 255)); d.rectangle([0, 0, w, h], fill=(255, 246, 205, 255), outline=(22, 18, 28, 255), width=5)
+        return im
+    pt = paper_tex(int(w), int(h), (246, 240, 226), seed=int(w) % 17, amount=6); pt.putalpha(torn_mask(int(w), int(h), (2, 2, 2, 2), 5, seed=3)); return pt
+
+
+QUOTE_INK = {'glass': ((10, 15, 28), (61, 123, 255)), 'dark': ((245, 245, 244), (255, 214, 10)), 'comic': ((22, 18, 28), (226, 36, 44)), 'paper': ((43, 33, 24), (216, 105, 74))}
+
+
+@effect('sk-quote', 'a quote card with what you are saying slides up below your chin (text, by, theme=glass|dark|paper|comic, y)')
+def sk_quote(c, e):
+    th = e.o.get('theme', 'glass'); ink, acc = QUOTE_INK.get(th, QUOTE_INK['glass'])
+    def mk():
+        W = c.W; cw = int(W * 0.8); S = int(W * 0.052); kind = 'comicb' if th == 'comic' else ('tight' if 'tight' in fx.FONT else 'uib')
+        words = str(e.o.get('text', '')).split(); lines, cur = [], ''
+        for w in words:
+            if cur and font(kind, S).getlength(cur + ' ' + w) > cw - S * 1.6: lines.append(cur); cur = w
+            else: cur = (cur + ' ' + w).strip()
+        if cur: lines.append(cur)
+        lines = lines[:4]; lh = int(S * 1.22)
+        by = e.o.get('by'); h = int(S * 1.3 + lh * len(lines) + (S * 1.3 if by else 0) + S * 0.9)
+        card = card_bg(th, cw, h, S * 0.9); d = ImageDraw.Draw(card)
+        q = text_img('“', int(S * 1.8), 'didoneb', fill=acc); card.alpha_composite(q, (int(S * 0.5), int(-S * 0.25)))
+        for i, ln in enumerate(lines): d.text((S * 0.8, S * 1.25 + i * lh), ln, font=font(kind, S), fill=ink + (255,))
+        if by: d.text((S * 0.8, S * 1.25 + len(lines) * lh + S * 0.35), '— ' + str(by), font=font('uim', int(S * 0.62)), fill=ink + (200,))
+        return card if th == 'glass' else shadowed(card, 14, 8, 110)
+    im = cached(e, 'im', mk)
+    y = float(e.o['y']) * c.H if 'y' in e.o else clamp(c.fy + c.fw * 1.25 + im.height / 2, c.H * 0.45, c.H * 0.765 - im.height / 2)
+    k = ease_out(c.lt / 0.3); al = fade_io(c, e, 0.1, 0.2); yy = y + (1 - k) * c.H * 0.04
+    if th == 'glass' and al > 0.4: frost(c, im, c.W / 2, yy, lift=0.18)
+    place(c, im, c.W / 2, yy, 1, 0, al, guard=True)
+
+
+@effect('sk-card', 'fashion-film card: the shot shrinks to a clean card over a blurred, enlarged copy of itself (scale, radius)')
+def sk_card(c, e):
+    W, H = c.W, c.H; k = ease_inout(clamp(c.lt / 0.35)) * ease_inout(clamp((e.d - c.lt) / 0.35))
+    s = 1 - (1 - float(e.o.get('scale', 0.8))) * k
+    if s > 0.998: return
+    bg = cv2.resize(c.img[int(H * 0.12):int(H * 0.88), int(W * 0.12):int(W * 0.88)], (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    bg = cv2.resize(cv2.GaussianBlur(bg, (0, 0), W / 160), (W, H)) * (1 - 0.25 * k)
+    fw, fh = int(W * s), int(H * s); x0, y0 = (W - fw) // 2, (H - fh) // 2
+    def mk():
+        m = Image.new('L', (fw, fh), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, fw - 1, fh - 1], int(W * float(e.o.get('radius', 0.045))), fill=255)
+        return np.asarray(m, np.float32)[..., None] / 255
+    m = cached(e, ('m', fw), mk)
+    sh = np.zeros((H, W), np.float32); sh[y0 + int(W * 0.015):y0 + fh + int(W * 0.015), x0:x0 + fw] = 0.5
+    bg *= (1 - cv2.GaussianBlur(sh, (0, 0), W / 60))[..., None]
+    fg = cv2.resize(c.img, (fw, fh), interpolation=cv2.INTER_AREA)
+    bg[y0:y0 + fh, x0:x0 + fw] = fg * m + bg[y0:y0 + fh, x0:x0 + fw] * (1 - m)
+    c.img = bg.astype(np.float32)
+    mm = np.zeros_like(c.m); mm[y0:y0 + fh, x0:x0 + fw] = cv2.resize(c.m, (fw, fh)); c.m = mm
+    c.fx, c.fy, c.fw = x0 + c.fx * s, y0 + c.fy * s, c.fw * s
+
+
+def _frame_extra(c, e, kind):
+    """sk-frame kinds hud, chalk, grunge, archive."""
+    W, H = c.W, c.H; S = W / 1080
+    if kind == 'hud':
+        cy_ = (62, 240, 255)
+        def mk():
+            lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); m = W * 0.045; L = W * 0.1; lw = max(2, int(3 * S))
+            top, bot = H * SAFE_TOP + W * 0.01, H * 0.765
+            for (x, y, sx, sy) in ((m, top, 1, 1), (W - m, top, -1, 1), (m, bot, 1, -1), (W - m, bot, -1, -1)):
+                d.line([(x, y + sy * L), (x, y + sy * L * 0.25), (x + sx * L * 0.12, y), (x + sx * L, y)], fill=cy_ + (230,), width=lw)
+            for i in range(9): d.line([(W * 0.42 + i * W * 0.018, top), (W * 0.42 + i * W * 0.018, top + W * (0.012 if i % 4 else 0.024))], fill=cy_ + (200,), width=max(1, lw // 2))
+            lab = text_img(str(e.o.get('text', 'SYS.ONLINE  //  CH-01')).upper(), int(W * 0.026), 'techmono' if 'techmono' in fx.FONT else 'mono', fill=cy_)
+            lay.alpha_composite(lab, (int(m + W * 0.02), int(bot - lab.height - W * 0.012)))
+            glow = lay.filter(ImageFilter.GaussianBlur(6 * S)); return to_np(Image.alpha_composite(glow, lay))
+        comp(c, cached(e, 'lay', mk), 0, 0, clamp(c.lt / 0.4))
+        fr = int((c.t % 1) * c.fps)
+        tc = text_img(f'T+{int(c.t // 60):02d}:{int(c.t) % 60:02d}.{fr:02d}', int(W * 0.03), 'techmono' if 'techmono' in fx.FONT else 'mono', fill=cy_)
+        comp(c, tc, W * 0.955 - tc.width - W * 0.02, H * SAFE_TOP + W * 0.03)
+        ys = int((H * SAFE_TOP) + ((c.t * 0.35) % 1) * H * (0.765 - SAFE_TOP))
+        c.img[ys:ys + max(1, int(2 * S))] = c.img[ys:ys + max(1, int(2 * S))] * 0.6 + np.float32(cy_) / 255 * 0.4
+    elif kind == 'chalk':
+        def mk():
+            b = int(W * 0.04); pt = Image.new('RGBA', (W, H), (31, 58, 48, 255))
+            rng = np.random.default_rng(4); n = cv2.GaussianBlur(rng.normal(0, 1, (H // 6, W // 6)).astype(np.float32), (0, 0), 2)
+            n = cv2.resize(n, (W, H)); arr = np.clip(np.float32([31, 58, 48])[None, None] + n[..., None] * 10, 0, 255).astype(np.uint8)
+            pt = Image.fromarray(arr, 'RGB').convert('RGBA')
+            m = Image.new('L', (W, H), 255); ImageDraw.Draw(m).rounded_rectangle([b, b, W - b, H - b], int(W * 0.02), fill=0); pt.putalpha(m)
+            d = ImageDraw.Draw(pt); rnd = random.Random(2)
+            for _ in range(3):  # chalk lines around the board edge
+                o = b + rnd.uniform(-3, 3) * S
+                d.rounded_rectangle([o, o, W - o, H - o], int(W * 0.02), outline=(245, 242, 230, rnd.randint(60, 110)), width=max(1, int(2 * S)))
+            lab = e.o.get('text')
+            if lab:
+                t = fit_text(str(lab), W * 0.7, 'chalk' if 'chalk' in fx.FONT else 'hand', int(W * 0.06), fill=(245, 242, 230))
+                bx = Image.new('RGBA', (t.width + int(W * 0.04), t.height), (31, 58, 48, 235)); bx.alpha_composite(t, (int(W * 0.02), 0))
+                pt.alpha_composite(bx, (int((W - bx.width) / 2), int(H * 0.79)))
+            return to_np(shadowed(pt, int(8 * S), 0, 120))
+        lay = cached(e, 'lay', mk); comp(c, lay, (W - lay.shape[1]) / 2, (H - lay.shape[0]) / 2)
+    elif kind == 'grunge':
+        def mk():
+            lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ink = (11, 10, 9, 255)
+            for top in (True, False):
+                hh = int(H * (0.07 if top else 0.06)); band = Image.new('RGBA', (W, hh + int(W * 0.04)), ink)
+                band.putalpha(torn_mask(band.width, band.height, (-10, 0 if top else int(W * 0.04), -10, int(W * 0.04) if top else 0), W * 0.012, seed=7 if top else 8))
+                lay.alpha_composite(band, (0, 0 if top else H - band.height))
+            for i, (x, y, r) in enumerate(((W * 0.16, H * 0.075, -14), (W * 0.84, H * 0.935, 10))):
+                tp = tape_strip(W * 0.22, W * 0.06, color=(236, 230, 216), alpha=225, seed=i + 3).rotate(r, Image.BICUBIC, expand=True)
+                lay.alpha_composite(tp, (int(x - tp.width / 2), int(y - tp.height / 2)))
+            lab = e.o.get('text')
+            if lab:
+                t = text_img(str(lab).upper(), int(W * 0.04), 'stencil' if 'stencil' in fx.FONT else 'anton', fill=(185, 242, 39))
+                lay.alpha_composite(t, (int(W * 0.06), int(H * 0.955 - t.height / 2)))
+            return to_np(lay)
+        comp(c, cached(e, 'lay', mk), 0, 0)
+    elif kind == 'archive':
+        rnd = random.Random(int(c.t * c.fps)); dx, dy = rnd.uniform(-1.5, 1.5) * S, rnd.uniform(-2, 2) * S  # gate weave
+        c.img = cv2.warpAffine(c.img, np.float32([[1, 0, dx], [0, 1, dy]]), (W, H), borderMode=cv2.BORDER_REFLECT)
+        def mk():
+            lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            m = Image.new('L', (W, H), 255); ImageDraw.Draw(m).rounded_rectangle([int(W * 0.03), int(W * 0.03), W - int(W * 0.03), H - int(W * 0.03)], int(W * 0.035), fill=0)
+            edge = Image.new('RGBA', (W, H), (8, 10, 14, 255)); edge.putalpha(m.filter(ImageFilter.GaussianBlur(3 * S))); lay.alpha_composite(edge)
+            lab = str(e.o.get('text', 'FROM THE ARCHIVE')).upper(); date = str(e.o.get('date', '') or '')
+            t = text_img(lab, int(W * 0.04), 'bebas' if 'bebas' in fx.FONT else 'anton', fill=(245, 242, 235))
+            x0, y0 = int(W * 0.07), int(H * 0.125)
+            d.rectangle([x0 - W * 0.015, y0 + t.height * 0.72, x0 + t.width + W * 0.02, y0 + t.height * 0.95], fill=(168, 30, 45, 235))
+            lay.alpha_composite(t, (x0, y0))
+            if date:
+                dt = text_img(date, int(W * 0.032), 'elite' if 'elite' in fx.FONT else 'mono', fill=(245, 242, 235))
+                bx = rrect(dt.width + W * 0.02, dt.height, 4, (11, 16, 23, 235)); bx.alpha_composite(dt, (int(W * 0.01), 0))
+                lay.alpha_composite(bx, (x0, int(y0 + t.height * 1.05)))
+            return to_np(lay)
+        comp(c, cached(e, 'lay', mk), 0, 0)
 
 
 # ======================================================================
@@ -739,7 +1057,8 @@ def synth(kind, rng):
 
 
 DEFAULT_SFX = {'sk-sticker': 'pop', 'sk-photo': 'pop', 'sk-cutaway': 'whoosh', 'sk-wipe': 'whoosh', 'sk-kinetic': 'thump',
-               'sk-callout': 'click', 'sk-flash': 'shutter', 'sk-hook': 'pop'}
+               'sk-callout': 'click', 'sk-flash': 'shutter', 'sk-hook': 'pop',
+               'sk-burst': 'pop', 'sk-stamp': 'thump', 'sk-quote': 'whoosh', 'sk-card': 'whoosh'}
 
 
 def sfx_events(plan):
@@ -753,7 +1072,12 @@ def sfx_events(plan):
     return ev
 
 
-def mix_sfx(video, events, dst, gain=0.6):
+SAFE_TOP = 220 / 1920  # TikTok / Reels / Shorts top bar (safe zone from blotato/contentskills, MIT)
+
+
+def mix_sfx(video, events, dst, gain=0.6, lufs=-14.0):
+    """House mix: the voice is normalised to `lufs` (TikTok/Reels level, 0 = leave as is), effects sit under it,
+    and a limiter keeps the true peak under -1 dBFS."""
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], capture_output=True, text=True).stdout.strip())
     track = np.zeros(int(SR * (dur + 1)), np.float64); rng = np.random.default_rng(5); cache = {}
     for t, kind, g in events:
@@ -767,7 +1091,18 @@ def mix_sfx(video, events, dst, gain=0.6):
     has_a = bool(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', video],
                                 capture_output=True, text=True).stdout.strip())
     if has_a:
-        fc = ['-filter_complex', '[0:a][1:a]amix=inputs=2:normalize=0:duration=first[a]', '-map', '0:v', '-map', '[a]']
+        norm = ''
+        if lufs:  # two-pass loudnorm: measure first, then level exactly
+            r = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-i', video, '-vn', '-af', f'loudnorm=I={lufs}:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+                               capture_output=True, text=True).stderr
+            try:
+                m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
+                norm = (f"loudnorm=I={lufs}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+                        f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000,")
+            except (ValueError, KeyError):
+                norm = f'loudnorm=I={lufs}:TP=-1.5:LRA=11,aresample=48000,'
+        fc = ['-filter_complex', f'[0:a]{norm}anull[v];[v][1:a]amix=inputs=2:normalize=0:duration=first,'
+              'alimiter=limit=0.89:level=0[a]', '-map', '0:v', '-map', '[a]']
     else:
         fc = ['-map', '0:v', '-map', '1:a', '-shortest']
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, *fc, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', dst], check=True)
@@ -890,7 +1225,7 @@ def build_plan(style, video, a):
     sents = sentences(words); emp = emphasis(words, gap=float(R.get('emphasis_gap', 3.0)))
     imgs = os.path.abspath(a.images) if a.images else None
     END = round(dur, 2)
-    P = []; notes = set()
+    P = []; notes = set(); hide = []
     # 1. camera
     cam = R.get('camera')
     if cam == 'alternate':
@@ -899,6 +1234,9 @@ def build_plan(style, video, a):
     elif cam == 'push':
         for i, s in enumerate(sents):
             P.append(fx_('sk-punch', s[0]['s'] - 0.1, (sents[i + 1][0]['s'] - 0.1) if i + 1 < len(sents) else END, zoom=R.get('zoom', 1.08), mode='smooth'))
+    elif cam == 'card':  # fashion: every other sentence shrinks to a card over its own blurred copy
+        for i, s in enumerate(sents):
+            if i % 2 == 1: P.append(fx_('sk-card', s[0]['s'] - 0.12, s[-1]['e'] + 0.2, scale=R.get('card_scale', 0.8), sfx_at=-0.1, sfx_gain=0.6))
     elif cam == 'gentle':
         for i, s in enumerate(sents):
             if i % 2 == 1: P.append(fx_('sk-punch', s[0]['s'] - 0.05, s[-1]['e'] + 0.2, zoom=R.get('zoom', 1.07), mode='snap', sfx=R.get('punch_sfx')))
@@ -910,7 +1248,9 @@ def build_plan(style, video, a):
         top = sorted(emp, key=lambda i: -len(words[i]['w']))[:max(1, int(R.get('behind_count', 2)))]
         for j, i in enumerate(sorted(top)):
             w = words[i]; txt = clean_word(w['w'], True); used.add(w['s'] - 0.05)
-            if beh == 'kinetic': P.append(fx_('sk-kinetic', w['s'] - 0.03, w['s'] + 1.6, text=txt, color=R.get('accent')))
+            if beh == 'kinetic': P.append(fx_('sk-kinetic', w['s'] - 0.03, w['s'] + float(R.get('kinetic_len', 1.6)), text=txt, color=R.get('kinetic_color', R.get('accent')),
+                                              font=R.get('kinetic_font'), stroke=R.get('kinetic_stroke'), reveal=R.get('kinetic_reveal'), size=R.get('kinetic_size'),
+                                              sfx=R.get('kinetic_sfx', 'thump')))
             elif beh == 'backdrop-serif': P.append(fx_('backdrop-word', w['s'] - 0.05, w['s'] + 2.0, text=txt, font='serif', color=R.get('accent')))
             elif beh == 'crayon': P.append(fx_('crayon-write', w['s'] - 0.05, w['s'] + 1.8, text=txt))
     # 4. moments on emphasis words
@@ -939,7 +1279,21 @@ def build_plan(style, video, a):
             P.append(fx_('sk-callout', t0, t0 + 2.0, text=clean_word(w['w'], False).lower() + '()', side=side, color=R.get('accent')))
         elif kind == 'doodle':
             sk = ['arrow', 'doodle-star', 'doodle-circle'][j % 3]
-            P.append(fx_('sk-sticker', t0, t0 + 1.6, kind=sk, side=side, color=R.get('accent', '#d42a3c'), size=0.24))
+            P.append(fx_('sk-sticker', t0, t0 + 1.6, kind=sk, side=side, color=R.get('doodle_color', R.get('accent', '#d42a3c')), size=0.24))
+        elif kind == 'burst':
+            P.append(fx_('sk-burst', t0, t0 + 1.3, text=clean_word(w['w'], True), side=side, color=R.get('burst_color')))
+        elif kind == 'stamp':
+            P.append(fx_('sk-stamp', t0, t0 + 1.5, text=clean_word(w['w'], True), side=side, color=R.get('accent')))
+        elif kind == 'quote':
+            sn = next((x for x in sents if x[0]['s'] <= w['s'] <= x[-1]['e']), None)
+            if sn and len(sn) >= 3:
+                ws = sn
+                if len(ws) > 14:
+                    cut = [k for k, x in enumerate(sn[:13]) if x['w'].endswith(',') and k >= 3]
+                    ws = sn[:cut[-1] + 1] if cut else sn[:11]
+                q0, q1 = ws[0]['s'] - 0.1, ws[-1]['e'] + 0.5
+                P.append(fx_('sk-quote', q0, q1, text=' '.join(x['w'] for x in ws).rstrip(',;:'), theme=R.get('quote_theme', 'glass')))
+                hide.append([round(q0, 2), round(q1, 2)]); used.add(q0)
     # 5. transitions between sentences
     tr = R.get('transitions')
     if tr:
@@ -961,10 +1315,11 @@ def build_plan(style, video, a):
     if R.get('lower_third'):
         P.append(fx_('sk-lower-third', 0.4, min(END, 3.6), text=a.name or 'Your Name', sub=a.title or 'Creator'))
     if R.get('captions'):
-        P.append(fx_('sk-captions', min(3.2, END) if R.get('hook') else 0, END, words=wp, style=R['captions'], pos=R.get('caption_pos', 'low'), color=R.get('caption_color')))
+        P.append(fx_('sk-captions', min(3.2, END) if R.get('hook') else 0, END, words=wp, style=R['captions'], pos=R.get('caption_pos', 'low'), color=R.get('caption_color'),
+                     hide=hide or None))
     # 8. frame + finish
     if R.get('frame'):
-        P.append(fx_('sk-frame', 0, END, kind=R['frame'], title=a.title, handle=a.handle, text=a.label, total=END if R['frame'] == 'progress' else None,
+        P.append(fx_('sk-frame', 0, END, kind=R['frame'], title=a.title, handle=a.handle, text=a.label or R.get('frame_text'), total=END if R['frame'] == 'progress' else None,
                      color=R.get('accent') if R['frame'] == 'progress' else None))
     if R.get('progress') and R.get('frame') != 'progress':
         P.append(fx_('sk-frame', 0, END, kind='progress', total=END, color=R.get('accent')))
@@ -972,7 +1327,7 @@ def build_plan(style, video, a):
     return {'style': style, 'video': os.path.abspath(video), 'words': wp, 'notes': sorted(notes), 'effects': P}
 
 
-ORDER = ['sk-punch', 'lean-in', 'slow-push', 'locked-on', 'spotlight', 'sk-grade', 'sk-kinetic', 'backdrop-word', 'crayon-write', 'huge-strike', 'sk-cutaway']
+ORDER = ['sk-punch', 'sk-card', 'lean-in', 'slow-push', 'locked-on', 'spotlight', 'sk-grade', 'sk-kinetic', 'backdrop-word', 'crayon-write', 'huge-strike', 'sk-cutaway']
 TAIL = ['sk-wipe', 'sk-flash', 'sk-frame', 'sk-finish']
 
 
@@ -985,20 +1340,21 @@ def order_plan(eff):
     return sorted(eff, key=k)
 
 
-def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6):
+def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, lufs=-14.0):
     plan = json.load(open(plan_path)); eff = plan.get('effects', plan) if isinstance(plan, dict) else plan
     eff = order_plan(eff)
     tmpd = tempfile.mkdtemp(); tp = os.path.join(tmpd, 'plan.json'); json.dump({'effects': eff}, open(tp, 'w'))
-    out = dst if (still or not sfx) else os.path.join(tmpd, 'render.mp4')
+    out = dst if (still or not (sfx or lufs)) else os.path.join(tmpd, 'render.mp4')
     argv = ['fx.py', '--plan', tp, src, out, '--width', str(width)] + (['--still', still] if still else [])
     old = sys.argv; sys.argv = argv
     try: fx.main()
     finally: sys.argv = old
-    if not still and sfx:
-        ev = sfx_events(eff)
-        if ev: mix_sfx(out, ev, dst, sfx_gain); print(f'Added {len(ev)} sound effects.')
-        else: shutil.move(out, dst)
-        print('Finished:', dst)
+    if not still and (sfx or lufs):
+        ev = sfx_events(eff) if sfx else []
+        mix_sfx(out, ev, dst, sfx_gain, lufs)
+        if ev: print(f'Added {len(ev)} sound effects.')
+        if lufs: print(f'Voice levelled to {lufs:g} LUFS.')
+    if not still: print('Finished:', dst)
     shutil.rmtree(tmpd, ignore_errors=True)
 
 
@@ -1012,6 +1368,7 @@ def main():
     p.add_argument('--title'); p.add_argument('--handle'); p.add_argument('--name'); p.add_argument('--hook'); p.add_argument('--label'); p.add_argument('--out')
     p = sub.add_parser('render'); p.add_argument('plan'); p.add_argument('video'); p.add_argument('out'); p.add_argument('--still')
     p.add_argument('--width', type=int, default=1080); p.add_argument('--no-sfx', action='store_true'); p.add_argument('--sfx-gain', type=float, default=0.6)
+    p.add_argument('--lufs', type=float, default=-14, help='voice loudness target (TikTok/Reels: -14); 0 leaves the sound as it is')
     a = ap.parse_args()
     if a.cmd == 'list':
         for k, v in json.load(open(STYLES_JSON)).items(): print(f"{k:24s} {v['about']}")
@@ -1031,7 +1388,7 @@ def main():
             extra = d.get('text') or d.get('kind') or d.get('look') or d.get('style') or ''
             print(f"  {d['start']:6.2f}-{d['end']:6.2f}  {d['fx']:16s} {extra}")
     elif a.cmd == 'render':
-        render(a.plan, a.video, a.out, a.still, a.width, not a.no_sfx, a.sfx_gain)
+        render(a.plan, a.video, a.out, a.still, a.width, not a.no_sfx, a.sfx_gain, a.lufs)
     else:
         ap.print_help()
 

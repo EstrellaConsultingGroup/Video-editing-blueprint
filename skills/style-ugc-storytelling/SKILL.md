@@ -1,6 +1,6 @@
 ---
 name: style-ugc-storytelling
-description: Edit a talking-head video in the Ugc Storytelling style - native, authentic UGC: almost no grade, platform-style white box captions in sentence case, a hook box on top for the first 3 seconds. Nothing flashy. Use when the user asks for UGC, ad, testimonial, native TikTok look, authentic, raw, unpolished, "doesn't look edited", or types /style-ugc-storytelling.
+description: "Edit a talking-head video in the Ugc Storytelling style - native, authentic UGC: almost no grade, platform-style white box captions in sentence case, a hook box on top for the first 3 seconds. Nothing flashy. Use when the user asks for UGC, ad, testimonial, native TikTok look, authentic, raw, unpolished, \"doesn't look edited\", or types /style-ugc-storytelling."
 ---
 
 # Ugc Storytelling

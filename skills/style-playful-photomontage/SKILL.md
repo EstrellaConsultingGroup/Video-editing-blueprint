@@ -1,6 +1,6 @@
 ---
 name: style-playful-photomontage
-description: Edit a talking-head video in the Playful Photomontage style - bright, playful collage: polaroids of your photos pop in around you, die-cut stickers, bubbly outlined captions, snappy punch-ins. Use when the user asks for photomontage, collage, scrapbook-y photos popping in, playful, fun recap, lifestyle or travel edits with lots of pictures, or types /style-playful-photomontage.
+description: "Edit a talking-head video in the Playful Photomontage style - bright, playful collage: polaroids of your photos pop in around you, die-cut stickers, bubbly outlined captions, snappy punch-ins. Use when the user asks for photomontage, collage, scrapbook-y photos popping in, playful, fun recap, lifestyle or travel edits with lots of pictures, or types /style-playful-photomontage."
 ---
 
 # Playful Photomontage

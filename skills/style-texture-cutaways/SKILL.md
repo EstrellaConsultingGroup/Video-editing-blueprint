@@ -1,6 +1,6 @@
 ---
 name: style-texture-cutaways
-description: Edit a talking-head video in the Texture Cutaways style - tactile, filmic cutaways: heavy grain and dust, quick full-screen cutaways to your b-roll on key words, small clean captions, hard punch-ins. Use when the user asks for texture, cutaways, b-roll, filmic, grainy, documentary-ish storytelling, "cut to" shots, or types /style-texture-cutaways.
+description: "Edit a talking-head video in the Texture Cutaways style - tactile, filmic cutaways: heavy grain and dust, quick full-screen cutaways to your b-roll on key words, small clean captions, hard punch-ins. Use when the user asks for texture, cutaways, b-roll, filmic, grainy, documentary-ish storytelling, \"cut to\" shots, or types /style-texture-cutaways."
 ---
 
 # Texture Cutaways

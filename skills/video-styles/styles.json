@@ -222,5 +222,234 @@
    "grain": 0.015
   },
   "jumpcut": true
+ },
+ "comic-book": {
+  "about": "A printed comic page come to life: punchy saturated grade with Ben-Day halftone dots in the shadows, comic-lettered captions in cream boxes with hard black shadows, jagged POW bursts on key words, a shouted word behind you outlined in ink.",
+  "theme": "comic",
+  "grade": "comic",
+  "camera": "alternate",
+  "zoom": 1.14,
+  "punch_sfx": "whoosh",
+  "captions": "comic",
+  "behind": "kinetic",
+  "behind_count": 1,
+  "kinetic_font": "comic",
+  "kinetic_color": "#ffd61e",
+  "kinetic_stroke": "#16121c",
+  "moments": [
+   "burst"
+  ],
+  "emphasis_gap": 3.5,
+  "finish": {
+   "halftone": 0.35,
+   "vignette": 0.12
+  },
+  "jumpcut": true
+ },
+ "chalkboard-explainer": {
+  "about": "A classroom blackboard for fast explainers: you inside a green slate frame, captions chalked on the board in handwriting with yellow chalk for the word you're saying, chalk arrows and circles on key words.",
+  "theme": "chalkboard",
+  "grade": "chalk",
+  "camera": "gentle",
+  "zoom": 1.08,
+  "captions": "chalk",
+  "frame": "chalk",
+  "behind": "kinetic",
+  "behind_count": 1,
+  "kinetic_font": "chalk",
+  "kinetic_color": "#f7d95b",
+  "moments": [
+   "doodle"
+  ],
+  "doodle_color": "#f5f2e6",
+  "emphasis_gap": 3.5,
+  "finish": {
+   "grain": 0.03
+  }
+ },
+ "grunge-poster": {
+  "about": "A photocopied street poster: crushed, desaturated high-contrast footage, torn black paper edges with tape, black capitals on bone-paper strips, rubber stamps slammed onto key words, a spray-paint word behind you.",
+  "theme": "grunge",
+  "grade": "grunge",
+  "camera": "alternate",
+  "zoom": 1.15,
+  "punch_sfx": "thump",
+  "captions": "grunge",
+  "frame": "grunge",
+  "behind": "kinetic",
+  "behind_count": 1,
+  "kinetic_font": "spray",
+  "kinetic_color": "#f2440f",
+  "accent": "#f2440f",
+  "moments": [
+   "stamp"
+  ],
+  "emphasis_gap": 4.0,
+  "finish": {
+   "grain": 0.09,
+   "dust": true,
+   "vignette": 0.25
+  },
+  "jumpcut": true
+ },
+ "horror-story": {
+  "about": "A horror title sequence for scary stories and true crime: cold, nearly colourless footage, a failing lamp flicker, grain and scratches, small wide bone-white captions with the spoken word in rose red, giant letters that switch on in random order behind you.",
+  "theme": "horror",
+  "grade": "horror",
+  "camera": "push",
+  "zoom": 1.07,
+  "captions": "horror",
+  "behind": "kinetic",
+  "behind_count": 2,
+  "kinetic_font": "bebas",
+  "kinetic_color": "#e9e6df",
+  "kinetic_reveal": "random",
+  "kinetic_len": 2.2,
+  "kinetic_size": 0.3,
+  "kinetic_sfx": "riser",
+  "emphasis_gap": 5.0,
+  "finish": {
+   "grain": 0.07,
+   "vignette": 0.5,
+   "flicker": 0.35,
+   "dust": true
+  }
+ },
+ "archive-documentary": {
+  "about": "An archive documentary: silver black-and-white footage with gate weave, grain and dust, a film-gate edge, a 'from the archive' label with a crimson bar, condensed white captions on dark label bars, your b-roll as torn-paper cutaways.",
+  "theme": "historical",
+  "grade": "archive",
+  "camera": "push",
+  "zoom": 1.06,
+  "captions": "archive",
+  "frame": "archive",
+  "moments": [
+   "cutaway"
+  ],
+  "cutaway_mode": "torn",
+  "cutaway_len": 1.4,
+  "emphasis_gap": 5.0,
+  "finish": {
+   "grain": 0.08,
+   "dust": true,
+   "vignette": 0.35,
+   "flicker": 0.08
+  }
+ },
+ "sci-fi-hud": {
+  "about": "A sci-fi interface: cool teal grade, glowing cyan corner brackets, a timecode readout and a scanning line, mono captions in outlined dark plates, glowing words behind you, command chips typing out key words.",
+  "theme": "futuristic",
+  "grade": "scifi",
+  "camera": "gentle",
+  "zoom": 1.1,
+  "punch_sfx": "whoosh",
+  "captions": "hud",
+  "frame": "hud",
+  "behind": "kinetic",
+  "behind_count": 1,
+  "kinetic_font": "orbit",
+  "kinetic_color": "#3ef0ff",
+  "kinetic_reveal": "stagger",
+  "kinetic_size": 0.16,
+  "accent": "#3ef0ff",
+  "moments": [
+   "callout"
+  ],
+  "emphasis_gap": 3.5,
+  "finish": {
+   "scan": true,
+   "grain": 0.03,
+   "vignette": 0.3
+  }
+ },
+ "glass-pro": {
+  "about": "Polished frosted glass for professional talking heads: a clean bright grade, captions on frosted-glass pills that blur what's behind them, glass quote cards with your key line, gentle punch-ins and an azure progress bar.",
+  "theme": "glass",
+  "grade": "glass",
+  "camera": "gentle",
+  "zoom": 1.08,
+  "punch_sfx": "whoosh",
+  "captions": "glass",
+  "moments": [
+   "quote"
+  ],
+  "quote_theme": "glass",
+  "emphasis_gap": 7.0,
+  "progress": true,
+  "accent": "#3d7bff",
+  "finish": {
+   "vignette": 0.12
+  },
+  "jumpcut": true
+ },
+ "fashion-film": {
+  "about": "A fashion film where the footage carries everything: a crisp, slightly desaturated grade, one white word at a time coming out of a soft blur, and every other line the shot shrinks to a clean card over a blurred copy of itself.",
+  "theme": "fashion",
+  "grade": "fashion",
+  "camera": "card",
+  "captions": "fashion",
+  "caption_pos": "mid",
+  "finish": {
+   "grain": 0.03
+  }
+ },
+ "lifestyle-airy": {
+  "about": "A bright, airy lifestyle look: lifted warm grade, heavy dark captions on pale mint-cream paper pills with the spoken word in terracotta, your photos on paper mats and little pill labels on key words. Nothing slams.",
+  "theme": "lifestyle",
+  "grade": "airy",
+  "camera": "push",
+  "zoom": 1.05,
+  "captions": "lifestyle",
+  "moments": [
+   "photo",
+   "sticker"
+  ],
+  "stickers": [
+   "label",
+   "sparkle"
+  ],
+  "tape": false,
+  "emphasis_gap": 4.5,
+  "finish": {
+   "grain": 0.02
+  }
+ },
+ "minimal-launch": {
+  "about": "A quiet product-launch explainer: neutral, slightly dark grade with a vignette, one line of narration at the top revealed word by word, a slow push, and a dark quote card for the key line. Lots of room.",
+  "theme": "minimal",
+  "grade": "minimal",
+  "camera": "push",
+  "zoom": 1.06,
+  "captions": "minimal",
+  "caption_pos": "top",
+  "moments": [
+   "quote"
+  ],
+  "quote_theme": "dark",
+  "emphasis_gap": 9.0,
+  "finish": {
+   "vignette": 0.35,
+   "grain": 0.015
+  }
+ },
+ "ransom-collage": {
+  "about": "A hand-made magazine collage: warm paper grade, ransom-note captions with every word cut from a different magazine, taped polaroids of your photos, red marker doodles and torn-paper wipes between sentences.",
+  "theme": "collage",
+  "grade": "paper",
+  "camera": "gentle",
+  "zoom": 1.08,
+  "captions": "ransom",
+  "moments": [
+   "photo",
+   "doodle"
+  ],
+  "tape": true,
+  "accent": "#f2452d",
+  "transitions": "wipe",
+  "wipe": "paper",
+  "emphasis_gap": 3.5,
+  "finish": {
+   "grain": 0.04
+  }
  }
 }

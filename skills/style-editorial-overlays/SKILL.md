@@ -1,6 +1,6 @@
 ---
 name: style-editorial-overlays
-description: Edit a talking-head video in the Editorial Overlays style - magazine editorial: muted warm grade, thin rules with small-caps masthead and handle, an italic serif name title, serif captions, one huge serif word behind you. Use when the user asks for editorial, magazine, essay, elegant, minimal luxury, founder or brand content with serif type, or types /style-editorial-overlays.
+description: "Edit a talking-head video in the Editorial Overlays style - magazine editorial: muted warm grade, thin rules with small-caps masthead and handle, an italic serif name title, serif captions, one huge serif word behind you. Use when the user asks for editorial, magazine, essay, elegant, minimal luxury, founder or brand content with serif type, or types /style-editorial-overlays."
 ---
 
 # Editorial Overlays

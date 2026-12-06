@@ -1,6 +1,6 @@
 ---
 name: style-physical-notifications
-description: Edit a talking-head video in the Physical Notifications style - story told through notifications: each line you say drops in under your chin as a phone notification that bounces and stacks, with a ding. The cards carry the words, so no captions. Use when the user asks for notifications, texts, messages popping up, reminders, "texts I got", day-in-the-life, dialogue told as notifications, or types /style-physical-notifications.
+description: "Edit a talking-head video in the Physical Notifications style - story told through notifications: each line you say drops in under your chin as a phone notification that bounces and stacks, with a ding. The cards carry the words, so no captions. Use when the user asks for notifications, texts, messages popping up, reminders, \"texts I got\", day-in-the-life, dialogue told as notifications, or types /style-physical-notifications."
 ---
 
 # Physical Notifications

@@ -1,0 +1,2 @@
+{"description": "A dark rounded card under the chin where the number you say counts up, with a label under it",
+ "kind": "stat", "on": "number", "fills": {"value": "number", "label": "after"}, "hide_captions": true, "lead": 0.15, "sfx": "pop"}

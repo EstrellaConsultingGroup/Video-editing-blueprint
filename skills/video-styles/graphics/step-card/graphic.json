@@ -1,0 +1,2 @@
+{"description": "A coloured tab with the step word (FIRST, SECOND...) and a white card with the point, sliding in from the left",
+ "kind": "list", "on": "list", "fills": {"step": "word", "text": "rest"}, "hide_captions": true, "lead": 0.1, "sfx": "whoosh"}

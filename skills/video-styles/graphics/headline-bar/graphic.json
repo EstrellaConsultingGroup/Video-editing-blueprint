@@ -1,0 +1,2 @@
+{"description": "The opening line as bold black words on yellow blocks above your head, popping in word by word",
+ "kind": "headline", "on": "start", "fills": {"text": "sentence"}, "hide_captions": false, "lead": 0.0, "sfx": "pop"}

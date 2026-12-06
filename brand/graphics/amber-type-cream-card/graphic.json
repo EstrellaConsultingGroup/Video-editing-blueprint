@@ -1,0 +1,18 @@
+{
+ "description": "A cut to a cream card: you become a black cut-out, a bronze ribbon sweeps around you, a small italic line and one huge italic serif word",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "card",
+ "on": "emphasis",
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word_lower"
+ },
+ "behind": true,
+ "silhouette": "#121010",
+ "room": false,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

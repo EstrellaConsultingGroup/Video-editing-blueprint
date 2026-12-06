@@ -1,0 +1,30 @@
+{
+ "description": "A warning word in deep red italic serif with a soft red ghost behind it, under a small white line",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "never",
+  "not",
+  "no",
+  "don't",
+  "stop",
+  "wrong",
+  "mistake",
+  "nobody",
+  "can't",
+  "won't",
+  "fail",
+  "avoid",
+  "worst"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word_lower"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "pop"
+}

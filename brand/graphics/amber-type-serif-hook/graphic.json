@@ -1,0 +1,13 @@
+{
+ "description": "The opening words in a big white italic serif with a soft glow, top left, each word blurring in",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "title",
+ "on": "start",
+ "fills": {
+  "text": "phrase"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

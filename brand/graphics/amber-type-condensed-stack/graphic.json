@@ -1,0 +1,15 @@
+{
+ "description": "Two or three words stacked in huge white condensed capitals behind your head, each line blurring in, then flipping away in 3D",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "emphasis",
+ "max": 2,
+ "fills": {
+  "text": "phrase"
+ },
+ "behind": true,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

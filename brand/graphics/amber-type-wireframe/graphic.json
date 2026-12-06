@@ -1,0 +1,30 @@
+{
+ "description": "Thin white lines sketch the corner of a room behind you, as if the set were only a drawing, with a small bold line and an italic serif word",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "background",
+ "on": "words",
+ "words": [
+  "real",
+  "exist",
+  "exists",
+  "fake",
+  "virtual",
+  "imagine",
+  "actually",
+  "digital",
+  "simulated",
+  "pretend",
+  "illusion"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "phrase"
+ },
+ "behind": true,
+ "room": false,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

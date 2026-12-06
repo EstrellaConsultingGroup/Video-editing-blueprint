@@ -1,0 +1,30 @@
+{
+ "description": "The room behind you drops away into a dark bronze spotlight with fine grain, with a small bold line and a big italic serif word above you",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "background",
+ "on": "words",
+ "words": [
+  "just",
+  "only",
+  "alone",
+  "simple",
+  "still",
+  "quiet",
+  "calm",
+  "sitting",
+  "lying",
+  "chilling",
+  "relax"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "phrase"
+ },
+ "behind": true,
+ "room": false,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

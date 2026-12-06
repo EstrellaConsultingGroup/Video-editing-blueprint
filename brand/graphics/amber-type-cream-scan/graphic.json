@@ -1,0 +1,33 @@
+{
+ "description": "A cream card with you as a black cut-out: an italic line types out, then a word in tall spaced capitals with a yellow cursor, a bronze arc and a ticking mono readout",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "card",
+ "on": "words",
+ "words": [
+  "track",
+  "tracking",
+  "scan",
+  "scanning",
+  "see",
+  "find",
+  "watch",
+  "focus",
+  "detect",
+  "follow",
+  "face",
+  "notice",
+  "spot"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word"
+ },
+ "behind": true,
+ "silhouette": "#121010",
+ "room": false,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "click"
+}

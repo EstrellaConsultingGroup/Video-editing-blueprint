@@ -1,0 +1,16 @@
+{
+ "description": "Yellow tracking brackets lock onto your face with a ticking mono readout, and the number you say types out big above your head",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "stat",
+ "on": "number",
+ "max": 2,
+ "fills": {
+  "value": "number"
+ },
+ "follow": "face",
+ "room": false,
+ "hide_captions": false,
+ "lead": 0.1,
+ "sfx": "click"
+}

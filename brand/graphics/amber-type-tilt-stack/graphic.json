@@ -1,0 +1,14 @@
+{
+ "description": "The line builds as a tilted stack in the top corner: a small bold line, a bigger bold line, and an italic serif line, word by word",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "caption",
+ "on": "clause",
+ "max": 2,
+ "fills": {
+  "text": "beat"
+ },
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

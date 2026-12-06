@@ -352,5 +352,57 @@
    }
   ],
   "graphics_optional": []
+ },
+ "luxury-tour": {
+  "about": "A luxury property-tour edit: a bright, crisp, punchy grade, glowing orange-edged brush-script captions in Title Case down by your feet, fast push-ins and motion-blur whip transitions between every line.",
+  "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour)",
+  "grade_custom": {
+   "sat": 1.28,
+   "con": 1.14,
+   "warm": -0.15,
+   "lift": 0.0,
+   "crush": 0.04,
+   "expo": 0.12,
+   "sh": [
+    0.0,
+    0.0,
+    0.01
+   ],
+   "hi": [
+    0.0,
+    0.005,
+    0.012
+   ]
+  },
+  "camera": "alternate",
+  "zoom": 1.1,
+  "punch_sfx": "whoosh",
+  "emphasis_gap": 2.5,
+  "transitions": "whip",
+  "whip_mix": true,
+  "captions": "clean",
+  "caption_pos": 0.74,
+  "caption_cfg": {
+   "kind": "brush",
+   "size": 0.062,
+   "fill": "#FFFFFF",
+   "hl": "#FFFFFF",
+   "stroke": 0.035,
+   "stroke_fill": "#FF4A12",
+   "glow": "#FF5A1F",
+   "glow_size": 0.26,
+   "words": 3,
+   "title": true,
+   "reveal": true,
+   "scrim": 0,
+   "shadow": 0,
+   "grow": 1.0,
+   "dim": 1.0,
+   "lower": true
+  },
+  "accent": "#FF5A1F",
+  "graphics": [],
+  "graphics_optional": [],
+  "transition_on": "clause"
  }
 }

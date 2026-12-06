@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Amber Type: A cream card with you as a black cut-out: an italic line types out, then a word in tall spaced capitals with a yellow cursor, a bronze arc and a ticking mono readout
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "small", "type": "string", "label": "Small line", "default": "it keeps"}, {"id": "word", "type": "string", "label": "Word in capitals", "default": "focus"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'PlayX'; src: url('assets/PlayfairDisplay-Italic.ttf'); font-weight: 400 900; font-style: italic; font-display: block; }
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'MonoX'; src: url('assets/SpaceMono-Bold.ttf'); font-weight: 700; font-style: normal; font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #g { position: absolute; inset: 0; }
+  .sans { font-family: 'InterX'; font-weight: 800; letter-spacing: -0.025em; color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,.55); white-space: nowrap; }
+  .serif { font-family: 'PlayX'; font-style: italic; font-weight: 700; letter-spacing: -0.01em; color: #fff; text-shadow: 0 4px 22px rgba(0,0,0,.5); white-space: nowrap; line-height: 1; }
+  .w { display: inline-block; }
+  #bg { position: absolute; inset: 0; background: #F1EDE4; }
+  #rib { position: absolute; inset: 0; }
+  #s { position: absolute; left: 110px; top: 330px; font-size: 64px; color: #17110C; text-shadow: none; }
+  #b { position: absolute; left: 106px; top: 410px; font: 400 170px 'AntonX'; letter-spacing: .12em; color: #111; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+  #cur { display: inline-block; width: 26px; height: .82em; background: #F2C230; margin-left: 8px; vertical-align: -0.04em; }
+  #ro { position: absolute; left: 110px; top: 690px; font: 700 26px 'MonoX'; color: #111; line-height: 1.35; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.4">
+  <div id="g" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+    <div id="bg"></div>
+    <svg id="rib" viewBox="0 0 1080 1920"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A2A12"/><stop offset=".45" stop-color="#9C6A3E"/><stop offset=".7" stop-color="#C8955E"/><stop offset="1" stop-color="#6B3F1C"/></linearGradient>
+<filter id="rs" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2A160A" flood-opacity=".35"/></filter></defs><path id="rp" d="M-60 820 C 200 520, 880 330, 1160 300" fill="none" stroke="url(#rb)" stroke-width="22" stroke-linecap="round" filter="url(#rs)"/></svg>
+    <div id="s" class="serif"></div><div id="b"><span id="bt"></span><span id="cur"></span></div><div id="ro"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const tl = gsap.timeline({ paused: true });
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
+  const words=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).slice(0,n||99);
+  const strip=(s)=>String(s||'').replace(/[.,!?;:]+$/,'');
+  const tw=(el)=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width;};
+  const fit=(el,maxw,minpx)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(tw(el)>maxw&&f>minpx){f-=2;el.style.fontSize=f+'px';}};
+  const q=(s)=>document.querySelector(s), qa=(s)=>Array.from(document.querySelectorAll(s));
+  const mk=(tag,cls,txt,par)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;(par||q('#g')).appendChild(e);return e;};
+  const blurIn=(t,sel,st,d)=>tl.fromTo(sel,{opacity:0,filter:'blur(16px)',y:14},{opacity:1,filter:'blur(0px)',y:0,duration:d||0.28,ease:'power2.out',stagger:st||0},t);
+  const blurOut=(t,sel,d)=>tl.to(sel,{opacity:0,filter:'blur(14px)',duration:d||0.25,ease:'power2.in'},t);
+  const sm = String(V.small).toLowerCase(), wd = String(V.word).toUpperCase(); fit(q('#b'), 900, 80);
+  const p = q('#rp'), L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+  tl.fromTo('#bg', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0);
+  tl.to(p, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.out' }, 0.1);
+  const ty = { a: 0, b: 0 };
+  tl.to(ty, { a: sm.length, duration: 0.35, ease: 'none', onUpdate: () => { q('#s').textContent = sm.slice(0, Math.round(ty.a)); } }, 0.1);
+  tl.to(ty, { b: wd.length, duration: 0.45, ease: 'none', onUpdate: () => { q('#bt').textContent = wd.slice(0, Math.round(ty.b)); fit(q('#b'), 900, 80); } }, 0.5);
+  tl.to('#cur', { opacity: 0, duration: 0.01, repeat: 7, yoyo: true, repeatDelay: 0.12 }, 1.0);
+  const rd = { k: 0 };
+  tl.to(rd, { k: 22, duration: 2.2, ease: 'none', onUpdate: () => { const i = Math.round(rd.k);
+    q('#ro').textContent = 'FACE 0.' + (920 + Math.floor(R(i) * 19)) + '\nX ' + String(600 + Math.floor(R(i + 9) * 140)).padStart(4, '0') + '  Y ' + String(960 + Math.floor(R(i + 4) * 20)).padStart(4, '0'); } }, 0.2);
+  tl.to('#g', { opacity: 0, duration: 0.08 }, 2.32);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

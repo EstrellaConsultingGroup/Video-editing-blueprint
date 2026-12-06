@@ -1,0 +1,30 @@
+{
+ "description": "A huge word in outlined condensed capitals blurs in behind your head, under a small bold line",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "room",
+  "space",
+  "place",
+  "world",
+  "home",
+  "studio",
+  "house",
+  "city",
+  "office",
+  "setup",
+  "stage",
+  "scene"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word"
+ },
+ "behind": true,
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

@@ -1,0 +1,14 @@
+{
+ "description": "The line floats across the top as loose words in 3D, each blurring in at its own depth, then drifting away",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "caption",
+ "on": "sentence",
+ "every": 3,
+ "fills": {
+  "text": "beat"
+ },
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

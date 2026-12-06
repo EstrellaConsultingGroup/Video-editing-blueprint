@@ -1,0 +1,16 @@
+{
+ "description": "The line writes itself along a curve that wraps up and over your head, small bold words ending on an italic serif one",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "caption",
+ "on": "sentence",
+ "max": 1,
+ "fills": {
+  "text": "beat"
+ },
+ "follow": "face",
+ "room": false,
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

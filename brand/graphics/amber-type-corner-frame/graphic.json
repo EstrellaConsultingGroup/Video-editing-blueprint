@@ -1,0 +1,14 @@
+{
+ "description": "A dashed white corner bracket draws itself in at the lower right and the line settles inside it: two bold lines and a big italic serif last word",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "caption",
+ "on": "clause",
+ "max": 1,
+ "fills": {
+  "text": "beat"
+ },
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

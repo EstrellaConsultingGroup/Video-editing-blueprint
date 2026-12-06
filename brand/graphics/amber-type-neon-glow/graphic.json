@@ -1,0 +1,32 @@
+{
+ "description": "A word lights up in rounded white letters with a neon glow that shifts amber, red then blue, and the whole room takes on its colour",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "glow",
+  "glowing",
+  "light",
+  "lights",
+  "bright",
+  "shine",
+  "neon",
+  "color",
+  "colors",
+  "colour",
+  "colours",
+  "energy",
+  "vibe",
+  "vibes",
+  "mood"
+ ],
+ "max": 1,
+ "fills": {
+  "text": "phrase"
+ },
+ "hide_captions": true,
+ "room": false,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

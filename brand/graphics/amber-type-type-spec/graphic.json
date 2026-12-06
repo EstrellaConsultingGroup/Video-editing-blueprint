@@ -1,0 +1,31 @@
+{
+ "description": "A word in italic serif shown like a type designer's proof: guide lines for x-height and baseline, tiny mono labels and a weight that ticks down",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "design",
+  "designs",
+  "designed",
+  "font",
+  "fonts",
+  "type",
+  "text",
+  "caption",
+  "captions",
+  "detail",
+  "details",
+  "typography",
+  "layout",
+  "letters"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word_lower"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "click"
+}

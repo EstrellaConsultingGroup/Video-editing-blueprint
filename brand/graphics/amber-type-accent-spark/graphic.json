@@ -1,0 +1,30 @@
+{
+ "description": "A tool or brand-new idea named in a heavy coral word with a hand-drawn sparkle, under a small white line",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "tool",
+  "tools",
+  "app",
+  "apps",
+  "ai",
+  "software",
+  "system",
+  "platform",
+  "plugin",
+  "workflow",
+  "automation",
+  "agent",
+  "editor"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "pop"
+}

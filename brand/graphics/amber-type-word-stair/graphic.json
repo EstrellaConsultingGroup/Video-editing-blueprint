@@ -1,0 +1,14 @@
+{
+ "description": "The line climbs up a staircase of small bold words, each one stepping up and to the right, and lands on one big italic serif word",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "caption",
+ "on": "sentence",
+ "every": 3,
+ "fills": {
+  "text": "beat"
+ },
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

@@ -1,0 +1,29 @@
+{
+ "description": "A reaction word slams in from above, tilted, in heavy white capitals with a rough smudged edge, shaking loose specks of dust",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "reaction",
+ "on": "words",
+ "words": [
+  "oh",
+  "wow",
+  "crazy",
+  "insane",
+  "wild",
+  "omg",
+  "boom",
+  "huge",
+  "massive",
+  "shocked",
+  "whoa",
+  "damn",
+  "unreal"
+ ],
+ "max": 2,
+ "fills": {
+  "text": "phrase"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "thump"
+}

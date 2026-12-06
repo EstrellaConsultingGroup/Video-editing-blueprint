@@ -1,0 +1,30 @@
+{
+ "description": "One word keeps changing its typeface: rounded bold, tall capitals, a slanted heavy and finally an italic serif with a comma",
+ "style": "amber-type",
+ "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+ "kind": "word",
+ "on": "words",
+ "words": [
+  "change",
+  "changes",
+  "switch",
+  "switches",
+  "different",
+  "style",
+  "styles",
+  "transform",
+  "mix",
+  "shift",
+  "evolve",
+  "adapt",
+  "remix"
+ ],
+ "max": 1,
+ "fills": {
+  "small": "before",
+  "word": "word_lower"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "click"
+}

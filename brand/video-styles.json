@@ -233,5 +233,124 @@
    }
   ],
   "graphic_gap": 2.5
+ },
+ "amber-type": {
+  "about": "Kinetic type in a warm, dark amber room: small bold lowercase words that blur in, a big italic serif punchline word, and the line itself turned into graphics (cut-out cards, words behind your head, a face-tracking readout, a gold close).",
+  "learned_from": "Instagram reel DfMiYjYRbMI (custom kinetic captions made with an AI editor)",
+  "grade_custom": {
+   "sat": 1.12,
+   "con": 0.96,
+   "warm": 0.9,
+   "lift": 0.0,
+   "crush": 0.05,
+   "expo": -0.16,
+   "sh": [
+    0.03,
+    0.012,
+    -0.01
+   ],
+   "hi": [
+    0.03,
+    0.015,
+    -0.02
+   ]
+  },
+  "camera": "alternate",
+  "zoom": 1.08,
+  "punch_sfx": "whoosh",
+  "emphasis_gap": 3.0,
+  "transitions": "flash",
+  "finish": {
+   "grain": 0.05,
+   "vignette": 0.35
+  },
+  "captions": "clean",
+  "caption_pos": "mid",
+  "caption_cfg": {
+   "kind": "uib",
+   "size": 0.046,
+   "fill": "#FFFFFF",
+   "hl": "#FFFFFF",
+   "words": 4,
+   "scrim": 0,
+   "shadow": 14,
+   "dim": 1.0,
+   "reveal": true,
+   "lower": true,
+   "grow": 1.0,
+   "em_kind": "didonei",
+   "em_scale": 2.1
+  },
+  "accent": "#E07B66",
+  "graphic_gap": 2.5,
+  "graphics": [
+   {
+    "graphic": "amber-type-serif-hook"
+   },
+   {
+    "graphic": "amber-type-gold-cta"
+   },
+   {
+    "graphic": "amber-type-face-scan"
+   },
+   {
+    "graphic": "amber-type-accent-spark"
+   },
+   {
+    "graphic": "amber-type-type-spec"
+   },
+   {
+    "graphic": "amber-type-font-switch"
+   },
+   {
+    "graphic": "amber-type-neon-glow"
+   },
+   {
+    "graphic": "amber-type-cream-scan"
+   },
+   {
+    "graphic": "amber-type-grunge-slam"
+   },
+   {
+    "graphic": "amber-type-hand-arrows"
+   },
+   {
+    "graphic": "amber-type-red-serif"
+   },
+   {
+    "graphic": "amber-type-outline-word"
+   },
+   {
+    "graphic": "amber-type-spotlight-bg"
+   },
+   {
+    "graphic": "amber-type-wireframe"
+   },
+   {
+    "graphic": "amber-type-cream-card"
+   },
+   {
+    "graphic": "amber-type-condensed-stack"
+   },
+   {
+    "graphic": "amber-type-italic-dissolve"
+   },
+   {
+    "graphic": "amber-type-word-drift"
+   },
+   {
+    "graphic": "amber-type-word-stair"
+   },
+   {
+    "graphic": "amber-type-tilt-stack"
+   },
+   {
+    "graphic": "amber-type-corner-frame"
+   },
+   {
+    "graphic": "amber-type-arc-text"
+   }
+  ],
+  "graphics_optional": []
  }
 }

@@ -19,7 +19,7 @@ ST=~/.claude/skills/video-styles/scripts/style.py
 On Linux without a desktop, MediaPipe also needs `apt-get install -y libegl1 libgles2`.
 
 ## 1. Pick the style
-Run `$PY $ST list`. Match the user's words to a style. If they're unsure, recommend one from the table below and say why in a sentence.
+Run `$PY $ST list`. It includes the user's own styles (marked "(yours)", saved in `~/.claude/brand/video-styles.json`); a style they learned from a reference comes first when they say "my style". To make a new one from a video they like, use the `style-from-reference` skill. Match the user's words to a style. If they're unsure, recommend one from the table below and say why in a sentence.
 
 | Style | Best for |
 |---|---|
@@ -68,15 +68,22 @@ Before editing a plan by hand, read [`EDITING-RULES.md`](EDITING-RULES.md) (beat
 
 The "Exception ignored ... NoneType" lines at the end of a render are harmless MediaPipe shutdown noise.
 
+## Custom styles
+A recipe in `~/.claude/brand/video-styles.json` uses the same keys as `styles.json`, plus:
+- `grade_custom`: a measured grade (`sat`, `con`, `warm`, `lift`, `crush`, `expo`, `sh`, `hi`), passed to `sk-grade` as `params`;
+- `caption_cfg`: overrides for the caption style (`kind`, `size`, `fill`, `hl`, `box`, `outline`, `upper`, `words`...), passed to `sk-captions` as `cfg`.
+
+`$PY $ST measure ref.mp4 --against mine.mp4` prints a reference's pace, picture and colours and a starting recipe for the user's footage.
+
 ## Style layers (`sk-*`) for hand-edited plans
 | Layer | What it does | Options |
 |---|---|---|
-| `sk-grade` | colour grade | `look`: retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono, comic, chalk, grunge, horror, archive, scifi, glass, fashion, airy, minimal; `amount` |
+| `sk-grade` | colour grade | `params` (custom: sat, con, warm, lift, crush, expo, sh, hi); `look`: retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono, comic, chalk, grunge, horror, archive, scifi, glass, fashion, airy, minimal; `amount` |
 | `sk-finish` | film finish | `grain` (0-0.12), `vignette` (0-0.5), `leak` (light leak 0-0.6), `dust`, `scan`, `halftone` (comic dots 0-0.5), `flicker` (failing lamp 0-0.4) |
 | `sk-card` | the shot shrinks to a card over a blurred copy of itself | `scale` (0.7-0.9), `radius` |
 | `sk-punch` | camera move on the face | `zoom` (max 2), `mode`: snap, smooth, out; `from` |
 | `sk-flash` | flash of light | `color`, `strength` |
-| `sk-captions` | captions synced to words | `style`: pop, clean, box, type, serif, hand, sticker, mono, comic, chalk, grunge, horror, archive, hud, glass (frosted), fashion (one word, blur-in), lifestyle, minimal (word-by-word reveal), ransom (magazine cut-outs); `pos`: low, mid, top or 0-1; `color` (highlight); `max_words`; `scale`; `hide`: [[t0, t1], ...] spans with no captions |
+| `sk-captions` | captions synced to words | `style`: pop, clean, box, type, serif, hand, sticker, mono, comic, chalk, grunge, horror, archive, hud, glass (frosted), fashion (one word, blur-in), lifestyle, minimal (word-by-word reveal), ransom (magazine cut-outs); `pos`: low, mid, top or 0-1; `color` (highlight); `max_words`; `scale`; `cfg` (override any caption setting); `hide`: [[t0, t1], ...] spans with no captions |
 | `sk-hook` | hook text above the head | `text`, `style`, `scale` |
 | `sk-sticker` | die-cut sticker beside the head | `kind`: star, sparkle, heart, smiley, burst, label, arrow, doodle-star, doodle-circle; `text`, `color`, `side`, `x`, `y`, `size`, `rot` |
 | `sk-photo` | polaroid of a photo | `images`, `index`, `caption`, `tape`, `side`, `x`, `y`, `size`, `behind` |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Creator-style edits for talking-head videos, built on top of the `effects` skill.
 
-  style.py list                                   the styles
+  style.py list                                   the styles (yours too, from ~/.claude/brand/video-styles.json)
+  style.py measure ref.mp4 [--against mine.mp4]   pace, grade and colours of a reference; a starting recipe for yours
   style.py prep  in.mp4 [--jumpcut]               transcribe (and optionally cut the pauses) -> in_cut.mp4
   style.py plan  <style> in.mp4 [options]         write an editable plan: in_<style>.json
   style.py render plan.json in.mp4 out.mp4        render (adds sound effects unless --no-sfx)
@@ -24,6 +25,27 @@ from fx import (effect, clamp, ease_out, ease_inout, ease_back, font, text_img, 
 
 fx.CARD_FX = tuple(fx.CARD_FX) + ('sk-photo', 'sk-cutaway')
 STYLES_JSON = os.path.join(os.path.dirname(HERE), 'styles.json')
+CUSTOM_JSON = os.path.expanduser('~/.claude/brand/video-styles.json')   # the user's own styles (e.g. learned from a reference)
+
+
+def all_styles():
+    S = json.load(open(STYLES_JSON))
+    if os.path.exists(CUSTOM_JSON):
+        for k, v in json.load(open(CUSTOM_JSON)).items(): S[k] = {**v, 'custom': True}
+    return S
+
+
+def hexcol(v):
+    """'#rrggbb' or '#rrggbbaa' or a list -> tuple (keeps alpha when given)."""
+    if isinstance(v, (list, tuple)): return tuple(int(x) for x in v)
+    if isinstance(v, str) and v.startswith('#') and len(v) in (7, 9): return tuple(int(v[i:i + 2], 16) for i in range(1, len(v), 2))
+    return v
+
+
+def cap_cfg(base, over):
+    out = dict(base)
+    for k, v in (over or {}).items(): out[k] = hexcol(v) if k in ('fill', 'hl', 'box', 'stroke_fill', 'outline', 'tape_color') else v
+    return out
 FONTS_DIR = os.path.join(os.path.dirname(HERE), 'fonts')  # OFL fonts from blotato/contentskills themes
 for _k, (_f, _w) in {'comic': ('Bangers-Regular.ttf', None), 'comicb': ('ComicNeue-Bold.ttf', None), 'chalk': ('Caveat-Variable.ttf', (700,)),
                      'bebas': ('BebasNeue-Regular.ttf', None), 'elite': ('SpecialElite-Regular.ttf', None), 'spray': ('RubikSprayPaint-Regular.ttf', None),
@@ -157,6 +179,7 @@ def apply_grade(img, p, amount=1.0):
     l2 = np.clip(lum, 0, 1)[..., None]
     o = o + (1 - l2) ** 2 * np.float32(p['sh']) + l2 ** 2 * np.float32(p['hi'])
     if p['lift'] or p['crush']: o = p['lift'] + o * (1 - p['lift'] - p['crush'])
+    if p.get('expo'): o = o * (1 + p['expo'])  # exposure: brighter (+) or darker (-)
     if p.get('halation'):
         H, W = img.shape[:2]
         small = cv2.resize(src, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
@@ -172,6 +195,7 @@ def apply_grade(img, p, amount=1.0):
 @effect('sk-grade', 'a colour grade for the whole clip (look=retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono, comic, chalk, grunge, horror, archive, scifi, glass, fashion, airy, minimal)')
 def sk_grade(c, e):
     p = GRADES.get(e.o.get('look', 'clean'), GRADES['clean'])
+    if e.o.get('params'): p = {**p, **e.o['params']}  # a custom grade, e.g. measured from a reference video
     c.img = apply_grade(c.img, p, float(e.o.get('amount', 1.0)) * clamp(c.lt / 0.2 if e.start > 0.05 else 1))
 
 
@@ -397,7 +421,7 @@ def frost(c, im, cx, cy, sigma=0.022, lift=0.0):
 
 @effect('sk-captions', 'burned-in captions synced to your words (style=pop, clean, box, type, serif, hand, sticker, mono, comic, chalk, grunge, horror, archive, hud, glass, fashion, lifestyle, minimal, ransom; hide=[[t0,t1],...])')
 def sk_captions(c, e):
-    cfg = cached(e, 'cfg', lambda: {**CAP.get(e.o.get('style', 'pop'), CAP['pop']), **({'hl': col(e.o['color'])} if e.o.get('color') else {}),
+    cfg = cached(e, 'cfg', lambda: {**cap_cfg(CAP.get(e.o.get('style', 'pop'), CAP['pop']), e.o.get('cfg')), **({'hl': col(e.o['color'])} if e.o.get('color') else {}),
                                      **({'scale': float(e.o['scale'])} if e.o.get('scale') else {})})
     def mk():
         ws = [w for w in load_words(e.o.get('words')) if w['e'] > e.start and w['s'] < e.end]
@@ -1217,7 +1241,7 @@ def fx_(name, start, end, **kw):
 
 
 def build_plan(style, video, a):
-    S = json.load(open(STYLES_JSON))
+    S = all_styles()
     if style not in S: sys.exit(f"Unknown style '{style}'. Try: {', '.join(S)}")
     R = S[style]
     words = get_words(video); wp = os.path.abspath(words_path(video))
@@ -1241,7 +1265,7 @@ def build_plan(style, video, a):
         for i, s in enumerate(sents):
             if i % 2 == 1: P.append(fx_('sk-punch', s[0]['s'] - 0.05, s[-1]['e'] + 0.2, zoom=R.get('zoom', 1.07), mode='snap', sfx=R.get('punch_sfx')))
     # 2. grade
-    if R.get('grade'): P.append(fx_('sk-grade', 0, END, look=R['grade']))
+    if R.get('grade') or R.get('grade_custom'): P.append(fx_('sk-grade', 0, END, look=R.get('grade', 'clean'), params=R.get('grade_custom')))
     # 3. behind-the-head moments
     beh = R.get('behind'); used = set()
     if beh and emp:
@@ -1315,7 +1339,7 @@ def build_plan(style, video, a):
     if R.get('lower_third'):
         P.append(fx_('sk-lower-third', 0.4, min(END, 3.6), text=a.name or 'Your Name', sub=a.title or 'Creator'))
     if R.get('captions'):
-        P.append(fx_('sk-captions', min(3.2, END) if R.get('hook') else 0, END, words=wp, style=R['captions'], pos=R.get('caption_pos', 'low'), color=R.get('caption_color'),
+        P.append(fx_('sk-captions', min(3.2, END) if R.get('hook') else 0, END, words=wp, style=R['captions'], pos=R.get('caption_pos', 'low'), color=R.get('caption_color'), cfg=R.get('caption_cfg'),
                      hide=hide or None))
     # 8. frame + finish
     if R.get('frame'):
@@ -1358,10 +1382,57 @@ def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, 
     shutil.rmtree(tmpd, ignore_errors=True)
 
 
+# ======================================================================
+# measure a reference video (learned from jasonc00person/claude-copy-style, MIT)
+# ======================================================================
+def look_stats(video, start=0.0, seconds=60.0, fps=2.0):
+    """Pace and picture statistics of up to `seconds` of a video."""
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], capture_output=True, text=True).stdout or 0)
+    seconds = max(0.5, min(seconds, dur - start))
+    r = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-ss', str(start), '-t', str(seconds), '-i', video, '-an', '-vf', "select='gt(scene,0.3)',showinfo",
+                        '-f', 'null', '-'], capture_output=True, text=True)
+    cuts = [float(x) for x in re.findall(r'pts_time:([\d.]+)', r.stderr)]
+    raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(start), '-t', str(seconds), '-i', video, '-vf', f'fps={fps},scale=96:96:force_original_aspect_ratio=decrease',
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(np.float32) / 255
+    if not len(px): sys.exit(f'Could not read {video}')
+    lum = px @ LUMA; mx, mn = px.max(1), px.min(1); sat = np.where(mx > 0.04, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    mid = (lum > 0.25) & (lum < 0.8)
+    q = (px * 15.99).astype(int); key = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
+    vals, counts = np.unique(key, return_counts=True); order = np.argsort(-counts)
+    hexs = lambda k: '#%02X%02X%02X' % tuple(int((x + 0.5) * 16) for x in (k // 256, (k // 16) % 16, k % 16))
+    pal = [(hexs(vals[i]), round(float(counts[i]) / len(key) * 100, 1)) for i in order[:8]]
+    bold = [(hexs(vals[i]), round(float(counts[i]) / len(key) * 100, 2)) for i in order[:200]
+            if (lambda c: max(c) > 0.35 and (max(c) - min(c)) / max(c) > 0.5)(((vals[i] // 256) / 15, ((vals[i] // 16) % 16) / 15, (vals[i] % 16) / 15))][:4]
+    return {'seconds': round(seconds, 2), 'cuts_per_min': round(len(cuts) / seconds * 60, 1), 'avg_shot': round(seconds / (len(cuts) + 1), 2), 'cuts': [round(c, 2) for c in cuts],
+            'luma_mean': round(float(lum.mean()), 3), 'black': round(float(np.percentile(lum, 2)), 3), 'white': round(float(np.percentile(lum, 98)), 3),
+            'contrast': round(float(lum.std()), 3), 'saturation': round(float(sat.mean()), 3),
+            'warmth': round(float((px[mid, 0] - px[mid, 2]).mean()) if mid.any() else 0.0, 3), 'palette': pal, 'bold': bold}
+
+
+def match_recipe(ref, mine):
+    """A starting recipe that moves `mine` toward the look and pace of `ref`."""
+    g = dict(sat=round(float(np.clip(ref['saturation'] / max(mine['saturation'], 0.02), 0, 1.6)), 2),
+             con=round(float(np.clip(ref['contrast'] / max(mine['contrast'], 0.02), 0.75, 1.45)), 2),
+             warm=round(float(np.clip((ref['warmth'] - mine['warmth']) / 0.065, -1.2, 1.2)), 2),
+             lift=round(float(np.clip(ref['black'] - mine['black'], 0, 0.12)), 3),
+             crush=round(float(np.clip(mine['white'] - ref['white'], 0, 0.1)), 3),
+             expo=round(float(np.clip(ref['luma_mean'] / max(mine['luma_mean'], 0.05) - 1, -0.4, 0.4)), 2), sh=[0, 0, 0], hi=[0, 0, 0])
+    cpm = ref['cuts_per_min']
+    pace = ({'camera': 'alternate', 'zoom': 1.15, 'punch_sfx': 'whoosh', 'jumpcut': True, 'emphasis_gap': 3.0} if cpm >= 20 else
+            {'camera': 'gentle', 'zoom': 1.08, 'punch_sfx': 'whoosh', 'emphasis_gap': 4.0} if cpm >= 8 else
+            {'camera': 'push', 'zoom': 1.06, 'emphasis_gap': 5.5})
+    accent = ref['bold'][0][0] if ref['bold'] else None
+    return {'grade_custom': g, **pace, **({'accent': accent, 'caption_color': accent} if accent else {})}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd')
     sub.add_parser('list')
+    p = sub.add_parser('measure', help='pace + picture numbers of a reference video; with --against, a starting recipe for your footage')
+    p.add_argument('reference'); p.add_argument('--against'); p.add_argument('--from', dest='start', type=float, default=0.0)
+    p.add_argument('--seconds', type=float, default=60.0); p.add_argument('--out')
     p = sub.add_parser('prep'); p.add_argument('video'); p.add_argument('--jumpcut', action='store_true')
     p.add_argument('--max-gap', type=float, default=0.3)
     p = sub.add_parser('plan'); p.add_argument('style'); p.add_argument('video'); p.add_argument('--images')
@@ -1371,7 +1442,19 @@ def main():
     p.add_argument('--lufs', type=float, default=-14, help='voice loudness target (TikTok/Reels: -14); 0 leaves the sound as it is')
     a = ap.parse_args()
     if a.cmd == 'list':
-        for k, v in json.load(open(STYLES_JSON)).items(): print(f"{k:24s} {v['about']}")
+        for k, v in all_styles().items(): print(f"{k:24s} {'(yours) ' if v.get('custom') else ''}{v['about']}")
+    elif a.cmd == 'measure':
+        ref = look_stats(a.reference, a.start, a.seconds); res = {'reference': ref}
+        print(f"Reference ({ref['seconds']} s): {ref['cuts_per_min']} cuts a minute, a shot every {ref['avg_shot']} s")
+        print(f"  picture: brightness {ref['luma_mean']}, blacks {ref['black']}, whites {ref['white']}, contrast {ref['contrast']}, saturation {ref['saturation']}, warmth {ref['warmth']:+}")
+        print('  main colours: ' + ', '.join(f'{h} {s}%' for h, s in ref['palette'][:6]))
+        if ref['bold']: print('  small but bold (often the accent): ' + ', '.join(f'{h} {s}%' for h, s in ref['bold']))
+        if a.against:
+            mine = look_stats(a.against); res['yours'] = mine; res['recipe'] = match_recipe(ref, mine)
+            print(f"Yours: brightness {mine['luma_mean']}, contrast {mine['contrast']}, saturation {mine['saturation']}, warmth {mine['warmth']:+}")
+            print('Starting recipe (edit it, then save it as one of your styles):'); print(json.dumps(res['recipe'], indent=1))
+        out = a.out or os.path.splitext(a.reference)[0] + '.measure.json'
+        json.dump(res, open(out, 'w'), indent=1); print('->', out)
     elif a.cmd == 'prep':
         if a.jumpcut: jumpcut(a.video, max_gap=a.max_gap)
         else:
@@ -1382,7 +1465,7 @@ def main():
         json.dump(plan, open(out, 'w'), indent=1)
         print(f'Plan with {len(plan["effects"])} layers -> {out}')
         for n in plan['notes']: print('NOTE:', n)
-        if json.load(open(STYLES_JSON))[a.style].get('jumpcut') and '_cut' not in os.path.basename(a.video):
+        if all_styles().get(a.style, {}).get('jumpcut') and '_cut' not in os.path.basename(a.video):
             print('TIP: this style is made for jump cuts. Run `prep <video> --jumpcut` first and plan the _cut.mp4.')
         for d in plan['effects']:
             extra = d.get('text') or d.get('kind') or d.get('look') or d.get('style') or ''

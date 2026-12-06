@@ -40,6 +40,8 @@ The last 11 are rebuilt from the themes of [blotato/contentskills](https://githu
 
 | Skill | What it does |
 |---|---|
+| **`style-from-reference`** | Give it a video whose editing you love (a link or a file). It studies a minute of it frame by frame, measures its pace, grade and colours against your footage, writes a style card, saves it as **your own style**, and edits your video in it. Next time: "edit this in my *name* style". |
+| **`copy-video-style`** | Studies a reference video's style and makes a short original sample clip in it with HyperFrames, without touching your footage. Bundled unchanged from [claude-copy-style](https://github.com/jasonc00person/claude-copy-style). |
 | **`video-quality-check`** | Checks a finished video before posting: 9:16 format, TikTok/Reels loudness (-14 LUFS), peaks, dead air, black or frozen frames, the face under the app's top bar, captions that don't match what's said. Draws the app safe zone on a contact sheet. |
 | **`brand-brief`** | Captures your business, audience, offer and voice once, so every writing skill uses it. |
 | **`content-coach`** | Turns "I don't know what to post" into a post: asks questions, picks the angle, drafts it. |
@@ -59,12 +61,13 @@ bash video-editing-blueprint/install.sh
 ```
 
 The installer is safe to rerun. It:
-1. copies all 33 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `video-quality-check` and the 7 writing skills, plus a saved brand brief (`brand/brand-brief.md`) into `~/.claude/brand`;
+1. copies all 35 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `style-from-reference`, `copy-video-style`, `video-quality-check` and the 7 writing skills, plus anything saved in `brand/` (your brand brief and your own video styles) into `~/.claude/brand`;
 2. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
 3. runs the effects skill's setup (a Python environment with MediaPipe, OpenCV and Pillow);
-4. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility).
+4. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility);
+5. installs `yt-dlp`, so you can give a link instead of a file.
 
-Needs ffmpeg and Python 3.10+. The first transcription downloads a small Whisper model from Hugging Face.
+Needs ffmpeg and Python 3.10+; `copy-video-style` also needs Node 22+ (it downloads HyperFrames and its render browser on first use, and loads GSAP from `cdn.jsdelivr.net`). The first transcription downloads a small Whisper model from Hugging Face.
 
 ## How it works
 
@@ -78,9 +81,12 @@ skills/
     scripts/style.py       the engine
     fonts/                 OFL fonts for the newer styles
   style-<name>/SKILL.md    one skill per style: the look, the recipe, tuning tips
+  style-from-reference/    learn a reference's style, save it as yours (+ style-card.md)
+  copy-video-style/        study a style, make a sample clip (bundled, MIT)
   video-quality-check/     pre-post checks (scripts/qc.py)
   brand-brief/, content-coach/, post-writer/, post-grader/, viral-hooks/, repurpose/, post-scheduler/
 vendor/contentskills/      a full copy of blotato/contentskills (see vendor/README.md)
+vendor/claude-copy-style/  a full copy of jasonc00person/claude-copy-style
 install.sh
 docs/                      style reel and preview frames
 ```
@@ -105,5 +111,6 @@ Rendering takes about 7x the video length on a laptop CPU at 1080p.
 
 - `skills/effects` is [claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) by Vibha Ramprakash (MIT licence), bundled unchanged at commit `60840ac`, the version these styles were tested against. Its fonts are under the SIL Open Font License, and its models under MIT (YuNet) and Apache 2.0 (MediaPipe Selfie Segmenter). The licence files are included in that folder. Use it on its own with `/effects`.
 - [blotato/contentskills](https://github.com/blotato/contentskills) by Blotato (MIT licence) is copied in full at `vendor/contentskills` (see [`vendor/README.md`](vendor/README.md)). From it come: the 7 writing skills (adapted to run without its local server), the editing rules, the quality check's thresholds and app safe zone, and the looks of the 11 theme-based styles. The fonts in `skills/video-styles/fonts` are from its theme folders, under the SIL Open Font License, with their licence files.
+- [claude-copy-style](https://github.com/jasonc00person/claude-copy-style) by Jason Cooperson (MIT licence) is bundled unchanged as `skills/copy-video-style` and copied in full at `vendor/claude-copy-style`. Its study method and style card are the basis of `style-from-reference`. Its sample clips render with [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0).
 - The style categories follow common creator editing genres. Every look here is an original implementation and doesn't copy any creator's or product's templates.
 - Preview frames use a public-domain NASA portrait and sample photos bundled with scikit-image. The test voice is a speech synthesiser, so a few captions in the reel contain mishears.

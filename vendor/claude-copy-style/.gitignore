@@ -1,0 +1,12 @@
+# videos, studies and renders never belong in this repo
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.m4a
+*.wav
+reference/
+study/
+renders/
+.hyperframes/
+.DS_Store

@@ -21,3 +21,19 @@ clone upstream directly, or from this folder rename `dot-claude.upstream` back t
 
 The UI kits in `library/ui/` and the `gta6` theme depict other companies' products and a game; their names and looks
 belong to their owners. The native skills don't use them.
+
+## claude-copy-style
+
+A reference copy of [jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style) (MIT licence,
+by Jason Cooperson) at upstream commit `82e9a04`.
+
+| Renamed | Why |
+| --- | --- |
+| `.claude/` -> `dot-claude.upstream/` | Keeps its skill from loading twice: the same skill is installed from `skills/copy-video-style`. |
+| `CLAUDE.md` -> `CLAUDE.upstream.md` | Its instructions are for a session opened in that repository, not this one. |
+
+Used here:
+- `skills/copy-video-style`: its skill, unchanged (with its licence). It studies a reference and makes a short sample clip
+  with HyperFrames. The render loads GSAP from `cdn.jsdelivr.net`, so a cloud environment must allow that host.
+- `skills/style-from-reference`: its study method and style card, rebuilt to turn a reference into a saved custom style
+  that edits your own footage (`style.py measure`, custom styles in `~/.claude/brand/video-styles.json`).

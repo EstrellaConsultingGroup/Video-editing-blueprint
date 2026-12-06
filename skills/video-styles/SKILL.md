@@ -75,6 +75,28 @@ A recipe in `~/.claude/brand/video-styles.json` uses the same keys as `styles.js
 
 `$PY $ST measure ref.mp4 --against mine.mp4` prints a reference's pace, picture and colours and a starting recipe for the user's footage.
 
+## Graphics (templates rendered with HyperFrames)
+A graphic is a designed element with a transparent background: a stat card, a list card, a title bar. It is a small HyperFrames composition (`index.html` plus `graphic.json`) with variables for its text and colours, and it is laid over the video by the `sk-graphic` layer. It needs Node 22+; the first render downloads HyperFrames, and GSAP loads from `cdn.jsdelivr.net`. Renders are cached by content.
+- Built-in graphics are in `~/.claude/skills/video-styles/graphics/`: `stat-counter` (the number you say counts up), `step-card` (FIRST / SECOND... cards) and `headline-bar` (the opening line on word blocks).
+- The user's own graphics, rebuilt from reference videos, are in `~/.claude/brand/graphics/`. These win over built-ins of the same name.
+- Commands:
+```bash
+$PY $ST graphic list                                   # every graphic, its trigger and variables
+$PY $ST graphic new <name>                             # start one from the template in ~/.claude/brand/graphics/
+$PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg   # 8-moment sheet with the safe zone
+```
+- In a recipe (built-in or custom), `"graphics"` is a list of entries:
+  - `graphic`: its name;
+  - `on`: `start`, `number`, `list`, `sentence` or `emphasis`;
+  - `every` and `max`: how often, and the most per video;
+  - `duration` and `lead`;
+  - `fills`: which words fill each variable (`word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, or fixed text);
+  - `vars`: fixed values;
+  - `behind`, `hide_captions` and `sfx`.
+
+  `plan` places them on the matching words, keeps them apart from other moments, and hides captions under cards that set `hide_captions`. In "went from 2,000 to 200,000", a stat counts to 200,000 and is labelled "up from 2,000".
+- To save every learned style, graphic and style card to the user's Video-editing-blueprint repository, run `bash ~/.claude/skills/video-styles/scripts/save-to-repo.sh "<message>"`. The repository is public.
+
 ## Style layers (`sk-*`) for hand-edited plans
 | Layer | What it does | Options |
 |---|---|---|
@@ -97,6 +119,7 @@ A recipe in `~/.claude/brand/video-styles.json` uses the same keys as `styles.js
 | `sk-wipe` | full-frame transition | `kind`: stripes, blob, paper; `colors` |
 | `sk-frame` | whole-video frame | `kind`: paper, retro, vhs, editorial, tech, progress, hud, chalk, grunge, archive; `title`, `handle`, `issue`, `date`, `text`, `total`, `color` |
 | `sk-lower-third` | editorial name title | `text`, `sub`, `y` |
+| `sk-graphic` | a HyperFrames graphic (see Graphics) | `graphic`, `vars`, `behind`, `guard` (keep off the face, default on unless behind), `hold` (keep the last frame), `dx`, `dy`, `alpha` |
 
 Graphics beside the head (`sk-sticker`, `sk-burst`, `sk-stamp`) pick the side with room and shrink to fit, so they never land on the face.
 

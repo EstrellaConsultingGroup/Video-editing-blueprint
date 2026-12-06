@@ -1,0 +1,12 @@
+{
+ "description": "What it looks like and when it fires, in one line",
+ "kind": "headline",
+ "style": "the style it belongs to (a name in video-styles.json), or empty for any",
+ "learned_from": "the reference video's title or file name, or empty",
+ "on": "emphasis",
+ "fills": {"title": "word", "sub": "rest"},
+ "hide_captions": true,
+ "behind": false,
+ "lead": 0.1,
+ "sfx": "pop"
+}

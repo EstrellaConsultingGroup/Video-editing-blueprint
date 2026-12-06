@@ -35,6 +35,12 @@
 2. **{{name}}:** {{...}}
 3. **{{name}}:** {{...}}
 
+## Graphics (rebuilt as templates)
+
+| Graphic | Fires on | Where | Look (colours, type, shape) | Motion (in / hold / out, in seconds) | Saved as |
+|---|---|---|---|---|---|
+| {{stat card}} | {{a number}} | {{under the chin, centred}} | {{#hex card, #hex number, heavy grotesk, 24 px corners}} | {{pop 0.25 s, count-up 1 s, fade 0.2 s}} | `{{style-name}}-stat` |
+
 ## What this editor never does
 
 {{the things this style avoids, seen across the minute: no captions, never more than one colour, nothing moves slowly...}}
@@ -42,7 +48,7 @@
 ## Measured (from `style.py measure`)
 
 - **Picture:** brightness {{}}, blacks {{}}, whites {{}}, contrast {{}}, saturation {{}}, warmth {{}}
-- **Saved as:** `{{style-name}}` in `~/.claude/brand/video-styles.json`
+- **Saved as:** `{{style-name}}` in `~/.claude/brand/video-styles.json`; graphics in `~/.claude/brand/graphics/`; this card in `~/.claude/brand/style-cards/`, all pushed to the repository's `brand/`
 
 ## Left out
 

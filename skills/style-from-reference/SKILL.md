@@ -1,6 +1,6 @@
 ---
 name: style-from-reference
-description: "Learn the editing style of a reference video (a YouTube, Instagram or TikTok link, or a file) and apply it to the user's OWN talking-head footage: studies up to a minute of the reference frame by frame, measures its pace, grade and colours, writes a one-page style card, turns it into a saved custom style for the video-styles engine, then edits the user's video in it. Use when the user shares a video and says edit mine like this, copy this style onto my video, make my videos look like this creator's, match this look, or types /style-from-reference. To only study a style and get a sample clip (no footage of theirs), use copy-video-style."
+description: "Learn the editing style of a reference video (a YouTube, Instagram or TikTok link, or a file) and apply it to the user's OWN talking-head footage: studies up to a minute of the reference frame by frame, measures its pace, grade and colours, writes a one-page style card, turns it into a saved custom style for the video-styles engine, rebuilds its signature graphics (stat cards, list cards, title bars...) as reusable templates in the same design language, edits the user's video in it, and saves the style and graphics to the user's Video-editing-blueprint repository. Use when the user shares a video and says edit mine like this, copy this style onto my video, make my videos look like this creator's, match this look, or types /style-from-reference. To only study a style and get a sample clip (no footage of theirs), use copy-video-style."
 ---
 
 # Style from a reference: copy the look onto your own video
@@ -16,7 +16,7 @@ KIT=~/.claude/skills/copy-video-style/kit/style.mjs     # the study tools (sheet
 ```
 
 ## 0. Ready?
-Check `node --version` (22+), `ffmpeg -version`, and `yt-dlp --version` (needed for links). If any are missing, follow `~/.claude/skills/copy-video-style/setup.md`. Also run the `video-styles` setup (its SKILL.md step 0).
+Check `node --version` (22+), `ffmpeg -version`, and `yt-dlp --version` (needed for links). If any are missing, follow `~/.claude/skills/copy-video-style/setup.md`. Also run the `video-styles` setup (its SKILL.md step 0). Graphics render with HyperFrames (Node 22+, downloaded on first use; GSAP comes from `cdn.jsdelivr.net`).
 
 ## 1. Bring the reference in and study it
 1. Make a study folder (default `~/copy-style/<short-name>`). Bring in up to a minute of the reference: the first minute, unless they name a part.
@@ -45,7 +45,13 @@ Check `node --version` (22+), `ffmpeg -version`, and `yt-dlp --version` (needed 
 The kit prints times as seconds into the studied stretch. When you studied from a `--from` start, add that start before telling the user a moment.
 
 ## 2. Write the style card
-Copy [style-card.md](style-card.md) into the study folder and fill it in with real numbers (hex codes, seconds, cuts a minute, shares of the frame). Keep it to one page. Show the user its key lines ("Here's what I found: ...") and keep going.
+Copy [style-card.md](style-card.md) into the study folder and fill it in with real numbers (hex codes, seconds, cuts a minute, shares of the frame). Keep it to one page. Also save a copy as `~/.claude/brand/style-cards/<style-name>.md`. Show the user its key lines ("Here's what I found: ...") and keep going.
+
+List the reference's **graphics** on the card too: every designed element that isn't captions, such as stat cards, step or list cards, title bars, labels, arrows, progress bars and lower thirds. For each one, note:
+- when it appears (on a number, a list word, each sentence, the opening);
+- where it sits;
+- its colours, type and corner shapes;
+- how it comes in and goes out, in tiles at 12 fps.
 
 ## 3. Turn the card into a custom style
 Write a recipe in the user's styles file, `~/.claude/brand/video-styles.json`. If the file is missing, create it as `{}`. If it exists, read it first and keep the other styles. Start from `recipe` in `study/measure.json`, then map the card onto the engine (`~/.claude/skills/video-styles/SKILL.md` lists every option):
@@ -69,9 +75,49 @@ Also set:
 
 Name the style after the reference in a few words.
 
-If a signature move has no layer in the engine, say so. Then use the nearest layer, or add an `effects` skill effect to the plan by hand.
+If a signature move has no layer in the engine, say so. Then use the nearest layer, or add an `effects` skill effect to the plan by hand. If it's a designed graphic, rebuild it in step 3b.
 
 `$PY $ST list` shows the saved style, marked "(yours)".
+
+## 3b. Rebuild the signature graphics
+Rebuild each of the reference's graphics (up to three) as a reusable template **in the same design language**: same feel, colours, type, shapes, position and motion, with *new* content filled from what the user says. Each one is a small HyperFrames composition with a transparent background, laid over the video by the `sk-graphic` layer.
+
+1. Start one from the template. It goes in `~/.claude/brand/graphics/<name>/`; name it `<style-name>-<what>`, e.g. `neon-hustle-stat`.
+   ```bash
+   $PY $ST graphic new <name>
+   ```
+2. Rewrite its `index.html` from the close-up frames. The rules are in the comment at its top. In short:
+   - 1080x1920 with a transparent background, inside the safe zone;
+   - one variable for each piece of text or colour that changes;
+   - GSAP timings counted from the 12-fps tiles (tiles ÷ 12 = seconds);
+   - the measured hex colours, and the closest font (or a `.ttf` in `assets/`).
+
+   The built-in graphics show the patterns: `stat-counter` (a count-up), `step-card` (list steps) and `headline-bar` (word-by-word blocks). They're in `~/.claude/skills/video-styles/graphics/`.
+3. Fill in `graphic.json`:
+   - `description`;
+   - `kind`;
+   - `style`: the style's name;
+   - `learned_from`;
+   - `on`: when it fires (`start`, `number`, `list`, `sentence`, `emphasis`);
+   - `fills`: which words fill each variable. The options are `word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, or fixed text;
+   - `hide_captions`, `behind`, `lead` and `sfx`.
+4. Test it over their footage, and over a still of the reference next to it, then compare:
+   ```bash
+   $PY $ST graphic test <name> --vars '{"value": 48000, "label": "followers"}' --over <their video> --at 3 --out g.jpg
+   ```
+   The sheet shows 8 moments with the safe zone in green. Compare it with the reference's 12-fps sheet: entrance, hold, exit, colours and weight. Fix it and test again until it reads as the same designer's work.
+5. Add it to the style's recipe, as an entry in `graphics`. Values in the recipe override graphic.json:
+   ```json
+   "graphics": [{"graphic": "neon-hustle-stat", "on": "number", "max": 2, "vars": {"suffix": "+"}},
+                {"graphic": "neon-hustle-step", "on": "list"}]
+   ```
+   `every` (every Nth sentence), `max`, `duration`, `fills` and `vars` are also allowed. `plan` then places them on the right words. Captions step aside during cards whose `hide_captions` is true.
+
+Rebuild the look, never the artwork:
+- no logos, brand names, watermarks, mascots, photos, people or footage from the reference;
+- no tracing its exact layout pixel for pixel.
+
+If a graphic needs a picture (an icon, say), draw a simple original one in CSS or SVG.
 
 ## 4. Edit their video, compare, fix
 ```bash
@@ -86,10 +132,17 @@ Put each check frame next to a reference sheet and actually compare. Do they sha
 - Describe the style in one sentence, and name the moves you carried over.
 - Say what you couldn't copy and why (a 3D shot, a font you could only match closely, a move with no layer yet).
 - Tell them the style is saved: "say *edit this in my <name> style* next time."
-- To keep the style across cloud sessions, offer to save a copy as `brand/video-styles.json` in the Video-editing-blueprint repository. That repository is public: say so, and commit only if they agree.
+- **Save it to the repository.** The user has asked for every copied style and graphic to be kept there. Run this without asking:
+  ```bash
+  bash ~/.claude/skills/video-styles/scripts/save-to-repo.sh "Save learned style: <name> (from <reference title>)"
+  ```
+  It copies `~/.claude/brand/video-styles.json`, `graphics/` and `style-cards/` into the clone's `brand/` folder, then commits and pushes. End the commit message with the session's attribution lines, if any.
+  - If no clone is found, or the push is refused: in a cloud session, attach `EstrellaConsultingGroup/Video-editing-blueprint` with push access (the `add_repo` tool), clone it, and pass its path as the second argument.
+  - The repository is public: mention that once, the first time you save.
+  - The next `install.sh` brings everything back in any new session.
 
 ## Rules
-- **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Never take the reference's footage, logos, people, script, or its exact graphics and layouts.
+- **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Rebuild its graphics as original templates in that design language, with new content. Never take the reference's footage, logos, people, script, or its exact artwork.
 - Use three signature moves at most. Leave the rest out rather than crowd the frame.
 - Readability and the safe zone (`video-styles/EDITING-RULES.md`) beat matching the reference.
 - Fonts: you can't know the exact font from a still. Pick the closest one the engine has, and say it's a close match.

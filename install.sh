@@ -3,7 +3,7 @@
 #   effects (51 single effects, bundled from claude-video-effects), video-styles hub + 23 style-* skills,
 #   video-quality-check, and 7 content-writing skills adapted from blotato/contentskills.
 #   copy-video-style (from jasonc00person/claude-copy-style) + style-from-reference.
-#   Saved brand files (brand/brand-brief.md, brand/video-styles.json) are copied to ~/.claude/brand.
+#   Saved brand files (brand/: brand brief, your video styles, graphics and style cards) are copied to ~/.claude/brand.
 # Safe to run again. Never fails hard, so it can run from a cloud environment's setup script.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SK="$HOME/.claude/skills"; mkdir -p "$SK"
@@ -14,10 +14,12 @@ for d in "$HERE"/skills/*/; do
   name="$(basename "$d")"; mkdir -p "$SK/$name"; cp -R "$d." "$SK/$name/" && n=$((n + 1))
 done
 
-# 1b. brand files saved in the repository: brand brief, your own video styles (only over older local copies)
+# 1b. brand files saved in the repository: brand brief, your own video styles, the graphics and style cards learned
+#     from reference videos (only over older local copies). Remember where this clone is, for save-to-repo.sh.
 if [ -d "$HERE/brand" ]; then
-  mkdir -p "$HOME/.claude/brand"; cp -u "$HERE"/brand/* "$HOME/.claude/brand/" 2>/dev/null || true
+  mkdir -p "$HOME/.claude/brand"; cp -Ru "$HERE"/brand/. "$HOME/.claude/brand/" 2>/dev/null || true
 fi
+echo "$HERE" > "$HOME/.claude/video-blueprint-repo" 2>/dev/null || true
 
 # 2. Linux without a desktop: MediaPipe needs EGL/GLES
 if [ "$(uname)" = "Linux" ] && ! ldconfig -p 2>/dev/null | grep -q libEGL.so.1; then

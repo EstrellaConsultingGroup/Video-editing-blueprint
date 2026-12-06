@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  A graphic for the video-styles engine: a HyperFrames composition rendered with a TRANSPARENT background and laid over
+  the user's footage by the `sk-graphic` layer. Rebuild it in the learned style; keep these rules:
+
+  - Frame: 1080 x 1920 (9:16). Keep everything inside the app safe zone: x 35-1045, y 220-1470 (captions sit below 1470,
+    the app's buttons right of x 945 below y 1160). The speaker's face is usually around y 450-950 in the middle: put
+    graphics in the lower band (y 1050-1470), the top band (y 220-450) or a side column, or set "behind": true in
+    graphic.json for a big word behind the person.
+  - html, body and #root stay `background: transparent`. Never paint a full-frame background (it would hide the video)
+    unless the graphic is meant to cover the shot.
+  - Variables: declare each one in data-composition-variables (id, type string|number|color, label, default) and read them
+    with window.__hyperframes.getVariables(). A list goes in one string with "|" between items: split it in the script.
+  - Timing: the root's data-duration is the graphic's length in seconds; it plays from the word it is placed on. Animate in
+    over 0.2-0.4 s, hold, animate out in the last 0.2-0.3 s (or set "hold" on the layer to keep the last frame).
+  - Every timed element has class="clip", data-start, data-duration. Animate a CHILD of a .clip. No CSS transform on what
+    GSAP moves. No Math.random, Date.now, timers or network fetches. Register the timeline under the composition id.
+  - Fonts that work by name: Inter, Montserrat, Outfit, Nunito, Oswald, League Gothic, Archivo Black, Space Mono, IBM Plex
+    Mono, JetBrains Mono, EB Garamond, Playfair Display, Source Code Pro, Roboto, Open Sans, Lato, Poppins. Any other font:
+    put the .ttf in assets/ beside this file and add an @font-face for it.
+  - Original artwork only: no logos, watermarks, photos or exact artwork from the reference.
+-->
+<html lang="en" data-composition-variables='[
+  {"id":"title","type":"string","label":"Main text","default":"Your headline"},
+  {"id":"sub","type":"string","label":"Small text","default":"a short line under it"}
+]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  :root { --ink: #FFFFFF; --card: #111111; --accent: #FFD60A; --head: 'Inter', sans-serif; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: var(--head); }
+  #g { position: absolute; left: 0; right: 0; top: 1120px; display: flex; justify-content: center; }
+  #g .in { background: var(--card); color: var(--ink); border-radius: 28px; padding: 28px 48px; text-align: center; max-width: 900px; }
+  .title { font: 900 84px var(--head); line-height: 1; }
+  .sub { font: 600 38px var(--head); margin-top: 12px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.5">
+  <div id="g" class="clip" data-start="0" data-duration="2.5" data-track-index="1">
+    <div class="in"><div class="title"></div><div class="sub"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  document.querySelector('.title').textContent = V.title;
+  document.querySelector('.sub').textContent = V.sub;
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo('#g .in', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' }, 0);
+  tl.to('#g .in', { y: 30, opacity: 0, duration: 0.25, ease: 'power2.in' }, 2.25);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

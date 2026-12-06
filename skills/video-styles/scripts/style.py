@@ -2,6 +2,7 @@
 """Creator-style edits for talking-head videos, built on top of the `effects` skill.
 
   style.py list                                   the styles (yours too, from ~/.claude/brand/video-styles.json)
+  style.py graphic list|new <name>|test <name> [--vars '{}'] [--over my.mp4]   your graphics library
   style.py measure ref.mp4 [--against mine.mp4]   pace, grade and colours of a reference; a starting recipe for yours
   style.py prep  in.mp4 [--jumpcut]               transcribe (and optionally cut the pauses) -> in_cut.mp4
   style.py plan  <style> in.mp4 [options]         write an editable plan: in_<style>.json
@@ -10,7 +11,7 @@
 
 Run it with the effects skill's Python: ~/.claude/skills/effects/.venv/bin/python
 """
-import argparse, json, math, os, random, re, shutil, subprocess, sys, tempfile, wave
+import argparse, hashlib, json, math, os, random, re, shutil, subprocess, sys, tempfile, wave
 
 import numpy as np
 import cv2
@@ -1034,6 +1035,187 @@ def _frame_extra(c, e, kind):
 
 
 # ======================================================================
+# graphics library: HTML graphics (HyperFrames) rendered as transparent frames and laid over the video.
+# Your own graphics live in ~/.claude/brand/graphics/<name>/ (index.html + graphic.json); built-in ones in ../graphics/.
+# ======================================================================
+GRAPHICS_DIRS = [os.path.expanduser('~/.claude/brand/graphics'), os.path.join(os.path.dirname(HERE), 'graphics')]
+GCACHE = os.path.expanduser('~/.cache/video-blueprint/graphics')
+GFPS = 30
+HF = 'hyperframes@0.9.40'   # the version these graphics are tested on: never upgrade it
+HF_ENV = {'npm_config_before': '2026-11-13T00:45:00Z', 'HYPERFRAMES_SKIP_SKILLS': '1', 'HYPERFRAMES_NO_TELEMETRY': '1'}
+
+
+def find_graphic(name):
+    if os.path.isfile(os.path.join(str(name), 'index.html')): return os.path.abspath(name)
+    for d in GRAPHICS_DIRS:
+        g = os.path.join(d, str(name))
+        if os.path.isfile(os.path.join(g, 'index.html')): return g
+    sys.exit(f"No graphic called '{name}'. `style.py graphic list` shows them.")
+
+
+def graphic_info(gdir):
+    html = open(os.path.join(gdir, 'index.html')).read()
+    meta = json.load(open(os.path.join(gdir, 'graphic.json'))) if os.path.exists(os.path.join(gdir, 'graphic.json')) else {}
+    m = re.search(r"data-composition-variables='(.*?)'", html, re.S)
+    try: decl = json.loads(m.group(1)) if m else []
+    except ValueError: decl = []
+    root = re.search(r'<[^>]*data-composition-id="[^"]*"[^>]*>', html)
+    dur = float(re.search(r'data-duration="([\d.]+)"', root.group(0)).group(1)) if root and 'data-duration' in root.group(0) else 2.5
+    return {'name': os.path.basename(gdir), 'dir': gdir, 'duration': dur, 'variables': decl, **meta}
+
+
+def render_graphic(name, vars_=None, quiet=False):
+    """Render a graphic with these values to transparent PNG frames (cached). Returns the folder."""
+    gdir = find_graphic(name); vars_ = vars_ or {}
+    h = hashlib.sha1()
+    for root_, _, files in sorted(os.walk(gdir)):
+        for f in sorted(files):
+            if f != 'graphic.json': h.update(f.encode()); h.update(open(os.path.join(root_, f), 'rb').read())
+    h.update(json.dumps(vars_, sort_keys=True).encode()); h.update(str(GFPS).encode())
+    out = os.path.join(GCACHE, h.hexdigest()[:16])
+    if os.path.exists(os.path.join(out, '.done')): return out
+    os.makedirs(out, exist_ok=True)
+    if not quiet: print(f"Rendering graphic '{os.path.basename(gdir)}' {json.dumps(vars_)[:80]} ...")
+    r = subprocess.run(['npx', '-y', HF, 'render', gdir, '--format', 'png-sequence', '--fps', str(GFPS), '--variables', json.dumps(vars_),
+                        '-o', out, '--quiet'], capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, **HF_ENV})
+    if r.returncode or not any(f.endswith('.png') for f in os.listdir(out)):
+        sys.exit(f"The graphic '{name}' failed to render (run `node ~/.claude/skills/copy-video-style/kit/style.mjs check`):\n" + (r.stderr + r.stdout)[-1500:])
+    open(os.path.join(out, '.done'), 'w').close()
+    return out
+
+
+def graphic_frame(gdir_frames, i, W):
+    files = sorted(f for f in os.listdir(gdir_frames) if f.endswith('.png'))
+    if not files: return None, 0
+    im = cv2.imread(os.path.join(gdir_frames, files[min(i, len(files) - 1)]), cv2.IMREAD_UNCHANGED)
+    if im is None or im.ndim < 3 or im.shape[2] < 4: return None, len(files)
+    im = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA)
+    if im.shape[1] != W: im = cv2.resize(im, (W, int(round(im.shape[0] * W / im.shape[1]))), interpolation=cv2.INTER_AREA)
+    return im, len(files)
+
+
+@effect('sk-graphic', 'one of your saved graphics (HTML, rendered transparent) plays over the video (graphic, vars, behind, guard, hold, dx, dy)')
+def sk_graphic(c, e):
+    d = cached(e, 'dir', lambda: render_graphic(e.o['graphic'], e.o.get('vars'), quiet=True))
+    i = int(c.lt * GFPS)
+    n = cached(e, 'n', lambda: len([f for f in os.listdir(d) if f.endswith('.png')]))
+    if i >= n and not e.o.get('hold'): return
+    key = ('f', min(i, n - 1))
+    if e.state.get('last_key') != key:
+        im, _ = graphic_frame(d, i, c.W)
+        if im is None: return
+        a = im[..., 3]; ys, xs = np.nonzero(a > 2)
+        if not len(ys): e.state['last'] = None
+        else:
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            e.state['last'] = (im[y0:y1, x0:x1].astype(np.float32) / 255, x0, y0)
+        e.state['last_key'] = key
+    L = e.state.get('last')
+    if L is None: return
+    comp(c, L[0], L[1] + float(e.o.get('dx', 0)) * c.W, L[2] + float(e.o.get('dy', 0)) * c.H, float(e.o.get('alpha', 1)),
+         behind=bool(e.o.get('behind')), guard=bool(e.o.get('guard', not e.o.get('behind'))))
+
+
+WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+           'hundred': 100, 'thousand': 1000, 'million': 1000000, 'billion': 1000000000}
+LIST_WORDS = {'first', 'second', 'third', 'fourth', 'fifth', 'next', 'finally', 'lastly', 'step', 'one', 'two', 'three', 'number'}
+
+
+def word_number(w):
+    t = re.sub(r'[^0-9.kKmM]', '', w.replace(',', '')).strip('.')
+    m = re.match(r'^(\d+(?:\.\d+)?)([kKmM]?)$', t)
+    if m: return float(m.group(1)) * {'': 1, 'k': 1e3, 'm': 1e6}[m.group(2).lower()]
+    return WORDNUM.get(clean_word(w, False).lower())
+
+
+GWEAK = {'a', 'an', 'the', 'and', 'or', 'but', 'to', 'of', 'in', 'on', 'it', 'is', 'when', 'even', 'my', 'your', 'that', 'so', 'by', 'for', 'with', 'from', 'up'}
+
+
+def _isnum(w):
+    return bool(re.search(r'\d', w['w'])) or clean_word(w['w'], False).lower() in WORDNUM
+
+
+def _clause(ws, n, numstop=True):
+    """Up to n words that stop at a comma/full stop (or a number), minus weak words at the end."""
+    out = []
+    for x in ws[:n]:
+        if numstop and out and _isnum(x): break
+        out.append(x)
+        if re.search(r'[,.;:!?]$', x['w']): break
+    while len(out) > 1 and clean_word(out[-1]['w'], False).lower() in GWEAK: out.pop()
+    return ' '.join(clean_word(x['w'], False) for x in out).strip()
+
+
+def graphic_fill(src, words, i, sents):
+    sn = next((x for x in sents if x[0]['s'] <= words[i]['s'] <= x[-1]['e']), [words[i]])
+    k = next((j for j, x in enumerate(sn) if x is words[i]), 0)
+    if src == 'word': return clean_word(words[i]['w'], True)
+    if src == 'word_lower': return clean_word(words[i]['w'], False).lower()
+    if src == 'number':
+        v = word_number(words[i]['w']); return int(v) if v is not None and float(v).is_integer() else v
+    if src == 'after':
+        a = _clause(sn[k + 1:], 4)
+        if a: return a
+        # "went from 2,000 to 200,000": no words after the number, so say where it came from
+        if k >= 2 and clean_word(sn[k - 1]['w'], False).lower() == 'to' and _isnum(sn[k - 2]):
+            return 'up from ' + clean_word(sn[k - 2]['w'], False)
+        b = [x for x in sn[max(0, k - 4):k] if not _isnum(x)]
+        return _clause(b, 4)
+    if src == 'before': return _clause(sn[max(0, k - 4):k], 4)
+    if src == 'phrase': return _clause(sn[k:], 6, False)
+    if src == 'sentence': return _clause(sn, 6, False)
+    if src == 'rest': return _clause(sn[k + 1:], 9, False)
+    return src  # a fixed value
+
+
+def plan_graphics(R, words, sents, emp, used, END, hide):
+    out = []
+    for spec in R.get('graphics', []):
+        info = graphic_info(find_graphic(spec['graphic']))
+        on = spec.get('on', info.get('on', 'emphasis')); fills = {**info.get('fills', {}), **spec.get('fills', {})}
+        if on == 'start': idx = [0] if words else []
+        elif on == 'number':
+            idx = [i for i, w in enumerate(words) if re.search(r'\d', w['w'])]
+            idx = [i for i in idx if not (i + 2 < len(words) and i + 2 in idx and clean_word(words[i + 1]['w'], False).lower() in ('to', 'into', '->'))]
+        elif on == 'sentence': idx = [words.index(s_[0]) for s_ in sents][::int(spec.get('every', 1))]
+        elif on == 'list': idx = [words.index(s_[0]) for s_ in sents if clean_word(s_[0]['w'], False).lower() in LIST_WORDS]
+        else: idx = list(emp)
+        dur = float(spec.get('duration', info['duration'])); lead = float(spec.get('lead', info.get('lead', 0.1))); n = 0
+        for i in idx:
+            t0 = max(0.0, words[i]['s'] - lead)
+            if n >= int(spec.get('max', 99)) or t0 + 0.5 > END or any(abs(t0 - u) < max(1.2, dur * 0.8) for u in used): continue
+            vars_ = {k: graphic_fill(v, words, i, sents) for k, v in fills.items()}
+            vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
+            out.append(fx_('sk-graphic', t0, min(END, t0 + dur), graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
+                           sfx=spec.get('sfx', info.get('sfx', 'pop'))))
+            used.add(t0); n += 1
+            if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(min(END, t0 + dur), 2)])
+    return out
+
+
+def graphic_sheet(name, vars_, out, over=None, at=1.0):
+    d = render_graphic(name, vars_)
+    files = sorted(f for f in os.listdir(d) if f.endswith('.png'))
+    if over:
+        r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(at), '-i', over, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True)
+        bg = cv2.cvtColor(cv2.imdecode(np.frombuffer(r.stdout, np.uint8), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    else: bg = None
+    pick = [files[round(k * (len(files) - 1) / 7)] for k in range(8)]
+    tiles = []
+    for f in pick:
+        im = cv2.cvtColor(cv2.imread(os.path.join(d, f), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
+        H, W = im.shape[:2]
+        base = cv2.resize(bg, (W, H)).astype(np.float32) / 255 if bg is not None else np.dstack([np.full((H, W), v, np.float32) for v in (0.35, 0.36, 0.4)])
+        o = base * (1 - im[..., 3:]) + im[..., :3] * im[..., 3:]
+        o = (np.clip(o, 0, 1) * 255).astype(np.uint8); k = H / 1920
+        cv2.rectangle(o, (35, int(220 * k)), (W - 35, int(1470 * k)), (0, 255, 0), 3)
+        cv2.putText(o, f'{int(f.split("_")[-1].split(".")[0]) / GFPS:.1f}s', (40, H - 50), cv2.FONT_HERSHEY_SIMPLEX, 3, (255, 255, 255), 8)
+        tiles.append(cv2.resize(o, (270, int(270 * H / W))))
+    cv2.imwrite(out, cv2.cvtColor(np.hstack(tiles), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return out
+
+
+# ======================================================================
 # sound effects (synthesised, no files needed)
 # ======================================================================
 SR = 44100
@@ -1318,6 +1500,8 @@ def build_plan(style, video, a):
                 q0, q1 = ws[0]['s'] - 0.1, ws[-1]['e'] + 0.5
                 P.append(fx_('sk-quote', q0, q1, text=' '.join(x['w'] for x in ws).rstrip(',;:'), theme=R.get('quote_theme', 'glass')))
                 hide.append([round(q0, 2), round(q1, 2)]); used.add(q0)
+    # 4b. your saved graphics (recipe "graphics": [{graphic, on, max, vars, fills}])
+    if R.get('graphics'): P.extend(plan_graphics(R, words, sents, emp, used, END, hide))
     # 5. transitions between sentences
     tr = R.get('transitions')
     if tr:
@@ -1358,6 +1542,7 @@ TAIL = ['sk-wipe', 'sk-flash', 'sk-frame', 'sk-finish']
 def order_plan(eff):
     def k(d):
         n = d['fx']
+        if n == 'sk-graphic' and d.get('behind'): return (0, ORDER.index('sk-kinetic'), d['start'])
         if n in ORDER: return (0, ORDER.index(n), d['start'])
         if n in TAIL: return (2, TAIL.index(n), d['start'])
         return (1, 0, d['start'])
@@ -1367,6 +1552,8 @@ def order_plan(eff):
 def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, lufs=-14.0):
     plan = json.load(open(plan_path)); eff = plan.get('effects', plan) if isinstance(plan, dict) else plan
     eff = order_plan(eff)
+    for d in eff:
+        if d['fx'] == 'sk-graphic': render_graphic(d['graphic'], d.get('vars'))
     tmpd = tempfile.mkdtemp(); tp = os.path.join(tmpd, 'plan.json'); json.dump({'effects': eff}, open(tp, 'w'))
     out = dst if (still or not (sfx or lufs)) else os.path.join(tmpd, 'render.mp4')
     argv = ['fx.py', '--plan', tp, src, out, '--width', str(width)] + (['--still', still] if still else [])
@@ -1430,6 +1617,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd')
     sub.add_parser('list')
+    p = sub.add_parser('graphic', help='your graphics library: list | new <name> | test <name> [--vars JSON] [--over video --at s]')
+    p.add_argument('action', choices=['list', 'new', 'test']); p.add_argument('name', nargs='?'); p.add_argument('--vars', default='{}')
+    p.add_argument('--over'); p.add_argument('--at', type=float, default=1.0); p.add_argument('--out')
     p = sub.add_parser('measure', help='pace + picture numbers of a reference video; with --against, a starting recipe for your footage')
     p.add_argument('reference'); p.add_argument('--against'); p.add_argument('--from', dest='start', type=float, default=0.0)
     p.add_argument('--seconds', type=float, default=60.0); p.add_argument('--out')
@@ -1443,6 +1633,24 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'list':
         for k, v in all_styles().items(): print(f"{k:24s} {'(yours) ' if v.get('custom') else ''}{v['about']}")
+    elif a.cmd == 'graphic':
+        if a.action == 'list':
+            for d in GRAPHICS_DIRS:
+                if not os.path.isdir(d): continue
+                for g in sorted(os.listdir(d)):
+                    if g.startswith('_') or not os.path.isfile(os.path.join(d, g, 'index.html')): continue
+                    i = graphic_info(os.path.join(d, g)); mine = d == GRAPHICS_DIRS[0]
+                    print(f"{g:22s} {'(yours) ' if mine else ''}{i.get('kind', '')}, {i['duration']} s, on {i.get('on', 'emphasis')}: {i.get('description', '')}")
+                    print(f"{'':22s} variables: {', '.join(v['id'] for v in i['variables'])}" + (f"   style: {i['style']}" if i.get('style') else ''))
+        elif a.action == 'new':
+            if not a.name: sys.exit('Name it: style.py graphic new <name>')
+            dst = os.path.join(GRAPHICS_DIRS[0], a.name)
+            if os.path.exists(dst): sys.exit(f'{dst} already exists: edit it.')
+            shutil.copytree(os.path.join(os.path.dirname(HERE), 'graphics', '_starter'), dst)
+            print(f'New graphic: {dst}/index.html (+ graphic.json). Rewrite it in the style, then: style.py graphic test {a.name} --over <video>')
+        else:
+            out = a.out or f'{a.name}_test.jpg'
+            print('Sheet ->', graphic_sheet(a.name, json.loads(a.vars), out, a.over, a.at))
     elif a.cmd == 'measure':
         ref = look_stats(a.reference, a.start, a.seconds); res = {'reference': ref}
         print(f"Reference ({ref['seconds']} s): {ref['cuts_per_min']} cuts a minute, a shot every {ref['avg_shot']} s")

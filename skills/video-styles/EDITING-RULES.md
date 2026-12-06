@@ -76,8 +76,10 @@ So: graphics and big words inside x 35-1045, y 220-1470; captions inside x 35-10
 - Study wide, then close. Start with a sheet of one still a second over the whole minute. Then make 12-fps bursts through each signature move, and count tiles to get real timings (12 tiles = 1 s).
 - Measure; don't guess. Use the cuts a minute, real hex colours, and the reference's brightness, contrast, saturation and warmth compared with your footage (`style.py measure ... --against ...`).
 - Three signature moves at most. Write them on a one-page style card with numbers.
-- Copy the style, not the content: never its footage, people, logos, script, or exact graphics.
+- Copy the style, not the content: never its footage, people, logos, script, or exact artwork.
 - Look before you render: check frames side by side with a reference sheet. Plan three renders (the first shows what's wrong, the second fixes it, the third is the one).
+- Rebuild the reference's graphics as templates in its design language (`graphic new`, `graphic test`), with new content from the user's words. Never copy its logos, people, footage or exact artwork.
+- Save every learned style, graphic and style card to the Video-editing-blueprint repository (`scripts/save-to-repo.sh`) so it is there in future sessions.
 
 ## 9. Before you hand it over
 

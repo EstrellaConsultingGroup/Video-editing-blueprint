@@ -61,13 +61,13 @@ bash video-editing-blueprint/install.sh
 ```
 
 The installer is safe to rerun. It:
-1. copies all 35 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `style-from-reference`, `copy-video-style`, `video-quality-check` and the 7 writing skills, plus anything saved in `brand/` (your brand brief and your own video styles) into `~/.claude/brand`;
+1. copies all 35 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `style-from-reference`, `copy-video-style`, `video-quality-check` and the 7 writing skills, plus everything saved in `brand/` (your own video styles, the graphics and style cards learned from reference videos, and your brand brief) into `~/.claude/brand`;
 2. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
 3. runs the effects skill's setup (a Python environment with MediaPipe, OpenCV and Pillow);
 4. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility);
 5. installs `yt-dlp`, so you can give a link instead of a file.
 
-Needs ffmpeg and Python 3.10+; `copy-video-style` also needs Node 22+ (it downloads HyperFrames and its render browser on first use, and loads GSAP from `cdn.jsdelivr.net`). The first transcription downloads a small Whisper model from Hugging Face.
+Needs ffmpeg and Python 3.10+; graphics and `copy-video-style` also need Node 22+ (it downloads HyperFrames and its render browser on first use, and loads GSAP from `cdn.jsdelivr.net`). The first transcription downloads a small Whisper model from Hugging Face.
 
 ## How it works
 
@@ -80,6 +80,8 @@ skills/
     styles.json            the 23 style recipes
     scripts/style.py       the engine
     fonts/                 OFL fonts for the newer styles
+    graphics/              built-in graphic templates (stat-counter, step-card, headline-bar) + _starter
+    scripts/save-to-repo.sh  saves learned styles + graphics into this repository's brand/
   style-<name>/SKILL.md    one skill per style: the look, the recipe, tuning tips
   style-from-reference/    learn a reference's style, save it as yours (+ style-card.md)
   copy-video-style/        study a style, make a sample clip (bundled, MIT)
@@ -87,6 +89,7 @@ skills/
   brand-brief/, content-coach/, post-writer/, post-grader/, viral-hooks/, repurpose/, post-scheduler/
 vendor/contentskills/      a full copy of blotato/contentskills (see vendor/README.md)
 vendor/claude-copy-style/  a full copy of jasonc00person/claude-copy-style
+brand/                     what Claude learned for you: video-styles.json, graphics/, style-cards/ (see brand/README.md)
 install.sh
 docs/                      style reel and preview frames
 ```
@@ -103,7 +106,23 @@ $PY $ST render video_cut_creator-punchy.json video_cut.mp4 final.mp4            
 $PY ~/.claude/skills/video-quality-check/scripts/qc.py final.mp4 --words video_cut.words.json   # check before posting
 ```
 
-The plan is a list of timed layers that Claude (or you) can edit before rendering: change a word, move a moment, delete a layer, or add any of the effects skill's 51 effects. The engine adds 19 style layers on top: `sk-grade` (19 looks), `sk-finish`, `sk-punch`, `sk-card`, `sk-flash`, `sk-captions` (19 caption styles), `sk-hook`, `sk-sticker`, `sk-photo`, `sk-cutaway`, `sk-kinetic`, `sk-burst`, `sk-stamp`, `sk-quote`, `sk-notify`, `sk-callout`, `sk-wipe`, `sk-frame` and `sk-lower-third`. Renders level your voice to -14 LUFS, the TikTok and Reels level. Sound effects (pop, whoosh, thump, ding, click, shutter, paper, riser) are synthesised, so no audio files are needed. See [`skills/video-styles/SKILL.md`](skills/video-styles/SKILL.md) for every option.
+The plan is a list of timed layers that Claude (or you) can edit before rendering: change a word, move a moment, delete a layer, or add any of the effects skill's 51 effects. The engine adds 19 style layers on top: `sk-grade` (19 looks), `sk-finish`, `sk-punch`, `sk-card`, `sk-flash`, `sk-captions` (19 caption styles), `sk-hook`, `sk-sticker`, `sk-photo`, `sk-cutaway`, `sk-kinetic`, `sk-burst`, `sk-stamp`, `sk-quote`, `sk-notify`, `sk-callout`, `sk-wipe`, `sk-frame`, `sk-lower-third` and `sk-graphic`. Renders level your voice to -14 LUFS, the TikTok and Reels level. Sound effects (pop, whoosh, thump, ding, click, shutter, paper, riser) are synthesised, so no audio files are needed. See [`skills/video-styles/SKILL.md`](skills/video-styles/SKILL.md) for every option.
+
+### Copying a style *and* its graphics
+
+Give Claude a reference video and say "edit mine like this". The `style-from-reference` skill then:
+1. studies the reference;
+2. saves its look as your own style;
+3. rebuilds its signature graphics (stat cards, list cards, title bars and so on) as reusable HyperFrames templates in the same design language;
+4. edits your video;
+5. pushes the style, graphics and style card to `brand/`, so they come back in every future session.
+
+The graphics fill themselves from what you say. For example, "it went from 2,000 to 200,000" becomes a card counting up to 200,000, labelled "up from 2,000". Only original rebuilds are saved: never the reference's footage, logos, people or exact artwork. This repository is public, so anything in `brand/` is visible to anyone.
+
+```bash
+$PY $ST graphic list                     # built-in and learned graphics
+$PY $ST graphic test stat-counter --vars '{"value":48000,"label":"followers"}' --over video.mp4 --out g.jpg
+```
 
 Rendering takes about 7x the video length on a laptop CPU at 1080p.
 

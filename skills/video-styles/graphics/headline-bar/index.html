@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"text","type":"string","label":"Headline","default":"Three things I learned"},
+  {"id":"accent","type":"color","label":"Bar colour","default":"#FFD60A"}
+]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #h { position: absolute; left: 60px; right: 60px; top: 250px; display: flex; justify-content: center; }
+  #h .in { text-align: center; }
+  .w { display: inline-block; font: 900 74px 'Archivo Black', sans-serif; line-height: 1.12; color: #111; padding: 2px 14px; margin: 4px 2px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="3">
+  <div id="h" class="clip" data-start="0" data-duration="3" data-track-index="1"><div class="in"></div></div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const box = document.querySelector('#h .in');
+  String(V.text).split(/\s+/).filter(Boolean).forEach((t) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; s.style.background = V.accent; box.appendChild(s); });
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo('#h .w', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'back.out(2)', stagger: 0.09 }, 0);
+  tl.to('#h .in', { y: -30, opacity: 0, duration: 0.25, ease: 'power2.in' }, 2.75);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

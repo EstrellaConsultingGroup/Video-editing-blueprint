@@ -31,7 +31,7 @@ Learned from: Instagram reel DgffjOZRBDF ("20 new video effects in 20 seconds"),
 | Follow close | the last line | top, under the chip | white profile card (initials avatar, name, bio), blue Follow button | card pops 0.28 s, cursor glides 0.5 s, click at 0.9 s turns it violet "Following ✓", bell rings | `notes-countdown-follow` |
 
 
-**Also rebuilt (all saved in `graphics_optional`; move one into `graphics` to use it):**
+**Also rebuilt (all on in the style; each fires on its own moment):**
 
 | Graphic | Fires on | Look and motion | Saved as |
 |---|---|---|---|

@@ -51,10 +51,10 @@
   const tot = V.total || String(items.length).padStart(2, '0');
   badge.textContent = `${String(cur + 1).padStart(2, '0')}/${tot}`;
   const date = document.querySelector('.date'); date.textContent = V.date; if (!V.date) date.style.display = 'none';
-  // show a window of up to 9 rows that scrolls with the current item, like the reference
-  const first = Math.max(0, Math.min(cur - 4, items.length - 9));
+  // show a window of 5 rows that scrolls with the current item, like the reference
+  const first = Math.max(0, Math.min(cur - 2, items.length - 5));
   const rows = document.querySelector('.rows');
-  items.slice(first, first + 9).forEach((t, k) => {
+  items.slice(first, first + 5).forEach((t, k) => {
     const i = first + k, r = document.createElement('div'), d = document.createElement('div');
     r.className = 'row' + (i < cur ? ' done' : i === cur ? ' cur' : ''); d.className = 'dot';
     if (i < cur) { d.style.background = A; d.style.borderColor = A;

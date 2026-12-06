@@ -22,7 +22,7 @@
   },
   "camera": "push",
   "zoom": 1.06,
-  "emphasis_gap": 5.5,
+  "emphasis_gap": 3.0,
   "captions": "clean",
   "caption_pos": 0.66,
   "caption_cfg": {
@@ -231,6 +231,7 @@
      "landing"
     ]
    }
-  ]
+  ],
+  "graphic_gap": 2.5
  }
 }

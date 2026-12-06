@@ -1,6 +1,6 @@
 {
  "notes-countdown": {
-  "about": "A countdown explainer: a hot-pink counter chip and a notes-app checklist tick through every beat, small white words appear at chest height, warm golden grade, an opening title bar and a follow-click close. 21 more graphics from the reel are saved in graphics_optional: move any into graphics to use it.",
+  "about": "A countdown explainer: a hot-pink counter chip and a notes-app checklist tick through every beat, small white words appear at chest height, warm golden grade, and every graphic from the reel fires on its own moment (title, headline words, stat cards, UI panels, comments and DMs, a follow-click close).",
   "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
   "grade_custom": {
    "sat": 1.14,
@@ -61,9 +61,7 @@
     "vars": {
      "name": "Estrella Consulting Group"
     }
-   }
-  ],
-  "graphics_optional": [
+   },
    {
     "graphic": "notes-countdown-card-wheel",
     "on": "emphasis",

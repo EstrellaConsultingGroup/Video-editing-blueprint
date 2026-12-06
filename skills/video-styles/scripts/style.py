@@ -51,7 +51,7 @@ FONTS_DIR = os.path.join(os.path.dirname(HERE), 'fonts')  # OFL fonts from blota
 for _k, (_f, _w) in {'comic': ('Bangers-Regular.ttf', None), 'comicb': ('ComicNeue-Bold.ttf', None), 'chalk': ('Caveat-Variable.ttf', (700,)),
                      'bebas': ('BebasNeue-Regular.ttf', None), 'elite': ('SpecialElite-Regular.ttf', None), 'spray': ('RubikSprayPaint-Regular.ttf', None),
                      'stencil': ('BlackOpsOne-Regular.ttf', None), 'oldstd': ('OldStandardTT-Bold.ttf', None), 'orbit': ('Orbitron-Variable.ttf', (800,)),
-                     'techmono': ('ShareTechMono-Regular.ttf', None), 'tight': ('InterTight-Variable.ttf', (800,)), 'tightl': ('InterTight-Variable.ttf', (480,))}.items():
+                     'techmono': ('ShareTechMono-Regular.ttf', None), 'tight': ('InterTight-Variable.ttf', (800,)), 'tightl': ('InterTight-Variable.ttf', (480,)), 'brush': ('KaushanScript-Regular.ttf', None)}.items():
     if os.path.exists(os.path.join(FONTS_DIR, _f)):
         fx.FONT[_k] = os.path.join(FONTS_DIR, _f)
         if _w: fx.WGHT[_k] = _w
@@ -270,6 +270,20 @@ def sk_punch(c, e):
     face_cam(c, z0 + (z - z0) * k, float(e.o.get('head', 0.40)))
 
 
+@effect('sk-whip', 'a whip transition: the frame streaks with motion blur and punches in, peaking at the cut (direction=v|h, strength)')
+def sk_whip(c, e):
+    k = 1 - abs(c.lt / e.d * 2 - 1)  # 0 -> 1 at the cut -> 0
+    k = k ** 1.5 * float(e.o.get('strength', 1.0))
+    if k < 0.03: return
+    n = max(3, int(c.H * 0.09 * k)) | 1; ker = np.zeros((n, n), np.float32)
+    if e.o.get('direction', 'v') == 'h': ker[n // 2, :] = 1.0 / n
+    else: ker[:, n // 2] = 1.0 / n
+    z = 1 + 0.12 * k; M = cv2.getRotationMatrix2D((c.W / 2, c.H / 2), 0, z)
+    img = cv2.warpAffine(c.img, M, (c.W, c.H), borderMode=cv2.BORDER_REFLECT)
+    c.img = cv2.filter2D(img, -1, ker, borderType=cv2.BORDER_REFLECT)
+    c.img = c.img + (1 - c.img) * 0.12 * k  # a touch of exposure on the streak
+
+
 @effect('sk-flash', 'a quick flash of light (color, strength)')
 def sk_flash(c, e):
     a = (1 - clamp(c.lt / e.d)) ** 2 * float(e.o.get('strength', 0.8))
@@ -311,7 +325,7 @@ def groups_from_words(words, maxw, sentence=False, max_chars=26):
         if cur:
             gap = w['s'] - cur[-1]['e']; end_p = re.search(r'[.!?]$', cur[-1]['w'])
             full = len(cur) >= maxw or sum(len(x['w']) + 1 for x in cur) + len(w['w']) > max_chars
-            if gap > 0.45 or (end_p and not sentence) or (end_p and sentence) or full or (re.search(r',$', cur[-1]['w']) and len(cur) >= 2):
+            if gap > 0.45 or (end_p and not sentence) or (end_p and sentence) or full or re.search(r',$', cur[-1]['w']):
                 gs.append(cur); cur = []
         cur.append(w)
     if cur: gs.append(cur)
@@ -376,6 +390,14 @@ def render_caption(tokens, cfg, W, nchars=None):
                 cx = x + ff.getlength(t) + S * 0.08
                 d.rectangle([cx, ty + S * 0.12, cx + S * 0.5, ty + asc + desc * 0.3], fill=tuple(cfg['fill']) + (220,))
             x += widths[i] + space
+    if cfg.get('glow'):  # neon edge: a coloured halo hugging the letters (caption_cfg glow, glow_size)
+        g_ = tuple(hexcol(cfg['glow'])[:3]) if isinstance(cfg['glow'], str) else tuple(cfg['glow'][:3]); r_ = max(2, int(S * cfg.get('glow_size', 0.22)))
+        a_ = im.split()[3]; pad_ = r_ * 2
+        big = Image.new('L', (im.width + 2 * pad_, im.height + 2 * pad_), 0); big.paste(a_, (pad_, pad_))
+        halo = big.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(r_ * 0.45))
+        halo2 = big.filter(ImageFilter.GaussianBlur(r_))
+        al_ = Image.fromarray(np.clip(np.asarray(halo, np.float32) * 1.6 + np.asarray(halo2, np.float32) * 0.9, 0, 255).astype(np.uint8))
+        out_ = Image.new('RGBA', big.size, g_ + (0,)); out_.putalpha(al_); out_.alpha_composite(im, (pad_, pad_)); im = out_
     if cfg.get('shadow'): im = shadowed(im, blur=int(cfg['shadow'] * W / 1080), dy=int(cfg['shadow'] * 0.6 * W / 1080), alpha=150)
     return im
 
@@ -445,6 +467,7 @@ def sk_captions(c, e):
     act = max([j for j, w in enumerate(g) if w['s'] <= t] or [0])
     upper, lower = cfg.get('upper'), cfg.get('lower')
     words = [clean_word(w['w'], upper, lower, keep_punct=cfg.get('type') or cfg.get('sentence')) for w in g]
+    if cfg.get('title'): words = [x[:1].upper() + x[1:] for x in words]
     if cfg.get('ransom'):
         im = cached(e, (gi, act), lambda: render_ransom([(x, 1 if j == act else 2) for j, x in enumerate(words) if j <= act], c.W, cfg['size'] * cfg.get('scale', 1)))
     elif cfg.get('one'):  # one word at a time, letters coming out of a soft blur
@@ -1698,10 +1721,12 @@ def build_plan(style, video, a):
     # 5. transitions between sentences
     tr = R.get('transitions')
     if tr:
-        for i, s in enumerate(sents[1:], 1):
+        beats = clauses(words) if R.get('transition_on') == 'clause' else sents  # 'clause': also at commas
+        for i, s in enumerate(beats[1:], 1):
             t = s[0]['s']
             if tr == 'wipe': P.append(fx_('sk-wipe', t - 0.28, t + 0.22, kind=['stripes', 'blob', 'paper'][i % 3] if R.get('wipe_mix') else R.get('wipe', 'stripes'), colors=R.get('wipe_colors')))
             elif tr == 'flash': P.append(fx_('sk-flash', t - 0.04, t + 0.3, color=R.get('flash_color'), strength=0.7))
+            elif tr == 'whip': P.append(fx_('sk-whip', t - 0.2, t + 0.2, direction=['v', 'h'][i % 2] if R.get('whip_mix') else R.get('whip', 'v'), sfx='whoosh'))
     # 6. notifications
     if R.get('notify'):
         apps = ['Messages', 'Notes', 'Reminders', 'Mail', 'Calendar']

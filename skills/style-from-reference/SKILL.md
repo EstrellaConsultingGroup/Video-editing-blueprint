@@ -60,12 +60,12 @@ Write a recipe in the user's styles file, `~/.claude/brand/video-styles.json`. I
 |---|---|
 | the grade (from `measure`) | `grade_custom`: `sat`, `con`, `warm`, `lift`, `crush`, `expo`, plus `sh`/`hi` tints. Nudge by eye after the first check frames |
 | pace: cuts a minute | `camera` (`alternate` fast, `gentle` medium, `push` slow, `card` for a shrink-to-card move), `zoom`, `jumpcut`, `emphasis_gap` |
-| captions: font feel, colours, box, words at a time | `captions` (the closest built-in style), plus `caption_cfg` to override any of: `kind` (font: anton, bold, montb, tight, bebas, comic, comicb, chalk, mono, techmono, didonei, hand...), `size` (share of width, 0.05-0.11), `fill`, `hl` (the spoken word), `box` (`#rrggbbaa`), `outline`, `stroke`, `upper`, `words`, `radius`, `scrim`, `reveal`, `one`, `frost`, plus `em_kind`/`em_scale` for a punchline word in a second font |
+| captions: font feel, colours, box, words at a time | `captions` (the closest built-in style), plus `caption_cfg` to override any of: `kind` (font: anton, bold, montb, tight, bebas, comic, comicb, chalk, mono, techmono, didonei, hand...), `size` (share of width, 0.05-0.11), `fill`, `hl` (the spoken word), `box` (`#rrggbbaa`), `outline`, `stroke`, `upper`, `words`, `radius`, `scrim`, `reveal`, `one`, `frost`, `glow` (neon halo), `title` (Title Case), plus `em_kind`/`em_scale` for a punchline word in a second font |
 | caption position | `caption_pos`: low, mid, top, or 0-1 |
 | the accent colour | `accent`, `caption_color`, `kinetic_color`, `burst_color` |
 | big words behind the person | `behind: "kinetic"`, `behind_count`, `kinetic_font`, `kinetic_stroke`, `kinetic_reveal` |
 | graphics on key words | `moments`: sticker, photo, cutaway, flash, callout, doodle, burst, stamp, quote (plus `stickers`, `quote_theme`) |
-| transitions | `transitions`: wipe (`wipe`: stripes, blob, paper) or flash |
+| transitions | `transitions`: wipe (`wipe`: stripes, blob, paper), flash, or whip (motion-blur whip; `whip_mix` alternates direction). `transition_on: clause` also puts them at commas |
 | texture | `finish`: grain, vignette, leak, dust, scan, halftone, flicker; `frame`: any `sk-frame` kind |
 | a hook box, progress bar or name title | `hook`, `progress`, `lower_third` |
 

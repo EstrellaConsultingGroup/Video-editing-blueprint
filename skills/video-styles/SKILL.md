@@ -71,7 +71,7 @@ The "Exception ignored ... NoneType" lines at the end of a render are harmless M
 ## Custom styles
 A recipe in `~/.claude/brand/video-styles.json` uses the same keys as `styles.json`, plus:
 - `grade_custom`: a measured grade (`sat`, `con`, `warm`, `lift`, `crush`, `expo`, `sh`, `hi`), passed to `sk-grade` as `params`;
-- `caption_cfg`: overrides for the caption style (`kind`, `size`, `fill`, `hl`, `box`, `outline`, `upper`, `lower`, `words`...), passed to `sk-captions` as `cfg`. Set `em_kind` (a font, e.g. `didonei`), `em_scale` (default 1.9) and `em_fill` to set the punchline word (the last word of a line that ends a sentence or clause, or comes before a pause) on its own line in another font.
+- `caption_cfg`: overrides for the caption style (`kind`, `size`, `fill`, `hl`, `box`, `outline`, `upper`, `lower`, `words`...), passed to `sk-captions` as `cfg`. `glow` (`#hex`) and `glow_size` add a neon halo around the letters, and `title` sets Title Case. Font `brush` is Kaushan Script, a brush script. Set `em_kind` (a font, e.g. `didonei`), `em_scale` (default 1.9) and `em_fill` to set the punchline word (the last word of a line that ends a sentence or clause, or comes before a pause) on its own line in another font.
 
 `$PY $ST measure ref.mp4 --against mine.mp4` prints a reference's pace, picture and colours and a starting recipe for the user's footage.
 
@@ -122,6 +122,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 | `sk-wipe` | full-frame transition | `kind`: stripes, blob, paper; `colors` |
 | `sk-frame` | whole-video frame | `kind`: paper, retro, vhs, editorial, tech, progress, hud, chalk, grunge, archive; `title`, `handle`, `issue`, `date`, `text`, `total`, `color` |
 | `sk-lower-third` | editorial name title | `text`, `sub`, `y` |
+| `sk-whip` | a whip transition: motion blur and a punch-in peaking at the cut | `direction` (`v` or `h`), `strength` |
 | `sk-graphic` | a HyperFrames graphic (see Graphics) | `graphic`, `vars`, `behind`, `guard` (keep off the face, default on unless behind), `hold` (keep the last frame), `dx`, `dy`, `alpha`, `follow` (`face`), `silhouette` (`#hex`) |
 
 Graphics beside the head (`sk-sticker`, `sk-burst`, `sk-stamp`) pick the side with room and shrink to fit, so they never land on the face.

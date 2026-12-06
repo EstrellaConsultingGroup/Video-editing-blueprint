@@ -331,21 +331,24 @@ def render_caption(tokens, cfg, W, nchars=None):
     S = int(W * cfg['size'] * cfg.get('scale', 1.0)); kind = cfg['kind']
     f = font(kind, S); space = f.getlength(' ')
     maxw = W * 0.84
-    sizes = [int(S * (cfg.get('grow', 1) if st == 1 else 1)) for _, st in tokens]
-    widths = [font(kind, sz).getlength(t) for (t, _), sz in zip(tokens, sizes)]
+    em_i = cfg.get('_em_i')  # the punchline word: its own line, in its own font (caption_cfg em_kind / em_scale / em_fill)
+    kinds = [cfg['em_kind'] if i == em_i else kind for i in range(len(tokens))]
+    sizes = [int(S * (cfg.get('em_scale', 1.9) if i == em_i else (cfg.get('grow', 1) if st == 1 else 1))) for i, (_, st) in enumerate(tokens)]
+    widths = [font(k, sz).getlength(t) for (t, _), sz, k in zip(tokens, sizes, kinds)]
     lines, cur, cw = [], [], 0
     for i, wd in enumerate(widths):
-        if cur and cw + space + wd > maxw: lines.append(cur); cur, cw = [], 0
+        if cur and (cw + space + wd > maxw or i == em_i): lines.append(cur); cur, cw = [], 0
         cw += (space if cur else 0) + wd; cur.append(i)
     if cur: lines.append(cur)
     stroke = int(S * cfg.get('stroke', 0)); asc, desc = f.getmetrics()
     lh = int((asc + desc) * 1.02) + 2 * stroke + (int(S * 0.36) if cfg.get('box') or cfg.get('tape') else 0)
+    lhs = [lh if em_i not in ln else int(sum(font(kinds[em_i], sizes[em_i]).getmetrics()) * 0.92) for ln in lines]
     pad = int(S * 0.5) + stroke
     lw = [sum(widths[i] for i in ln) + space * (len(ln) - 1) for ln in lines]
-    im = Image.new('RGBA', (int(max(lw) + 2 * pad), int(lh * len(lines) + 2 * pad)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (int(max(lw) + 2 * pad), int(sum(lhs) + 2 * pad)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     shown = nchars if nchars is not None else 10 ** 9
     for li, ln in enumerate(lines):
-        x = (im.width - lw[li]) / 2; y = pad + li * lh
+        x = (im.width - lw[li]) / 2; y = pad + sum(lhs[:li])
         if cfg.get('box') or cfg.get('tape'):
             bx0, by0, bx1, by1 = x - S * 0.32, y, x + lw[li] + S * 0.32, y + lh - S * 0.06
             if cfg.get('tape'):
@@ -358,14 +361,15 @@ def render_caption(tokens, cfg, W, nchars=None):
                                     outline=tuple(cfg['outline']) + (255,) if cfg.get('outline') else None, width=max(2, int(S * 0.07)) if cfg.get('outline') else 0)
         ty = y + (lh - (asc + desc)) / 2
         for i in ln:
-            t, st = tokens[i]; sz = sizes[i]; ff = font(kind, sz)
+            t, st = tokens[i]; sz = sizes[i]; ff = font(kinds[i], sz)
             if shown <= 0: break
             if st == 0 and cfg.get('reveal'): x += widths[i] + space; continue
             if len(t) > shown: t = t[:shown]
             shown -= len(t) + 1
             fill = cfg['hl'] if st == 1 else cfg['fill']
+            if i == em_i: fill = tuple(cfg.get('em_fill', fill))
             if st == 0 and cfg.get('dim'): fill = tuple(int(v * cfg['dim']) for v in fill)
-            yo = ty - (sz - S) * 0.8
+            yo = ty - (sz - S) * 0.8 if i != em_i else y - sz * 0.06
             d.text((x, yo), t, font=ff, fill=tuple(fill) + (255,), stroke_width=int(sz * cfg.get('stroke', 0)),
                    stroke_fill=tuple(cfg.get('stroke_fill', (0, 0, 0))) + (255,))
             if cfg.get('type') and shown <= 0:
@@ -456,8 +460,12 @@ def sk_captions(c, e):
         key = (gi, 'n', n)
         im = cached(e, key, lambda: render_caption([(x, 2) for x in words], cfg, c.W, nchars=n))
     else:
-        key = (gi, act)
-        im = cached(e, key, lambda: render_caption([(x, 1 if j == act else (2 if j < act else 0)) for j, x in enumerate(words)], cfg, c.W))
+        key = (gi, act); cf = cfg
+        if cfg.get('em_kind'):  # the last word of a line that ends a sentence or clause, or before a pause, is the punchline
+            nxt = gs[gi + 1][2][0]['s'] if gi + 1 < len(gs) else 1e9; raw = g[-1]['w'].strip()
+            if re.search(r'[.,!?]$', raw) or nxt - g[-1]['e'] > 0.35:
+                cf = {**cfg, '_em_i': len(g) - 1}; words = words[:-1] + [clean_word(raw, upper, lower, keep_punct=True)]
+        im = cached(e, key, lambda: render_caption([(x, 1 if j == act else (2 if j < act else 0)) for j, x in enumerate(words)], cf, c.W))
     pos = e.o.get('pos', 'low')
     y = {'low': 0.74, 'mid': 0.6, 'top': 0.2, 'lower': 0.8}.get(pos, 0.74) * c.H if not isinstance(pos, (int, float)) else float(pos) * c.H
     if pos in ('low', 'mid', 'lower'): y = clamp(max(y, c.fy + c.fw * 1.25 + im.height / 2), c.H * 0.5, c.H * 0.86 - im.height / 2 + im.height * 0.3)
@@ -1089,8 +1097,8 @@ def graphic_frame(gdir_frames, i, W):
     files = sorted(f for f in os.listdir(gdir_frames) if f.endswith('.png'))
     if not files: return None, 0
     im = cv2.imread(os.path.join(gdir_frames, files[min(i, len(files) - 1)]), cv2.IMREAD_UNCHANGED)
-    if im is None or im.ndim < 3 or im.shape[2] < 4: return None, len(files)
-    im = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA)
+    if im is None or im.ndim < 3: return None, len(files)
+    im = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA if im.shape[2] == 4 else cv2.COLOR_BGR2RGBA)  # fully opaque frames are saved without alpha
     if im.shape[1] != W: im = cv2.resize(im, (W, int(round(im.shape[0] * W / im.shape[1]))), interpolation=cv2.INTER_AREA)
     return im, len(files)
 
@@ -1103,6 +1111,7 @@ def _graphic_union(d, W):
     box = None
     for f in sorted(x for x in os.listdir(d) if x.endswith('.png')):
         im = cv2.imread(os.path.join(d, f), cv2.IMREAD_UNCHANGED)
+        if im is not None and im.ndim == 3 and im.shape[2] == 3: im = cv2.cvtColor(im, cv2.COLOR_BGR2BGRA)
         if im is None or im.shape[2] < 4: continue
         k = W / im.shape[1]; ys, xs = np.nonzero(im[..., 3] > 8)
         if not len(ys): continue
@@ -1131,13 +1140,32 @@ def _make_room(c, box):
     return (s_, ny - y0, x0, y0)
 
 
-@effect('sk-graphic', 'one of your saved graphics (HTML, rendered transparent) plays over the video (graphic, vars, behind, guard, hold, dx, dy, room)')
+@effect('sk-graphic', 'one of your saved graphics (HTML, rendered transparent) plays over the video (graphic, vars, behind, guard, hold, dx, dy, room, follow=face, silhouette=#hex)')
 def sk_graphic(c, e):
     d = cached(e, 'dir', lambda: render_graphic(e.o['graphic'], e.o.get('vars'), quiet=True))
     i = int(c.lt * GFPS)
     n = cached(e, 'n', lambda: len([f for f in os.listdir(d) if f.endswith('.png')]))
     if i >= n and not e.o.get('hold'): return
     behind = bool(e.o.get('behind'))
+    if e.o.get('follow') == 'face':  # drawn around a face centred at (540, 960), 300 px wide: it tracks and scales with the face
+        key = ('f', min(i, n - 1))
+        if e.state.get('last_key') != key:
+            im, _ = graphic_frame(d, i, c.W)
+            if im is None: return
+            ys, xs = np.nonzero(im[..., 3] > 2)
+            e.state['last'] = None if not len(ys) else (im[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32) / 255, xs.min(), ys.min())
+            e.state['last_key'] = key
+        L = e.state.get('last')
+        if L is None: return
+        k = clamp(c.fw / (300 * c.W / 1080), 0.45, 2.2)
+        k = min(k, c.W * 0.94 / max(1, L[0].shape[1]), max(0.3, (c.fy - c.H * SAFE_TOP) / max(1, c.H / 2 - L[2])))  # stay inside the frame
+        im_ = cv2.resize(L[0], (max(1, int(L[0].shape[1] * k)), max(1, int(L[0].shape[0] * k))), interpolation=cv2.INTER_AREA)
+        gx = clamp(c.fx + (L[1] - c.W / 2) * k, c.W * 0.03, c.W * 0.97 - im_.shape[1])
+        comp(c, im_, gx, c.fy + (L[2] - c.H / 2) * k, float(e.o.get('alpha', 1)))
+        return
+    if e.o.get('silhouette') and behind and i < n:  # the person becomes a flat cut-out shape over the card
+        sc_ = np.array(hexcol(e.o['silhouette'])[:3], np.float32) / 255; m_ = np.clip((c.m[..., None] - 0.25) / 0.35, 0, 1)
+        c.img[:] = c.img * (1 - m_) + sc_ * m_
     if 'fit' not in e.state:  # decided once, at the start, from where the face is
         box = _graphic_union(d, c.W)
         e.state['fit'] = (1.0, 0.0, 0, 0) if (behind or box is None or e.o.get('room') is False) else _make_room(c, box)
@@ -1168,6 +1196,14 @@ def sk_graphic(c, e):
     if not behind and gy + L[0].shape[0] > c.H * 0.62 and gy < c.H * 0.765: c.caption_hold = True  # never stack a card on the captions
     comp(c, L[0], L[1] + float(e.o.get('dx', 0)) * c.W, gy, float(e.o.get('alpha', 1)),
          behind=behind, guard=bool(e.o.get('guard', not behind)))
+    if e.o.get('silhouette') and behind:  # dark ink that crosses the cut-out prints in the card colour, so words stay readable over you
+        G_ = L[0]; x, y = int(round(L[1])), int(round(gy)); h, w = G_.shape[:2]
+        X0, Y0, X1, Y1 = max(0, x), max(0, y), min(c.W, x + w), min(c.H, y + h)
+        if X1 > X0 and Y1 > Y0:
+            g_ = G_[Y0 - y:Y1 - y, X0 - x:X1 - x]; lum = g_[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+            ink = np.clip((0.5 - lum) / 0.3, 0, 1) * g_[..., 3] * np.clip((c.m[Y0:Y1, X0:X1] - 0.25) / 0.35, 0, 1)
+            paper = np.array(hexcol(e.o.get('silhouette_ink', '#F1EDE4'))[:3], np.float32) / 255
+            dst = c.img[Y0:Y1, X0:X1]; dst[:] = dst * (1 - ink[..., None]) + paper * ink[..., None]
 
 
 WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
@@ -1215,7 +1251,10 @@ def graphic_fill(src, words, i, sents):
             return 'up from ' + clean_word(sn[k - 2]['w'], False)
         b = [x for x in sn[max(0, k - 4):k] if not _isnum(x)]
         return _clause(b, 4)
-    if src == 'before': return _clause(sn[max(0, k - 4):k], 4)
+    if src == 'before':  # the words leading up to it, starting after the last comma or full stop
+        b = sn[max(0, k - 4):k]
+        cut = max([j + 1 for j, x in enumerate(b) if re.search(r'[,.;:!?]$', x['w'])] or [0])
+        return _clause(b[cut:], 4) if b[cut:] else ''
     if src == 'phrase': return _clause(sn[k:], 6, False)
     if src == 'sentence': return _clause(sn, 6, False)
     if src == 'rest': return _clause(sn[k + 1:], 9, False)
@@ -1339,6 +1378,9 @@ def _graphic_layer(ctx, words, sents, i, t0, t1, n, sel, hide, hold=False):
     vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
     e = fx_('sk-graphic', t0, t1, graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
             sfx=spec.get('sfx', info.get('sfx', 'pop')))
+    for k_ in ('follow', 'silhouette', 'room', 'dy', 'dx'):
+        v_ = spec.get(k_, info.get(k_))
+        if v_ is not None: e[k_] = v_
     if hold: e['hold'] = True
     if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(t1, 2)])
     return e
@@ -1354,7 +1396,7 @@ def graphic_sheet(name, vars_, out, over=None, at=1.0):
     pick = [files[round(k * (len(files) - 1) / 7)] for k in range(8)]
     tiles = []
     for f in pick:
-        im = cv2.cvtColor(cv2.imread(os.path.join(d, f), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
+        im = cv2.imread(os.path.join(d, f), cv2.IMREAD_UNCHANGED); im = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA if im.shape[2] == 4 else cv2.COLOR_BGR2RGBA).astype(np.float32) / 255
         H, W = im.shape[:2]
         base = cv2.resize(bg, (W, H)).astype(np.float32) / 255 if bg is not None else np.dstack([np.full((H, W), v, np.float32) for v in (0.35, 0.36, 0.4)])
         o = base * (1 - im[..., 3:]) + im[..., :3] * im[..., 3:]

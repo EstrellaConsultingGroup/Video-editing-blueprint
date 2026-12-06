@@ -71,7 +71,7 @@ The "Exception ignored ... NoneType" lines at the end of a render are harmless M
 ## Custom styles
 A recipe in `~/.claude/brand/video-styles.json` uses the same keys as `styles.json`, plus:
 - `grade_custom`: a measured grade (`sat`, `con`, `warm`, `lift`, `crush`, `expo`, `sh`, `hi`), passed to `sk-grade` as `params`;
-- `caption_cfg`: overrides for the caption style (`kind`, `size`, `fill`, `hl`, `box`, `outline`, `upper`, `words`...), passed to `sk-captions` as `cfg`.
+- `caption_cfg`: overrides for the caption style (`kind`, `size`, `fill`, `hl`, `box`, `outline`, `upper`, `lower`, `words`...), passed to `sk-captions` as `cfg`. Set `em_kind` (a font, e.g. `didonei`), `em_scale` (default 1.9) and `em_fill` to set the punchline word (the last word of a line that ends a sentence or clause, or comes before a pause) on its own line in another font.
 
 `$PY $ST measure ref.mp4 --against mine.mp4` prints a reference's pace, picture and colours and a starting recipe for the user's footage.
 
@@ -92,7 +92,9 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
   - `duration` (seconds, or `"next"` to stay on until the next firing, like a running counter) and `lead`;
   - `fills`: which words fill each variable (`word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat` (the line as said), `keyword`, `slug` (/keyword), `count` (01), `total` (05), `index` (0-based), `items` (every firing's keyword, split with |), or fixed text);
   - `vars`: fixed values;
-  - `behind`, `hide_captions` and `sfx`.
+  - `behind`, `hide_captions` and `sfx`;
+  - `follow: "face"`: the graphic is drawn around a face centred at (540, 960) and 300 px wide, and it tracks and scales with the real face (tracking brackets, text that curves around the head);
+  - `silhouette: "#hex"` (with `behind`): a full-screen card where the person becomes a flat cut-out shape in that colour. Dark ink that crosses the cut-out prints in the card colour (`silhouette_ink`, default cream) so words stay readable.
 
   `plan` places them on the matching words, keeps them apart from other moments, and hides captions under cards that set `hide_captions`. In "went from 2,000 to 200,000", a stat counts to 200,000 and is labelled "up from 2,000".
 - A recipe can also keep `graphics_optional`: graphics saved with the style but not placed. Move an entry into `graphics` to use it.
@@ -120,7 +122,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 | `sk-wipe` | full-frame transition | `kind`: stripes, blob, paper; `colors` |
 | `sk-frame` | whole-video frame | `kind`: paper, retro, vhs, editorial, tech, progress, hud, chalk, grunge, archive; `title`, `handle`, `issue`, `date`, `text`, `total`, `color` |
 | `sk-lower-third` | editorial name title | `text`, `sub`, `y` |
-| `sk-graphic` | a HyperFrames graphic (see Graphics) | `graphic`, `vars`, `behind`, `guard` (keep off the face, default on unless behind), `hold` (keep the last frame), `dx`, `dy`, `alpha` |
+| `sk-graphic` | a HyperFrames graphic (see Graphics) | `graphic`, `vars`, `behind`, `guard` (keep off the face, default on unless behind), `hold` (keep the last frame), `dx`, `dy`, `alpha`, `follow` (`face`), `silhouette` (`#hex`) |
 
 Graphics beside the head (`sk-sticker`, `sk-burst`, `sk-stamp`) pick the side with room and shrink to fit, so they never land on the face.
 

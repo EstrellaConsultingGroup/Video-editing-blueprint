@@ -60,7 +60,7 @@ Write a recipe in the user's styles file, `~/.claude/brand/video-styles.json`. I
 |---|---|
 | the grade (from `measure`) | `grade_custom`: `sat`, `con`, `warm`, `lift`, `crush`, `expo`, plus `sh`/`hi` tints. Nudge by eye after the first check frames |
 | pace: cuts a minute | `camera` (`alternate` fast, `gentle` medium, `push` slow, `card` for a shrink-to-card move), `zoom`, `jumpcut`, `emphasis_gap` |
-| captions: font feel, colours, box, words at a time | `captions` (the closest built-in style), plus `caption_cfg` to override any of: `kind` (font: anton, bold, montb, tight, bebas, comic, comicb, chalk, mono, techmono, didonei, hand...), `size` (share of width, 0.05-0.11), `fill`, `hl` (the spoken word), `box` (`#rrggbbaa`), `outline`, `stroke`, `upper`, `words`, `radius`, `scrim`, `reveal`, `one`, `frost` |
+| captions: font feel, colours, box, words at a time | `captions` (the closest built-in style), plus `caption_cfg` to override any of: `kind` (font: anton, bold, montb, tight, bebas, comic, comicb, chalk, mono, techmono, didonei, hand...), `size` (share of width, 0.05-0.11), `fill`, `hl` (the spoken word), `box` (`#rrggbbaa`), `outline`, `stroke`, `upper`, `words`, `radius`, `scrim`, `reveal`, `one`, `frost`, plus `em_kind`/`em_scale` for a punchline word in a second font |
 | caption position | `caption_pos`: low, mid, top, or 0-1 |
 | the accent colour | `accent`, `caption_color`, `kinetic_color`, `burst_color` |
 | big words behind the person | `behind: "kinetic"`, `behind_count`, `kinetic_font`, `kinetic_stroke`, `kinetic_reveal` |
@@ -100,7 +100,8 @@ Rebuild **every** designed graphic in the reference (not just the signature move
    - `learned_from`;
    - `on`: when it fires (`start`, `number`, `list`, `sentence`, `clause`, `last`, `words` with a `words` list, `emphasis`), and `duration` (`"next"` for an always-on element that advances, like a counter);
    - `fills`: which words fill each variable. The options are `word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat`, `keyword`, `slug`, `count`, `total`, `index`, `items`, or fixed text;
-   - `hide_captions`, `behind`, `lead` and `sfx`.
+   - `hide_captions`, `behind`, `lead` and `sfx`;
+   - `follow: "face"` for a graphic that tracks the face (draw it around a face at 540, 960, 300 px wide), and `silhouette: "#hex"` for a full-screen card where the person becomes a cut-out shape.
 4. Test it over their footage, and over a still of the reference next to it, then compare:
    ```bash
    $PY $ST graphic test <name> --vars '{"value": 48000, "label": "followers"}' --over <their video> --at 3 --out g.jpg

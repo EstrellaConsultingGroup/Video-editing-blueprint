@@ -1,3 +1,17 @@
-{"description": "A white notes-app checklist at the side: each beat ticks the last item yellow and makes the next one bold",
- "kind": "list", "style": "notes-countdown", "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
- "on": "clause", "duration": "next", "fills": {"items": "items", "index": "index", "total": "total"}, "hide_captions": false, "lead": 0.05, "sfx": null}
+{
+ "description": "A white notes-app checklist at the side: each beat ticks the last item yellow and makes the next one bold",
+ "kind": "list",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "on": "clause",
+ "duration": "next",
+ "fills": {
+  "items": "items",
+  "index": "index",
+  "total": "total"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": null,
+ "yield": true
+}

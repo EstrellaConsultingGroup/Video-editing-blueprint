@@ -1,6 +1,6 @@
 ---
 name: style-tech-walkthrough
-description: Edit a talking-head video in the Tech Walkthrough style - clean tech explainer: cool crisp grade, viewfinder frame with REC and timecode, code-style chips typing out key words, mono captions on dark pills. Use when the user asks for tech, tutorial, walkthrough, coding, AI tools, software, how-to, explainer with a techy look, or types /style-tech-walkthrough.
+description: "Edit a talking-head video in the Tech Walkthrough style - clean tech explainer: cool crisp grade, viewfinder frame with REC and timecode, code-style chips typing out key words, mono captions on dark pills. Use when the user asks for tech, tutorial, walkthrough, coding, AI tools, software, how-to, explainer with a techy look, or types /style-tech-walkthrough."
 ---
 
 # Tech Walkthrough

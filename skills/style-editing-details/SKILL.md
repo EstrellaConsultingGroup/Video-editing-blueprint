@@ -1,6 +1,6 @@
 ---
 name: style-editing-details
-description: Edit a talking-head video in the Editing Details style - the polish pass: jump cuts, gentle alternating zooms with soft whooshes, clean captions, a progress bar, subtle grade and vignette. Small details that add up. Use when the user asks for polish, clean up, subtle edit, "make it look professional", small details, finishing pass, or types /style-editing-details.
+description: "Edit a talking-head video in the Editing Details style - the polish pass: jump cuts, gentle alternating zooms with soft whooshes, clean captions, a progress bar, subtle grade and vignette. Small details that add up. Use when the user asks for polish, clean up, subtle edit, \"make it look professional\", small details, finishing pass, or types /style-editing-details."
 ---
 
 # Editing Details

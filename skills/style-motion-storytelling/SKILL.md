@@ -1,6 +1,6 @@
 ---
 name: style-motion-storytelling
-description: Edit a talking-head video in the Motion Storytelling style - cinematic motion story: slow pushes, giant kinetic words slamming in behind you, warm film look with light leaks, flash transitions, elegant serif captions. Use when the user asks for cinematic, motion graphics, kinetic typography, storytelling, launches, big statements, emotional, or types /style-motion-storytelling.
+description: "Edit a talking-head video in the Motion Storytelling style - cinematic motion story: slow pushes, giant kinetic words slamming in behind you, warm film look with light leaks, flash transitions, elegant serif captions. Use when the user asks for cinematic, motion graphics, kinetic typography, storytelling, launches, big statements, emotional, or types /style-motion-storytelling."
 ---
 
 # Motion Storytelling

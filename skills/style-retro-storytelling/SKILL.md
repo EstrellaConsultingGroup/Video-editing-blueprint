@@ -1,6 +1,6 @@
 ---
 name: style-retro-storytelling
-description: Edit a talking-head video in the Retro Storytelling style - nostalgic home-movie storytelling: faded warm film, halation, grain, light leaks, rounded film frame with an orange date stamp, typewriter captions, slow pushes. Use when the user asks for retro, nostalgic, vintage, film, 90s, home-movie, "old camera", date stamp, or storytelling with a warm faded look, or types /style-retro-storytelling.
+description: "Edit a talking-head video in the Retro Storytelling style - nostalgic home-movie storytelling: faded warm film, halation, grain, light leaks, rounded film frame with an orange date stamp, typewriter captions, slow pushes. Use when the user asks for retro, nostalgic, vintage, film, 90s, home-movie, \"old camera\", date stamp, or storytelling with a warm faded look, or types /style-retro-storytelling."
 ---
 
 # Retro Storytelling

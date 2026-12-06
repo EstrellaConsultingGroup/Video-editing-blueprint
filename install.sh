@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs the video editing skills into ~/.claude/skills:
-#   effects (51 single effects, bundled from claude-video-effects) + video-styles hub + 12 style-* skills.
+#   effects (51 single effects, bundled from claude-video-effects), video-styles hub + 23 style-* skills,
+#   video-quality-check, and 7 content-writing skills adapted from blotato/contentskills.
+#   A saved brand brief (brand/brand-brief.md) is copied to ~/.claude/brand.
 # Safe to run again. Never fails hard, so it can run from a cloud environment's setup script.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SK="$HOME/.claude/skills"; mkdir -p "$SK"
@@ -10,6 +12,11 @@ n=0
 for d in "$HERE"/skills/*/; do
   name="$(basename "$d")"; mkdir -p "$SK/$name"; cp -R "$d." "$SK/$name/" && n=$((n + 1))
 done
+
+# 1b. a brand brief saved in the repository (only over an older local copy)
+if [ -f "$HERE/brand/brand-brief.md" ]; then
+  mkdir -p "$HOME/.claude/brand"; cp -u "$HERE/brand/brand-brief.md" "$HOME/.claude/brand/" || true
+fi
 
 # 2. Linux without a desktop: MediaPipe needs EGL/GLES
 if [ "$(uname)" = "Linux" ] && ! ldconfig -p 2>/dev/null | grep -q libEGL.so.1; then

@@ -1,10 +1,10 @@
 # Video Editing Blueprint
 
-Twelve complete editing styles for talking-head videos, packaged as Claude skills. Each style is a full edit, not a single effect: colour grade, captions synced to your words, overlays timed to your key words, camera moves, transitions, a film finish and sound effects.
+Twenty-three complete editing styles for talking-head videos, a pre-post quality check, and content-writing skills, packaged as Claude skills. Each style is a full edit, not a single effect: colour grade, captions synced to your words, overlays timed to your key words, camera moves, transitions, a film finish and sound effects.
 
 Ask Claude *"edit my video in the creator punchy style"*, or type `/style-creator-punchy`.
 
-**[Watch the style reel](docs/style-reel.mp4)**: all 12 styles, 2 seconds each.
+**[Watch the style reel](docs/style-reel.mp4)**: the first 12 styles, 2 seconds each.
 
 ## The styles
 
@@ -22,6 +22,34 @@ Ask Claude *"edit my video in the creator punchy style"*, or type `/style-creato
 | <img src="docs/frames/motion-storytelling.jpg" width="120"> | **`style-motion-storytelling`** | Cinematic warm grade, slow pushes, giant kinetic words behind you, flash transitions, serif captions | Cinematic stories, launches, big statements |
 | <img src="docs/frames/ugc-storytelling.jpg" width="120"> | **`style-ugc-storytelling`** | Native look: jump cuts, a hook box for the first 3 seconds, white-box captions, nothing flashy | Ads, testimonials, authentic TikToks |
 | <img src="docs/frames/editing-details.jpg" width="120"> | **`style-editing-details`** | The polish pass: jump cuts, gentle zooms with soft whooshes, clean captions, a progress bar | A subtle finish on any talking head |
+| <img src="docs/frames/comic-book.jpg" width="120"> | **`style-comic-book`** | Saturated grade with halftone dots, comic-lettered captions in cream boxes, POW bursts on key words, an ink-outlined word behind you | Loud, fun energy, gaming, pop culture |
+| <img src="docs/frames/chalkboard-explainer.jpg" width="120"> | **`style-chalkboard-explainer`** | You inside a green slate, chalk handwriting captions with yellow chalk on the spoken word, chalk arrows and circles | Lessons and explainers |
+| <img src="docs/frames/grunge-poster.jpg" width="120"> | **`style-grunge-poster`** | Photocopy grade, torn black edges with tape, black capitals on bone-paper strips, rubber stamps, a spray-paint word | Edgy takes, music, streetwear |
+| <img src="docs/frames/horror-story.jpg" width="120"> | **`style-horror-story`** | Cold, nearly colourless, lamp flicker and scratches, small bone-white captions, giant letters switching on behind you | Scary stories, true crime, mysteries |
+| <img src="docs/frames/archive-documentary.jpg" width="120"> | **`style-archive-documentary`** | Silver black and white with gate weave, film-gate edge, "from the archive" label, captions on dark bars, torn-paper b-roll | History, "the story of", retrospectives |
+| <img src="docs/frames/sci-fi-hud.jpg" width="120"> | **`style-sci-fi-hud`** | Teal grade, glowing cyan brackets, timecode and scan line, mono captions in outlined plates, words assembling letter by letter | AI, futuristic tech, gaming |
+| <img src="docs/frames/glass-pro.jpg" width="120"> | **`style-glass-pro`** | Clean bright grade, captions on frosted-glass pills, glass quote cards with your key lines, an azure progress bar | Coaches, consultants, founders |
+| <img src="docs/frames/fashion-film.jpg" width="120"> | **`style-fashion-film`** | One white word at a time out of a soft blur, the shot shrinking to a card over a blurred copy of itself | Fashion, beauty, brand films |
+| <img src="docs/frames/lifestyle-airy.jpg" width="120"> | **`style-lifestyle-airy`** | Lifted warm grade, dark captions on mint-cream pills, photos on paper mats, small labels. Nothing slams | Wellness, home, food, routines |
+| <img src="docs/frames/minimal-launch.jpg" width="120"> | **`style-minimal-launch`** | Neutral dark grade, one line at the top revealed word by word, a dark quote card, a slow push | Product launches, announcements |
+| <img src="docs/frames/ransom-collage.jpg" width="120"> | **`style-ransom-collage`** | Ransom-note captions cut from different magazines, taped polaroids, red doodles, torn-paper wipes | Crafty, artsy, zine-style recaps |
+
+The last 11 are rebuilt from the themes of [blotato/contentskills](https://github.com/blotato/contentskills) (palettes, fonts and signature moves, redrawn for this engine).
+
+## More skills
+
+| Skill | What it does |
+|---|---|
+| **`video-quality-check`** | Checks a finished video before posting: 9:16 format, TikTok/Reels loudness (-14 LUFS), peaks, dead air, black or frozen frames, the face under the app's top bar, captions that don't match what's said. Draws the app safe zone on a contact sheet. |
+| **`brand-brief`** | Captures your business, audience, offer and voice once, so every writing skill uses it. |
+| **`content-coach`** | Turns "I don't know what to post" into a post: asks questions, picks the angle, drafts it. |
+| **`post-writer`** | Writes a full post (hook, body, call to action) sized for the platform, then grades it. |
+| **`post-grader`** | Scores a draft on hook, specificity, voice, CTA and platform fit, and rewrites the weak parts. |
+| **`viral-hooks`** | Writes scroll-stopping first lines from proven hook patterns. |
+| **`repurpose`** | Turns one piece (a video, a post, an article) into posts for each platform. |
+| **`post-scheduler`** | Posts or schedules finished posts and videos through Blotato, if connected. Always confirms first. |
+
+[`skills/video-styles/EDITING-RULES.md`](skills/video-styles/EDITING-RULES.md) holds the standing editing rules every style follows: beats and variety, pace, the app safe zone, the face, captions, and the house sound mix.
 
 ## Install
 
@@ -31,7 +59,7 @@ bash video-editing-blueprint/install.sh
 ```
 
 The installer is safe to rerun. It:
-1. copies all 14 skills into `~/.claude/skills`: `effects`, `video-styles` and the 12 `style-*` skills;
+1. copies all 33 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `video-quality-check` and the 7 writing skills, plus a saved brand brief (`brand/brand-brief.md`) into `~/.claude/brand`;
 2. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
 3. runs the effects skill's setup (a Python environment with MediaPipe, OpenCV and Pillow);
 4. installs speech-to-text for captions (`faster-whisper`, with `av<16` for compatibility).
@@ -45,9 +73,14 @@ skills/
   effects/                 51 single effects + face/body tracking, fonts, models (bundled, MIT)
   video-styles/            hub skill: workflow, style picker, layer reference
     SKILL.md
-    styles.json            the 12 style recipes
+    EDITING-RULES.md       the standing editing rules
+    styles.json            the 23 style recipes
     scripts/style.py       the engine
+    fonts/                 OFL fonts for the newer styles
   style-<name>/SKILL.md    one skill per style: the look, the recipe, tuning tips
+  video-quality-check/     pre-post checks (scripts/qc.py)
+  brand-brief/, content-coach/, post-writer/, post-grader/, viral-hooks/, repurpose/, post-scheduler/
+vendor/contentskills/      a full copy of blotato/contentskills (see vendor/README.md)
 install.sh
 docs/                      style reel and preview frames
 ```
@@ -61,14 +94,16 @@ $PY $ST prep video.mp4 --jumpcut                         # transcribe; optionall
 $PY $ST plan creator-punchy video_cut.mp4                # write an editable plan (JSON)
 $PY $ST render video_cut_creator-punchy.json video_cut.mp4 check.png --still 3.2,9.5   # check frames
 $PY $ST render video_cut_creator-punchy.json video_cut.mp4 final.mp4                   # full render + sound
+$PY ~/.claude/skills/video-quality-check/scripts/qc.py final.mp4 --words video_cut.words.json   # check before posting
 ```
 
-The plan is a list of timed layers that Claude (or you) can edit before rendering: change a word, move a moment, delete a layer, or add any of the effects skill's 51 effects. The engine adds 15 style layers on top: `sk-grade`, `sk-finish`, `sk-punch`, `sk-flash`, `sk-captions` (8 caption styles), `sk-hook`, `sk-sticker`, `sk-photo`, `sk-cutaway`, `sk-kinetic`, `sk-notify`, `sk-callout`, `sk-wipe`, `sk-frame` and `sk-lower-third`. Sound effects (pop, whoosh, thump, ding, click, shutter, paper, riser) are synthesised, so no audio files are needed. See [`skills/video-styles/SKILL.md`](skills/video-styles/SKILL.md) for every option.
+The plan is a list of timed layers that Claude (or you) can edit before rendering: change a word, move a moment, delete a layer, or add any of the effects skill's 51 effects. The engine adds 19 style layers on top: `sk-grade` (19 looks), `sk-finish`, `sk-punch`, `sk-card`, `sk-flash`, `sk-captions` (19 caption styles), `sk-hook`, `sk-sticker`, `sk-photo`, `sk-cutaway`, `sk-kinetic`, `sk-burst`, `sk-stamp`, `sk-quote`, `sk-notify`, `sk-callout`, `sk-wipe`, `sk-frame` and `sk-lower-third`. Renders level your voice to -14 LUFS, the TikTok and Reels level. Sound effects (pop, whoosh, thump, ding, click, shutter, paper, riser) are synthesised, so no audio files are needed. See [`skills/video-styles/SKILL.md`](skills/video-styles/SKILL.md) for every option.
 
 Rendering takes about 7x the video length on a laptop CPU at 1080p.
 
 ## Credits
 
 - `skills/effects` is [claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) by Vibha Ramprakash (MIT licence), bundled unchanged at commit `60840ac`, the version these styles were tested against. Its fonts are under the SIL Open Font License, and its models under MIT (YuNet) and Apache 2.0 (MediaPipe Selfie Segmenter). The licence files are included in that folder. Use it on its own with `/effects`.
+- [blotato/contentskills](https://github.com/blotato/contentskills) by Blotato (MIT licence) is copied in full at `vendor/contentskills` (see [`vendor/README.md`](vendor/README.md)). From it come: the 7 writing skills (adapted to run without its local server), the editing rules, the quality check's thresholds and app safe zone, and the looks of the 11 theme-based styles. The fonts in `skills/video-styles/fonts` are from its theme folders, under the SIL Open Font License, with their licence files.
 - The style categories follow common creator editing genres. Every look here is an original implementation and doesn't copy any creator's or product's templates.
 - Preview frames use a public-domain NASA portrait and sample photos bundled with scikit-image. The test voice is a speech synthesiser, so a few captions in the reel contain mishears.

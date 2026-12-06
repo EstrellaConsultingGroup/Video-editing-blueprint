@@ -1,6 +1,6 @@
 ---
 name: style-creator-punchy
-description: Edit a talking-head video in the Creator Punchy style - classic high-retention creator edit: tight jump cuts, alternating punch-ins with whooshes, big bold captions with the spoken word highlighted, a slam word behind you. Use when the user asks for punchy, high retention, fast talking-head edit, Hormozi-style captions, jump cuts, zooms, "make it viral", tips or hot takes, or types /style-creator-punchy.
+description: "Edit a talking-head video in the Creator Punchy style - classic high-retention creator edit: tight jump cuts, alternating punch-ins with whooshes, big bold captions with the spoken word highlighted, a slam word behind you. Use when the user asks for punchy, high retention, fast talking-head edit, Hormozi-style captions, jump cuts, zooms, \"make it viral\", tips or hot takes, or types /style-creator-punchy."
 ---
 
 # Creator Punchy

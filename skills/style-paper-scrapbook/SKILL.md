@@ -1,6 +1,6 @@
 ---
 name: style-paper-scrapbook
-description: Edit a talking-head video in the Paper Scrapbook style - handmade scrapbook: torn paper border with tape, marker captions on tape strips, taped polaroids and hand-drawn doodles around you. Use when the user asks for paper, scrapbook, journal, handmade, crafty, collage with tape, cosy, or types /style-paper-scrapbook.
+description: "Edit a talking-head video in the Paper Scrapbook style - handmade scrapbook: torn paper border with tape, marker captions on tape strips, taped polaroids and hand-drawn doodles around you. Use when the user asks for paper, scrapbook, journal, handmade, crafty, collage with tape, cosy, or types /style-paper-scrapbook."
 ---
 
 # Paper Scrapbook

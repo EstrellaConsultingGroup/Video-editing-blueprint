@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Notes Countdown: the follow close. A white profile card pops in at the top, a blue Follow button under it,
+     a yellow cursor glides in and clicks: the button turns violet "Following ✓" and a bell rings. -->
+<html lang="en" data-composition-variables='[
+  {"id":"name","type":"string","label":"Name on the card","default":"Your Name"},
+  {"id":"handle","type":"string","label":"Handle (optional)","default":""},
+  {"id":"bio","type":"string","label":"Bio line","default":"Short videos about what I do"},
+  {"id":"initials","type":"string","label":"Avatar letters","default":""},
+  {"id":"posts","type":"string","label":"Posts (optional)","default":""},
+  {"id":"followers","type":"string","label":"Followers (optional)","default":""},
+  {"id":"following","type":"string","label":"Following (optional)","default":""}
+]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #f { position: absolute; left: 0; right: 0; top: 318px; }
+  #card { margin: 0 auto; width: 800px; background: #FFFFFF; border-radius: 30px; padding: 30px 34px; box-sizing: border-box; box-shadow: 0 16px 44px rgba(0,0,0,0.22); }
+  .top { display: flex; gap: 24px; align-items: center; }
+  .av { flex: 0 0 116px; height: 116px; border-radius: 50%; background: linear-gradient(135deg, #FF2A7B, #8E3BFF); color: #fff; font: 800 46px 'Inter', sans-serif; display: grid; place-items: center; }
+  .nm { font: 800 38px 'Inter', sans-serif; color: #111; letter-spacing: -0.02em; line-height: 1.1; }
+  .hd { font: 500 24px 'Inter', sans-serif; color: #8A8A8A; margin-top: 2px; }
+  .st { font: 500 23px 'Inter', sans-serif; color: #333; margin-top: 8px; display: flex; gap: 22px; }
+  .st b { font-weight: 800; color: #111; }
+  .bio { font: 500 27px 'Inter', sans-serif; color: #222; margin-top: 18px; line-height: 1.3; }
+  #btnrow { position: relative; display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 26px; }
+  #btn { position: relative; width: 330px; height: 84px; border-radius: 18px; background: #4C8DF6; color: #fff; font: 800 38px 'Inter', sans-serif; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,0.25); }
+  #btn .b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18px; }
+  #btn .b2 { background: #A23FEA; opacity: 0; }
+  #bell { width: 58px; height: 58px; opacity: 0; }
+  #cur { position: absolute; left: 0; top: 0; width: 76px; height: 92px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="f" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div class="wrap">
+      <div id="card">
+        <div class="top"><div class="av"></div><div><div class="nm"></div><div class="hd"></div><div class="st"></div></div></div>
+        <div class="bio"></div>
+      </div>
+      <div id="btnrow">
+        <div id="btn"><div class="b b1">Follow</div><div class="b b2">Following ✓</div></div>
+        <svg id="bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Z" fill="#FFC83D" stroke="#1A1A1A" stroke-width="1.2"/><path d="M9.6 18.6a2.5 2.5 0 0 0 4.8 0" fill="#FFC83D" stroke="#1A1A1A" stroke-width="1.2"/></svg>
+      </div>
+    </div>
+  </div>
+  <svg id="cur" class="clip" data-start="0" data-duration="2.8" data-track-index="2" viewBox="0 0 38 46"><path d="M3 2 34 24 20 26 27 41 21 44 14 29 4 37Z" fill="#FFD23F" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/></svg>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  document.querySelector('.nm').textContent = V.name;
+  const hd = document.querySelector('.hd'); hd.textContent = V.handle ? (V.handle.startsWith('@') ? V.handle : '@' + V.handle) : ''; if (!V.handle) hd.style.display = 'none';
+  const ini = V.initials || String(V.name).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  document.querySelector('.av').textContent = ini;
+  const st = document.querySelector('.st'); [['posts', V.posts], ['followers', V.followers], ['following', V.following]].forEach(([k, v]) => { if (v) { const s = document.createElement('span'); s.innerHTML = `<b></b> ${k}`; s.querySelector('b').textContent = v; st.appendChild(s); } });
+  if (!st.children.length) st.style.display = 'none';
+  document.querySelector('.bio').textContent = V.bio;
+  // cursor path: in from lower right, onto the button, click, drift off
+  
+  const tl = gsap.timeline({ paused: true });
+  const card = document.getElementById('card'), btn = document.getElementById('btn');
+  const bt = btn.getBoundingClientRect(), cx = bt.left + bt.width * 0.62, cy = bt.top + bt.height * 0.55;
+  gsap.set('#cur', { x: 1000, y: cy + 260, opacity: 0 });
+  tl.fromTo('#card', { y: -40, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'back.out(1.8)' }, 0);
+  tl.fromTo('#btn', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.5)' }, 0.16);
+  tl.to('#cur', { opacity: 1, duration: 0.1 }, 0.3);
+  tl.to('#cur', { x: cx, y: cy, duration: 0.5, ease: 'power2.out' }, 0.3);
+  tl.to('#cur', { scale: 0.82, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: '10% 5%' }, 0.86);
+  tl.to('#btn', { scale: 0.93, duration: 0.07, yoyo: true, repeat: 1 }, 0.86);
+  tl.to('#btn .b2', { opacity: 1, duration: 0.08 }, 0.93);
+  tl.fromTo('#bell', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: 'back.out(3)' }, 0.98);
+  tl.to('#bell', { rotation: 16, duration: 0.07, yoyo: true, repeat: 5, transformOrigin: '50% 10%' }, 1.16);
+  tl.to('#cur', { x: cx + 120, y: cy + 200, opacity: 0, duration: 0.4, ease: 'power2.in' }, 1.6);
+  tl.to('.wrap', { y: -24, opacity: 0, duration: 0.25, ease: 'power2.in' }, 2.55);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

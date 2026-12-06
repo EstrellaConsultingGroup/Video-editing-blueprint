@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "d94fd419-19ee-4b6d-99f7-e7e51970d227",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "graphic.json": {
+      "hash": "44d3a12df22ba46c4e095b2cc27afa5efb569d0d0abd0b093552f1bf7f92d55b",
+      "content": "/root/.cache/hyperframes/history/d94fd419-19ee-4b6d-99f7-e7e51970d227/blobs/44/44d3a12df22ba46c4e095b2cc27afa5efb569d0d0abd0b093552f1bf7f92d55b"
+    },
+    "index.html": {
+      "hash": "592cfb651b7c07303b99560ff4d67b2bad178068250fab04fe6612ffe7de6461",
+      "content": "/root/.cache/hyperframes/history/d94fd419-19ee-4b6d-99f7-e7e51970d227/blobs/59/592cfb651b7c07303b99560ff4d67b2bad178068250fab04fe6612ffe7de6461"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "7dc5900a-4feb-4dc0-8241-ba39673a6b18",
+      "completedAt": 1796586226252,
+      "output": "/root/.cache/video-blueprint/graphics/fd1eb5aac1975c19",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

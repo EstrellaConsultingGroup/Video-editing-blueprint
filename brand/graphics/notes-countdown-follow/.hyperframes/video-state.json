@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "historyId": "6dd3e700-553c-4fad-9d66-878118518487",
+  "currentRevision": "f2a2edd4-9663-4197-a926-76ff2f811678",
+  "pendingChanges": false,
+  "files": {
+    "graphic.json": {
+      "hash": "d61395c413cb2bbe185b88e76e99165d5ac48f101875bfb9018862971edb10a3",
+      "content": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/d6/d61395c413cb2bbe185b88e76e99165d5ac48f101875bfb9018862971edb10a3"
+    },
+    "index.html": {
+      "hash": "8ba0b51f1a99cf9dccb613a8e3e38ae5700701ddcd7dbfe434a9908b4d8b6962",
+      "content": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/8b/8ba0b51f1a99cf9dccb613a8e3e38ae5700701ddcd7dbfe434a9908b4d8b6962"
+    }
+  },
+  "revisions": {
+    "f2a2edd4-9663-4197-a926-76ff2f811678": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796585986690,
+      "endedAt": 1796585986697,
+      "files": {
+        "graphic.json": {
+          "before": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/2a/2a2366a2cc73079af371339798a2bb438e67f66eba8513fbc88f33e86f930976",
+          "after": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/d6/d61395c413cb2bbe185b88e76e99165d5ac48f101875bfb9018862971edb10a3"
+        },
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/8f/8fb2c75c2bee0378a9c2b697740d4f7eae3e5accb193df138964fc4f2a4e4e52",
+          "after": "/root/.cache/hyperframes/history/6dd3e700-553c-4fad-9d66-878118518487/blobs/8b/8ba0b51f1a99cf9dccb613a8e3e38ae5700701ddcd7dbfe434a9908b4d8b6962"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "fd27fa3b-af18-4dfe-bdc4-f31efcbbe0a7",
+      "completedAt": 1796586222517,
+      "output": "/root/.cache/video-blueprint/graphics/75c53160a900199a",
+      "status": "completed",
+      "revision": "f2a2edd4-9663-4197-a926-76ff2f811678"
+    },
+    "retainedRevisions": [
+      "f2a2edd4-9663-4197-a926-76ff2f811678"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

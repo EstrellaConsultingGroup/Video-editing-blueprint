@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Notes Countdown: the running checklist. A white notes-app card at the side: done items get a yellow tick and go grey,
+     the current item is bold with an open yellow ring, the rest wait with grey rings. It advances at every beat. -->
+<html lang="en" data-composition-variables='[
+  {"id":"title","type":"string","label":"List title","default":"Things to try"},
+  {"id":"items","type":"string","label":"Items, split with |","default":"hook|pace|captions|graphics|sound"},
+  {"id":"index","type":"number","label":"Current item (0 = first)","default":1},
+  {"id":"total","type":"string","label":"Count shown in the badge","default":""},
+  {"id":"date","type":"string","label":"Small line under the title","default":"Today"},
+  {"id":"back","type":"string","label":"Back link","default":"Notes"},
+  {"id":"accent","type":"color","label":"Tick colour","default":"#F2B705"}
+]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #list { position: absolute; right: 140px; top: 700px; min-width: 300px; max-width: 440px; }
+  #list .in { background: #FCFCFB; border-radius: 26px; padding: 18px 20px 20px; box-shadow: 0 14px 40px rgba(0,0,0,0.22); }
+  .back { font: 600 19px 'Inter', sans-serif; margin-bottom: 4px; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .title { font: 800 31px 'Inter', sans-serif; color: #141414; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; }
+  .badge { font: 800 17px 'Inter', sans-serif; color: #fff; background: #1D1D1D; border-radius: 99px; padding: 4px 10px; }
+  .date { font: 500 16px 'Inter', sans-serif; color: #9A9A9A; margin: 4px 0 10px; }
+  .row { display: flex; align-items: center; gap: 12px; height: 41px; font: 500 25px 'Inter', sans-serif; color: #1A1A1A; white-space: nowrap; overflow: hidden; }
+  .dot { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid #D4D4D4; box-sizing: border-box; display: grid; place-items: center; }
+  .row.done { color: #A8A8A8; }
+  .row.cur { font-weight: 800; color: #111; }
+  .tick { width: 12px; height: 12px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="0.5">
+  <div id="list" class="clip" data-start="0" data-duration="0.5" data-track-index="1">
+    <div class="in">
+      <div class="back"></div>
+      <div class="head"><div class="title"></div><div class="badge"></div></div>
+      <div class="date"></div>
+      <div class="rows"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const A = V.accent, items = String(V.items).split('|').map(s => s.trim()).filter(Boolean), cur = Math.max(0, Number(V.index) || 0);
+  document.querySelector('.back').textContent = V.back ? '‹ ' + V.back : ''; document.querySelector('.back').style.color = A;
+  document.querySelector('.title').textContent = V.title;
+  const badge = document.querySelector('.badge');
+  const tot = V.total || String(items.length).padStart(2, '0');
+  badge.textContent = `${String(cur + 1).padStart(2, '0')}/${tot}`;
+  const date = document.querySelector('.date'); date.textContent = V.date; if (!V.date) date.style.display = 'none';
+  // show a window of up to 9 rows that scrolls with the current item, like the reference
+  const first = Math.max(0, Math.min(cur - 4, items.length - 9));
+  const rows = document.querySelector('.rows');
+  items.slice(first, first + 9).forEach((t, k) => {
+    const i = first + k, r = document.createElement('div'), d = document.createElement('div');
+    r.className = 'row' + (i < cur ? ' done' : i === cur ? ' cur' : ''); d.className = 'dot';
+    if (i < cur) { d.style.background = A; d.style.borderColor = A;
+      d.innerHTML = '<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.4 4.8 9 10 3.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+    if (i === cur) d.style.borderColor = A;
+    if (i === cur - 1) d.classList.add('just');
+    r.appendChild(d); const s = document.createElement('span'); s.textContent = t.startsWith('/') ? t : '/' + t; r.appendChild(s); rows.appendChild(r);
+  });
+  const tl = gsap.timeline({ paused: true });
+  if (cur === 0) tl.fromTo('#list .in', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: 'power3.out' }, 0);
+  else tl.fromTo('#list .in', { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+  tl.fromTo('.just', { scale: 0.4 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, 0.02);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

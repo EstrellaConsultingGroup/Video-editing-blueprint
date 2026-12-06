@@ -1,0 +1,63 @@
+{
+ "notes-countdown": {
+  "about": "A countdown explainer: a hot-pink counter chip and a notes-app checklist tick through every beat, small white words appear at chest height as you say them, warm golden grade, and it closes on a follow click.",
+  "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+  "grade_custom": {
+   "sat": 1.14,
+   "con": 1.08,
+   "warm": 0.55,
+   "lift": 0.0,
+   "crush": 0.0,
+   "expo": 0.06,
+   "sh": [
+    0,
+    0,
+    0
+   ],
+   "hi": [
+    0.02,
+    0.01,
+    -0.01
+   ]
+  },
+  "camera": "push",
+  "zoom": 1.06,
+  "emphasis_gap": 5.5,
+  "captions": "clean",
+  "caption_pos": 0.66,
+  "caption_cfg": {
+   "kind": "uib",
+   "size": 0.062,
+   "fill": "#FFFFFF",
+   "hl": "#FFFFFF",
+   "words": 2,
+   "scrim": 0,
+   "shadow": 14,
+   "dim": 1.0,
+   "reveal": true,
+   "upper": false,
+   "grow": 1.0
+  },
+  "accent": "#FF2A7B",
+  "graphics": [
+   {
+    "graphic": "notes-countdown-chip",
+    "on": "clause"
+   },
+   {
+    "graphic": "notes-countdown-checklist",
+    "on": "clause",
+    "vars": {
+     "title": "Things to try"
+    }
+   },
+   {
+    "graphic": "notes-countdown-follow",
+    "on": "last",
+    "vars": {
+     "name": "Estrella Consulting Group"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Notes Countdown: Red paper-craft buildings fold up from the bottom behind you, with a cream paper frame around you
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "color", "type": "color", "label": "Paper colour", "default": "#C9373C"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  .lay { position: absolute; left: 0; right: 0; bottom: 0; height: 900px; }
+  .bd { position: absolute; bottom: 0; transform-origin: 50% 100%; box-shadow: inset -14px 0 0 rgba(0,0,0,.12), 0 -4px 14px rgba(0,0,0,.18); }
+  .bd i { position: absolute; width: 14px; height: 20px; background: rgba(255,240,225,.55); }
+  #fr { position: absolute; left: 150px; right: 150px; top: 330px; height: 1050px; border: 38px solid #F4EDE2; box-shadow: 0 12px 30px rgba(0,0,0,.3), inset 0 0 0 4px rgba(0,0,0,.06); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div class="lay l1"></div><div class="lay l2"></div><div id="fr"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const mk = (sel, n, shade, hmin, hmax, seed) => { const l = document.querySelector(sel); for (let i = 0; i < n; i++) { const b = document.createElement('div'); b.className = 'bd';
+      const w = 90 + R(seed + i) * 90, h = hmin + R(seed + i + 50) * (hmax - hmin); b.style.cssText += `left:${i * (1080 / n) - 30 + R(seed + i + 9) * 30}px;width:${w}px;height:${h}px;background:${shade}`;
+      for (let k = 0; k < 6; k++) { const wi = document.createElement('i'); wi.style.left = (14 + (k % 2) * 40) + 'px'; wi.style.top = (30 + Math.floor(k / 2) * 60) + 'px'; b.appendChild(wi); } l.appendChild(b); } };
+  mk('.l1', 9, V.color, 380, 820, 1); mk('.l2', 11, gsap.utils.interpolate(V.color, '#000000', 0.25), 200, 460, 40);
+  tl.fromTo('#fr', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out' }, 0);
+  tl.fromTo('.l1 .bd', { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: 'back.out(1.6)', stagger: 0.05 }, 0.1);
+  tl.fromTo('.l2 .bd', { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: 'back.out(1.6)', stagger: 0.04 }, 0.3);
+  tl.to('.bd', { scaleY: 0, duration: 0.25, ease: 'power2.in', stagger: 0.01 }, 2.35); tl.to('#fr', { opacity: 0, duration: 0.25 }, 2.5);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

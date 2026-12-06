@@ -1,0 +1,13 @@
+{
+ "description": "A ruled spiral notebook page drops in above your head; one word is written on it in blue marker over a yellow highlight",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "headline",
+ "on": "emphasis",
+ "fills": {
+  "word": "word"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "paper"
+}

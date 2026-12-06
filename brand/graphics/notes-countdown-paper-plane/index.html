@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Notes Countdown: A white paper plane loops across the frame on a dotted trail while paper clouds puff up in the corner
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "color", "type": "color", "label": "Trail colour", "default": "#FFFFFF"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #pp { position: absolute; inset: 0; } svg#tr { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #pl { position: absolute; left: 0; top: 0; width: 240px; height: 170px; margin: -85px 0 0 -120px; }
+  .cl { position: absolute; border-radius: 50%; background: #FBF7EF; box-shadow: inset -10px -14px 0 rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.18); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.4">
+  <div id="g" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+    <div id="pp"><svg id="tr" viewBox="0 0 1080 1920"><defs><mask id="mk" maskUnits="userSpaceOnUse"><path id="mp" d="M -80 1350 C 200 1250, 260 800, 520 820 S 820 1050, 760 700 S 560 300, 1200 260" fill="none" stroke="#fff" stroke-width="20"/></mask></defs>
+      <path id="path" mask="url(#mk)" d="M -80 1350 C 200 1250, 260 800, 520 820 S 820 1050, 760 700 S 560 300, 1200 260" fill="none" stroke-width="9" stroke-dasharray="2 26" stroke-linecap="round"/></svg>
+      <svg id="pl" viewBox="0 0 170 120"><path d="M4 60 166 4 112 116 82 74Z" fill="#fff" stroke="#2A2A2A" stroke-width="3" stroke-linejoin="round"/><path d="M82 74 166 4 66 66Z" fill="#E9E4DA" stroke="#2A2A2A" stroke-width="3" stroke-linejoin="round"/></svg><div class="cls"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const P = document.getElementById('path'), M = document.getElementById('mp'), L = P.getTotalLength(); P.setAttribute('stroke', V.color); gsap.set(M, { strokeDasharray: L, strokeDashoffset: L });
+  const pl = document.getElementById('pl'), s = { p: 0 };
+  const upd = () => { const a = P.getPointAtLength(s.p * L), b = P.getPointAtLength(Math.min(L, s.p * L + 4)); gsap.set(pl, { x: a.x, y: a.y, rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }); gsap.set(M, { strokeDashoffset: L * (1 - s.p) }); }; upd();
+  const cls = document.querySelector('.cls'); [[-20, 1500, 260], [180, 1560, 220], [60, 1420, 200], [330, 1600, 180]].forEach(([x, y, r]) => { const c = document.createElement('div'); c.className = 'cl'; c.style.cssText += `left:${x}px;top:${y}px;width:${r}px;height:${r * 0.8}px`; cls.appendChild(c); });
+  tl.fromTo('.cl', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)', stagger: 0.07 }, 0);
+  tl.to(s, { p: 1, duration: 1.9, ease: 'power1.inOut', onUpdate: upd }, 0.1);
+  tl.to('.cl', { y: 160, opacity: 0, duration: 0.35, ease: 'power2.in', stagger: 0.05 }, 2.0);
+  tl.to('#tr', { opacity: 0, duration: 0.3 }, 2.05);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

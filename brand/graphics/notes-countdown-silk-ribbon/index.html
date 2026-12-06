@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Notes Countdown: A deep red silk ribbon ripples across the frame behind you
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "color", "type": "color", "label": "Ribbon colour", "default": "#9E1530"}, {"id": "light", "type": "color", "label": "Highlight colour", "default": "#E2405E"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.6">
+  <div id="g" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+    <svg viewBox="0 0 1080 1920"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="c1"/><stop offset=".45" class="c2"/><stop offset=".7" class="c1"/><stop offset="1" class="c2"/></linearGradient></defs>
+      <path id="rb" fill="url(#rg)" opacity=".95"/><path id="rb2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="6"/></svg>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelectorAll('.c1').forEach(e => e.setAttribute('stop-color', V.color)); document.querySelectorAll('.c2').forEach(e => e.setAttribute('stop-color', V.light));
+  const rb = document.getElementById('rb'), rb2 = document.getElementById('rb2'), s = { t: 0, w: 0 };
+  const y = (x, t, o) => 520 + Math.sin(x / 170 + t * 4 + o) * 110 + Math.sin(x / 90 - t * 3) * 40;
+  const upd = () => { const top = [], bot = [], end = -200 + s.w * 1480; for (let x = -200; x <= end; x += 20) { const th = 70 + 60 * Math.sin(x / 140 + s.t * 5); top.push([x, y(x, s.t, 0) - th / 2]); bot.push([x, y(x, s.t, 0.5) + th / 2]); }
+    if (top.length < 2) { rb.setAttribute('d', ''); rb2.setAttribute('d', ''); return; }
+    rb.setAttribute('d', 'M' + top.map(p => p.join(' ')).join(' L') + ' L' + bot.reverse().map(p => p.join(' ')).join(' L') + ' Z'); rb2.setAttribute('d', 'M' + top.map(p => p.join(' ')).join(' L')); };
+  upd(); tl.to(s, { w: 1, duration: 0.7, ease: 'power2.out', onUpdate: upd }, 0); tl.to(s, { t: 1.2, duration: 2.6, ease: 'none', onUpdate: upd }, 0);
+  tl.to('svg', { opacity: 0, duration: 0.3 }, 2.3);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

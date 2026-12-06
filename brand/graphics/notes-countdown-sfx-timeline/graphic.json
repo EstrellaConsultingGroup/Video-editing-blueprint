@@ -1,0 +1,19 @@
+{
+ "description": "A dark editor timeline at the top: sound tracks with coloured clips, a waveform and a red playhead sweeping across",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "ui",
+ "on": "words",
+ "words": [
+  "sound",
+  "sounds",
+  "sfx",
+  "audio",
+  "music",
+  "beat"
+ ],
+ "fills": {},
+ "hide_captions": false,
+ "lead": 0.1,
+ "sfx": "click"
+}

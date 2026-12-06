@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Notes Countdown: A dark editor timeline at the top: sound tracks with coloured clips, a waveform and a red playhead sweeping across
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "title", "type": "string", "label": "Panel title", "default": "SFX timeline"}, {"id": "tracks", "type": "string", "label": "Track names, split with |", "default": "VOICE|WHOOSH|POP|TICK|MUSIC"}, {"id": "loud", "type": "string", "label": "Readout", "default": "-14 LUFS"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #p { position: absolute; left: 30px; top: 316px; width: 1020px; height: 600px; }
+  #p .in { position: absolute; inset: 0; background: rgba(24,27,31,.94); border-radius: 22px; box-shadow: 0 18px 44px rgba(0,0,0,.35); overflow: hidden; }
+  .hd { display: flex; gap: 14px; align-items: center; padding: 18px 22px; font: 800 26px 'Inter'; color: #fff; }
+  .chip { font: 600 18px 'Inter'; color: #BFC6CF; background: #2C3238; border-radius: 8px; padding: 6px 10px; } .new { margin-left: auto; background: #F2B705; color: #111; font: 900 16px 'Inter'; border-radius: 6px; padding: 4px 8px; }
+  .ru { position: absolute; left: 150px; right: 18px; top: 72px; height: 26px; border-bottom: 1px solid #3A4048; font: 600 14px 'Space Mono', monospace; color: #7C8691; }
+  .tr { position: absolute; left: 18px; right: 18px; height: 72px; border-bottom: 1px solid #2C3238; }
+  .tr .nm { position: absolute; left: 0; top: 24px; width: 120px; font: 700 15px 'Space Mono', monospace; color: #9AA4AF; letter-spacing: .08em; }
+  .clip2 { position: absolute; top: 14px; height: 44px; border-radius: 10px; }
+  .bar { position: absolute; bottom: 14px; width: 6px; border-radius: 3px; background: #4ED8F0; }
+  #ph { position: absolute; top: 72px; bottom: 60px; width: 4px; background: #FF3355; left: 150px; box-shadow: 0 0 12px rgba(255,51,85,.8); }
+  #ph:before { content: ''; position: absolute; top: -6px; left: -9px; border: 11px solid transparent; border-top: 14px solid #FF3355; }
+  .ft { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; font: 700 18px 'Space Mono', monospace; color: #9AA4AF; } .ft b { color: #F2B705; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.6">
+  <div id="g" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+    <div id="p"><div class="in"><div class="hd"><span class="tt"></span><span class="chip">Split</span><span class="chip">Snap</span><span class="chip">Auto-place on cuts</span><span class="new">NEW</span></div><div class="ru"></div><div class="trs"></div><div id="ph"></div><div class="ft"><span class="tc">00:00.0</span><b class="ld"></b></div></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.tt').textContent = V.title; document.querySelector('.ld').textContent = V.loud;
+  const ru = document.querySelector('.ru'); for (let i = 0; i < 8; i++) { const s = document.createElement('span'); s.style.cssText = `position:absolute;left:${i * 12.5}%;top:4px`; s.textContent = '00:' + String(i * 4).padStart(2, '0'); ru.appendChild(s); }
+  const box = document.querySelector('.trs'); const names = String(V.tracks).split('|').slice(0, 5); const cols = ['#4ED8F0', '#A23FEA', '#FF2A7B', '#22C55E', '#F2B705'];
+  names.forEach((n, k) => { const t = document.createElement('div'); t.className = 'tr'; t.style.top = (100 + k * 72) + 'px'; t.innerHTML = '<div class="nm"></div>'; t.querySelector('.nm').textContent = n;
+    if (k === 0) { for (let i = 0; i < 110; i++) { const b = document.createElement('div'); b.className = 'bar'; b.style.left = (132 + i * 7.6) + 'px'; b.style.height = (6 + R(i) * 38 * (0.4 + 0.6 * Math.abs(Math.sin(i / 6)))) + 'px'; t.appendChild(b); } }
+    else { for (let i = 0; i < 6; i++) { if (R(k * 10 + i) < 0.35) continue; const c = document.createElement('div'); c.className = 'clip2'; c.style.left = (132 + i * 140 + R(k + i) * 50) + 'px'; c.style.width = (50 + R(i * 3 + k) * 70) + 'px'; c.style.background = cols[k]; c.style.opacity = .85; t.appendChild(c); } }
+    box.appendChild(t); });
+  const tc = document.querySelector('.tc'), s = { t: 0 };
+  tl.fromTo('#p .in', { y: -40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.5)' }, 0);
+  tl.fromTo('.clip2, .bar', { scaleY: 0 }, { scaleY: 1, duration: 0.2, stagger: 0.004, ease: 'power2.out' }, 0.15);
+  tl.to('#ph', { left: 960, duration: 1.9, ease: 'none' }, 0.35); tl.to(s, { t: 28.4, duration: 1.9, ease: 'none', onUpdate: () => { tc.textContent = '00:' + s.t.toFixed(1).padStart(4, '0'); } }, 0.35);
+  tl.to('#p .in', { opacity: 0, y: -30, duration: 0.22, ease: 'power2.in' }, 2.38);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

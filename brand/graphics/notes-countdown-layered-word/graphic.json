@@ -1,0 +1,14 @@
+{
+ "description": "Two words layered above your head: a tall white condensed word with a magenta script word written across it",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "headline",
+ "on": "emphasis",
+ "fills": {
+  "top": "word",
+  "script": "after"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "whoosh"
+}

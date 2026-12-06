@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Notes Countdown: A white line-drawn skyline sketches itself above your head and rounded app tiles pop onto the rooftops with your labels
+     Tiles show letters or short names you choose: never real app logos. -->
+<html lang="en" data-composition-variables='[{"id": "labels", "type": "string", "label": "Tile labels, split with | (letters or short names)", "default": "Ps|Ae|Cc|Fx"}, {"id": "colors", "type": "string", "label": "Tile colours, split with |", "default": "#1F2A44|#3B1A5A|#111111|#22C55E"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  svg { position: absolute; left: 40px; top: 250px; width: 1000px; height: 620px; }
+  .tile { position: absolute; width: 104px; height: 104px; border-radius: 26px; display: grid; place-items: center; font: 900 42px 'Inter'; color: #fff; box-shadow: 0 10px 22px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.85); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <svg viewBox="0 0 1000 620"><path id="sk" d="M0 600 H80 V380 H160 V600 H200 V250 H300 V600 H340 V420 H420 V150 H520 V600 H560 V330 H660 V600 H700 V220 H790 V600 H830 V400 H920 V600 H1000" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,.4))"/></svg><div class="tiles"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const sk = document.getElementById('sk'), L = sk.getTotalLength(); gsap.set(sk, { strokeDasharray: L, strokeDashoffset: L });
+  const labs = String(V.labels).split('|').filter(Boolean).slice(0, 5), cols = String(V.colors).split('|'), roofs = [[250, 250], [470, 150], [610, 330], [745, 220], [875, 400]];
+  const box = document.querySelector('.tiles'); labs.forEach((t, i) => { const d = document.createElement('div'); d.className = 'tile'; d.textContent = t; d.style.background = cols[i % cols.length] || '#111';
+    d.style.left = (40 + roofs[i][0] - 52) + 'px'; d.style.top = (250 + roofs[i][1] - 124) + 'px'; box.appendChild(d); });
+  tl.to(sk, { strokeDashoffset: 0, duration: 0.9, ease: 'power1.inOut' }, 0);
+  tl.fromTo('.tile', { scale: 0, y: 40 }, { scale: 1, y: 0, duration: 0.3, ease: 'back.out(3)', stagger: 0.12 }, 0.5);
+  tl.to('svg, .tile', { opacity: 0, duration: 0.25 }, 2.55);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

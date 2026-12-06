@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Notes Countdown: The opening title: a black-on-white bar, a white-on-green bar and a small pink tag, wiping in under the chin
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "line1", "type": "string", "label": "First line (black on white)", "default": "20 NEW VIDEO EFFECTS"}, {"id": "line2", "type": "string", "label": "Second line (white on green)", "default": "in 20 seconds"}, {"id": "line3", "type": "string", "label": "Small tag (optional)", "default": ""}, {"id": "green", "type": "color", "label": "Second bar colour", "default": "#16B84E"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'ArchivoX'; src: url('assets/ArchivoBlack-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #t { position: absolute; left: 0; right: 0; top: 1170px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .bar { position: relative; padding: 4px 16px 6px; line-height: 1; }
+  .bar .bg { position: absolute; inset: 0; transform-origin: left center; }
+  .bar span { position: relative; }
+  .b1 .bg { background: #FFFFFF; } .b1 span { white-space: nowrap; display: inline-block; font: 400 60px 'ArchivoX'; color: #0E0E0E; text-transform: uppercase; word-spacing: 6px; }
+  .b2 span { font: 900 58px 'Inter', sans-serif; color: #fff; letter-spacing: -0.01em; }
+  .b3 .bg { background: #FF2A7B; border-radius: 8px; } .b3 span { font: 700 28px 'Inter', sans-serif; color: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div id="t"><div class="bar b1"><div class="bg"></div><span class="s1"></span></div><div class="bar b2"><div class="bg"></div><span class="s2"></span></div><div class="bar b3"><div class="bg"></div><span class="s3"></span></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.s1').textContent = String(V.line1).replace(/[.,!?]+$/, '');
+  const s1 = document.querySelector('.s1'); let f1 = 60; while (s1.offsetWidth > 960 && f1 > 30) { f1 -= 3; s1.style.fontSize = f1 + 'px'; } document.querySelector('.s2').textContent = V.line2; document.querySelector('.s3').textContent = V.line3;
+  document.querySelector('.b2 .bg').style.background = V.green;
+  ['.b2', '.b3'].forEach((s, k) => { if (!(k ? V.line3 : V.line2)) document.querySelector(s).style.display = 'none'; });
+  tl.fromTo('.bar .bg', { scaleX: 0 }, { scaleX: 1, duration: 0.22, ease: 'power3.out', stagger: 0.12 }, 0);
+  tl.fromTo('.bar span', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out', stagger: 0.12 }, 0.08);
+  tl.to('#t', { opacity: 0, y: 20, duration: 0.22, ease: 'power2.in' }, 2.55);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

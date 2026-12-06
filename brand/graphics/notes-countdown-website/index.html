@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Notes Countdown: A website window flies in at an angle above your head and settles: a URL bar, a two-colour headline, a button and an image block
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "url", "type": "string", "label": "Address", "default": "yoursite.com"}, {"id": "head1", "type": "string", "label": "Headline (black)", "default": "Raw footage in,"}, {"id": "head2", "type": "string", "label": "Headline (pink)", "default": "finished reel out"}, {"id": "sub", "type": "string", "label": "Small line", "default": "Start with your own footage"}, {"id": "button", "type": "string", "label": "Button", "default": "Try it free"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #ws { position: absolute; left: 110px; top: 330px; width: 860px; perspective: 1600px; }
+  #ws .in { background: #FFFDF8; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); transform-origin: 50% 100%; }
+  .bar { background: #EFEBE4; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 18px; } .bar i { width: 16px; height: 16px; border-radius: 50%; display: block; }
+  .url { margin-left: 18px; background: #fff; border-radius: 10px; padding: 6px 18px; font: 600 20px 'Inter'; color: #555; }
+  .body { display: flex; gap: 26px; padding: 34px 34px 38px; } .lft { flex: 1; } .h1 { font: 900 50px 'Inter'; color: #141414; line-height: 1.05; letter-spacing: -0.02em; } .h2 { color: #E2186F; }
+  .sb { font: 500 22px 'Inter'; color: #666; margin-top: 14px; } .cta { display: inline-block; margin-top: 20px; background: #E2186F; color: #fff; font: 800 22px 'Inter'; border-radius: 10px; padding: 12px 20px; }
+  .img { flex: 0 0 300px; height: 250px; border-radius: 16px; background: linear-gradient(135deg, #2B2118, #F2B705 60%, #FF2A7B); position: relative; }
+  .img:after { content: ''; position: absolute; left: 30px; right: 30px; bottom: 26px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div id="ws"><div class="in"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span class="url"></span></div>
+      <div class="body"><div class="lft"><div class="h1"><span class="a"></span> <span class="h2"></span></div><div class="sb"></div><div class="cta"></div></div><div class="img"></div></div></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.url').textContent = V.url; document.querySelector('.a').textContent = V.head1; document.querySelector('.h2').textContent = V.head2;
+  document.querySelector('.sb').textContent = V.sub; document.querySelector('.cta').textContent = V.button;
+  tl.fromTo('#ws .in', { x: -500, y: 700, rotationX: 50, rotationY: 30, rotationZ: -18, scale: 0.5, opacity: 0 }, { x: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0);
+  tl.to('#ws .in', { y: -10, rotationZ: 1, duration: 1.0, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.6);
+  tl.to('#ws .in', { y: -500, rotationX: -30, scale: 0.7, opacity: 0, duration: 0.3, ease: 'power2.in' }, 2.5);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

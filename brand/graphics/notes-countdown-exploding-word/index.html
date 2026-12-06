@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Notes Countdown: Golden condensed words stack in above your head, hold, then burst apart letter by letter in a flash
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "text", "type": "string", "label": "One or two words", "default": "EXPLODING CAPTIONS"}, {"id": "color", "type": "color", "label": "Letter colour", "default": "#F7C84A"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #w { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+  .ln { font: 400 150px 'AntonX'; line-height: 0.95; text-transform: uppercase; white-space: nowrap; }
+  .ln.l2 { font-size: 118px; color: #FFF6DA !important; }
+  .ch { display: inline-block; text-shadow: 0 4px 0 #B86A00, 0 14px 30px rgba(255,140,0,.45); }
+  #fl { position: absolute; left: 540px; top: 400px; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: radial-gradient(circle, #FFF6C8 0%, rgba(255,170,40,.9) 35%, rgba(255,120,0,0) 70%); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.4">
+  <div id="g" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+    <div id="w"></div><div id="fl"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const words = String(V.text).toUpperCase().split(/\s+/).filter(Boolean).slice(0, 2), box = document.getElementById('w');
+  words.forEach((wd, k) => { const l = document.createElement('div'); l.className = 'ln' + (k ? ' l2' : ''); l.style.color = V.color;
+    [...wd].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; l.appendChild(s); }); box.appendChild(l); });
+  tl.fromTo('.l1, .ln:first-child', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: 'back.out(2)' }, 0);
+  tl.fromTo('.l2', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: 'back.out(2)' }, 0.45);
+  tl.fromTo('#fl', { scale: 0, opacity: 0 }, { scale: 26, opacity: 1, duration: 0.18, ease: 'power2.out' }, 1.35); tl.to('#fl', { opacity: 0, duration: 0.4 }, 1.53);
+  document.querySelectorAll('.ch').forEach((c, i) => { const a = R(i) * Math.PI * 2, d = 260 + R(i + 50) * 420;
+    tl.to(c, { x: Math.cos(a) * d, y: Math.sin(a) * d - 120, rotation: (R(i + 9) - 0.5) * 540, scale: 0.4 + R(i + 3), opacity: 0, duration: 0.7 + R(i + 7) * 0.3, ease: 'power2.out' }, 1.38); });
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

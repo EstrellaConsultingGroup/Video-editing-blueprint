@@ -1,0 +1,14 @@
+{
+ "description": "A small lead-in word over one huge white word above your head, sliding up into place",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "headline",
+ "on": "emphasis",
+ "fills": {
+  "small": "before",
+  "big": "word"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "pop"
+}

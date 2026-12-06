@@ -1,0 +1,17 @@
+{
+ "description": "A comments sheet at the top: a viewer comments your keyword, your reply pops in and their comment gets a red heart",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "cta",
+ "on": "words",
+ "words": [
+  "comment",
+  "comments"
+ ],
+ "fills": {
+  "keyword": "after"
+ },
+ "hide_captions": false,
+ "lead": 0.1,
+ "sfx": "ding"
+}

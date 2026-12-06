@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Notes Countdown: One heavy white word above your head with a drawn icon beside it (flame, star, bolt, heart or rocket) that flickers
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "text", "type": "string", "label": "Word", "default": "FIRE"}, {"id": "icon", "type": "string", "label": "fire, star, bolt, heart, rocket or none", "default": "fire"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'ArchivoX'; src: url('assets/ArchivoBlack-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #w { position: absolute; left: 0; right: 0; top: 300px; display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .wd { font: 400 190px 'ArchivoX'; color: #fff; text-transform: uppercase; line-height: 1; letter-spacing: -0.02em; text-shadow: 0 8px 26px rgba(0,0,0,.35); }
+  .icon { width: 150px; height: 180px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.3)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.2">
+  <div id="g" class="clip" data-start="0" data-duration="2.2" data-track-index="1">
+    <div id="w"><div class="wd"></div><div class="ic"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.wd').textContent = V.text; const IC = {"fire": "<svg viewBox=\"0 0 64 80\" class=\"icon\"><defs><linearGradient id=\"fl\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FF3D00\"/><stop offset=\".55\" stop-color=\"#FF8A00\"/><stop offset=\"1\" stop-color=\"#FFD54A\"/></linearGradient></defs>\n<path d=\"M32 2C36 18 54 26 54 48a22 22 0 0 1-44 0c0-10 5-17 10-22 1 7 4 11 8 12-3-12 2-24 8-36Z\" fill=\"url(#fl)\"/>\n<path d=\"M32 40c3 6 10 9 10 17a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 5 4 5-1-4 0-8 1-12Z\" fill=\"#FFE27A\"/></svg>", "star": "<svg viewBox=\"0 0 64 64\" class=\"icon\"><path d=\"M32 3l8.6 19.3L61 24.6 45.5 38.7 50 59 32 48.5 14 59l4.5-20.3L3 24.6l20.4-2.3Z\" fill=\"#FFC83D\" stroke=\"#7A4B00\" stroke-width=\"2\"/></svg>", "bolt": "<svg viewBox=\"0 0 64 64\" class=\"icon\"><path d=\"M38 2 8 36h20l-6 26 34-38H34Z\" fill=\"#FFD23F\" stroke=\"#7A4B00\" stroke-width=\"2\"/></svg>", "heart": "<svg viewBox=\"0 0 64 64\" class=\"icon\"><path d=\"M32 58S4 40 4 20A14 14 0 0 1 32 13a14 14 0 0 1 28 7c0 20-28 38-28 38Z\" fill=\"#FF2A55\"/></svg>", "rocket": "<svg viewBox=\"0 0 64 64\" class=\"icon\"><path d=\"M40 6c10 0 18 8 18 18L34 48 16 30 40 6Z\" fill=\"#F4F4F4\" stroke=\"#222\" stroke-width=\"2\"/><circle cx=\"41\" cy=\"23\" r=\"6\" fill=\"#4C8DF6\" stroke=\"#222\" stroke-width=\"2\"/><path d=\"M16 30 6 32l8-12 12-2M34 48l-2 10 12-8 2-12\" fill=\"#FF2A7B\" stroke=\"#222\" stroke-width=\"2\"/><path d=\"M14 44c-6 2-8 10-8 14 4 0 12-2 14-8\" fill=\"#FFB020\"/></svg>"};
+  document.querySelector('.ic').innerHTML = IC[V.icon] || '';
+  const w = document.querySelector('.wd'); const fit = () => { let s = 190; while (w.scrollWidth > 760 && s > 90) { s -= 6; w.style.fontSize = s + 'px'; } }; fit();
+  tl.fromTo('.wd', { scale: 1.35, opacity: 0, filter: 'blur(10px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.26, ease: 'power3.out' }, 0);
+  tl.fromTo('.ic', { scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.3, ease: 'back.out(3)' }, 0.12);
+  tl.to('.ic', { scaleY: 1.08, scaleX: 0.95, duration: 0.12, yoyo: true, repeat: 9, transformOrigin: '50% 100%', ease: 'sine.inOut' }, 0.45);
+  tl.to('#w', { opacity: 0, scale: 0.95, duration: 0.2, ease: 'power2.in' }, 2.0);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

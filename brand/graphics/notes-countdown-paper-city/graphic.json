@@ -1,0 +1,19 @@
+{
+ "description": "Red paper-craft buildings fold up from the bottom behind you, with a cream paper frame around you",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "motion",
+ "on": "words",
+ "words": [
+  "world",
+  "city",
+  "everywhere",
+  "global",
+  "country"
+ ],
+ "fills": {},
+ "behind": true,
+ "hide_captions": false,
+ "lead": 0.1,
+ "sfx": "paper"
+}

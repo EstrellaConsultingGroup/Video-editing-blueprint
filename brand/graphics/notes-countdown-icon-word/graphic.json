@@ -1,0 +1,13 @@
+{
+ "description": "One heavy white word above your head with a drawn icon beside it (flame, star, bolt, heart or rocket) that flickers",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "headline",
+ "on": "emphasis",
+ "fills": {
+  "text": "word"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "pop"
+}

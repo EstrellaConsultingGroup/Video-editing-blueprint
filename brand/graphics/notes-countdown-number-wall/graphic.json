@@ -1,0 +1,14 @@
+{
+ "description": "A wall of little phone screens fills the frame behind you while a giant white number counts up over it",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "stat",
+ "on": "number",
+ "fills": {
+  "value": "number"
+ },
+ "behind": true,
+ "hide_captions": false,
+ "lead": 0.15,
+ "sfx": "riser"
+}

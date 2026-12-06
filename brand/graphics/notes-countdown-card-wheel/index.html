@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Notes Countdown: A tall wheel of phone cards spins past on the left, then stops on one card with your line on it
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "text", "type": "string", "label": "Line on the card it stops on", "default": "Video editing is hard"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #wh { position: absolute; left: 60px; top: 300px; width: 380px; height: 760px; perspective: 1200px; }
+  #dr { position: absolute; left: 0; top: 330px; width: 380px; transform-style: preserve-3d; }
+  .cd { position: absolute; left: 30px; width: 320px; height: 120px; border-radius: 18px; backface-visibility: hidden; box-shadow: 0 8px 18px rgba(0,0,0,.3); display: flex; align-items: center; padding: 0 22px; box-sizing: border-box; font: 700 26px 'Inter'; color: #111; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.6">
+  <div id="g" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+    <div id="wh"><div id="dr"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const dr = document.getElementById('dr'), n = 12, cols = ['#FFFFFF', '#F4E3B5', '#FFD6E6', '#DDEBFF', '#E6F8EC'];
+  for (let i = 0; i < n; i++) { const c = document.createElement('div'); c.className = 'cd'; c.style.background = cols[i % 5];
+    c.style.transform = `rotateX(${-30 * i}deg) translateZ(230px)`; c.textContent = i === 0 ? V.text : ['\u2014 \u2014 \u2014', '\u25AE\u25AE \u25AE', '\u2014 \u25AE \u2014'][i % 3]; if (i === 0) c.style.fontSize = '28px'; dr.appendChild(c); }
+  tl.fromTo('#dr', { rotationX: -330 * 2 }, { rotationX: 0, duration: 1.6, ease: 'power3.out' }, 0);
+  tl.fromTo('#wh', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power2.out' }, 0);
+  tl.to('#wh', { opacity: 0, x: -60, duration: 0.25, ease: 'power2.in' }, 2.35);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

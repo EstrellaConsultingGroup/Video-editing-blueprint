@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Notes Countdown: Two words layered above your head: a tall white condensed word with a magenta script word written across it
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "top", "type": "string", "label": "Bold word", "default": "LAYERED"}, {"id": "script", "type": "string", "label": "Script word", "default": "captions"}, {"id": "color", "type": "color", "label": "Script colour", "default": "#E4268A"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-display: block; }
+  @font-face { font-family: 'PlayfairX'; src: url('assets/PlayfairDisplay-Italic.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #w { position: absolute; left: 0; right: 0; top: 290px; text-align: center; }
+  .tp { font: 400 200px 'AntonX'; color: #fff; text-transform: uppercase; line-height: 0.95; text-shadow: 0 10px 28px rgba(0,0,0,.3); white-space: nowrap; }
+  .sc { font: italic 700 150px 'PlayfairX'; line-height: 1; margin-top: -80px; transform: rotate(-5deg); white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.4">
+  <div id="g" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+    <div id="w"><div class="tp"></div><div class="sc"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.tp').textContent = String(V.top).split(/\s+/)[0]; const sc = document.querySelector('.sc');
+  sc.textContent = String(V.script).split(/\s+/)[0].toLowerCase(); sc.style.color = V.color;
+  tl.fromTo('.tp', { y: -40, opacity: 0, scaleY: 1.3 }, { y: 0, opacity: 1, scaleY: 1, duration: 0.25, ease: 'power3.out' }, 0);
+  tl.fromTo('.sc', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.45, ease: 'power2.inOut' }, 0.22);
+  tl.to('#w', { opacity: 0, y: -24, duration: 0.22, ease: 'power2.in' }, 2.18);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

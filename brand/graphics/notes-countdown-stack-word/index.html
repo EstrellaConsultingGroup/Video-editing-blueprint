@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Notes Countdown: A small lead-in word over one huge white word above your head, sliding up into place
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "small", "type": "string", "label": "Small word", "default": "and"}, {"id": "big", "type": "string", "label": "Big word", "default": "HIERARCHY"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'ArchivoX'; src: url('assets/ArchivoBlack-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #s { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+  .sm { font: 700 72px 'Inter'; color: #fff; text-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .bg { font: 400 170px 'ArchivoX'; color: #fff; text-transform: uppercase; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; text-shadow: 0 10px 30px rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.2">
+  <div id="g" class="clip" data-start="0" data-duration="2.2" data-track-index="1">
+    <div id="s"><div class="sm"></div><div class="bg"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.sm').textContent = String(V.small).toLowerCase(); const b = document.querySelector('.bg'); b.textContent = V.big;
+  let fs = 170; while (b.scrollWidth > 1000 && fs > 80) { fs -= 6; b.style.fontSize = fs + 'px'; } if (!V.small) document.querySelector('.sm').style.display = 'none';
+  tl.fromTo('.sm', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: 'power2.out' }, 0);
+  tl.fromTo('.bg', { y: 80, opacity: 0, scale: 0.85 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 0.18);
+  tl.to('#s', { opacity: 0, y: -20, duration: 0.2, ease: 'power2.in' }, 2.0);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

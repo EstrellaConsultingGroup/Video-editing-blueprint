@@ -1,0 +1,13 @@
+{
+ "description": "The opening title: a black-on-white bar, a white-on-green bar and a small pink tag, wiping in under the chin",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "title",
+ "on": "start",
+ "fills": {
+  "line1": "sentence"
+ },
+ "hide_captions": true,
+ "lead": 0.0,
+ "sfx": "whoosh"
+}

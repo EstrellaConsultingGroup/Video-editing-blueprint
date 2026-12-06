@@ -69,7 +69,17 @@ So: graphics and big words inside x 35-1045, y 220-1470; captions inside x 35-10
 - Every look is original: take general traits from a reference (colours, type feel, pace), never its layouts, graphics or assets.
 - Learn from the user's notes. A note that shows a taste ("too many graphics", "captions too big", "hate the blue") applies to every next video: remember it, and if they keep a brand brief (`~/.claude/brand/brand-brief.md`), add it there under a "Video" heading.
 
-## 8. Before you hand it over
+## 8. Copying a reference's style
+
+(From [jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style), MIT; the `style-from-reference` skill does it step by step.)
+
+- Study wide, then close. Start with a sheet of one still a second over the whole minute. Then make 12-fps bursts through each signature move, and count tiles to get real timings (12 tiles = 1 s).
+- Measure; don't guess. Use the cuts a minute, real hex colours, and the reference's brightness, contrast, saturation and warmth compared with your footage (`style.py measure ... --against ...`).
+- Three signature moves at most. Write them on a one-page style card with numbers.
+- Copy the style, not the content: never its footage, people, logos, script, or exact graphics.
+- Look before you render: check frames side by side with a reference sheet. Plan three renders (the first shows what's wrong, the second fixes it, the third is the one).
+
+## 9. Before you hand it over
 
 1. Check frames: `style.py render plan.json video.mp4 check.png --still t1,t2,t3` at the key moments. Look at them.
 2. Render, then run `video-quality-check` on the result. Fix every FAIL.

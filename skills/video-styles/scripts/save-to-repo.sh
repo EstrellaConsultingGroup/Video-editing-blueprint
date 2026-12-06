@@ -17,7 +17,7 @@ fi
 B="$HOME/.claude/brand"; mkdir -p "$REPO/brand"
 [ -f "$B/video-styles.json" ] && cp "$B/video-styles.json" "$REPO/brand/"
 for d in graphics style-cards; do
-  [ -d "$B/$d" ] && { mkdir -p "$REPO/brand/$d"; cp -R "$B/$d/." "$REPO/brand/$d/"; }
+  [ -d "$B/$d" ] && { mkdir -p "$REPO/brand/$d"; cp -R "$B/$d/." "$REPO/brand/$d/"; find "$REPO/brand/$d" -name .hyperframes -type d -prune -exec rm -rf {} +; }
 done
 cd "$REPO" || exit 1
 git add brand

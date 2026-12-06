@@ -422,6 +422,7 @@ def frost(c, im, cx, cy, sigma=0.022, lift=0.0):
 
 @effect('sk-captions', 'burned-in captions synced to your words (style=pop, clean, box, type, serif, hand, sticker, mono, comic, chalk, grunge, horror, archive, hud, glass, fashion, lifestyle, minimal, ransom; hide=[[t0,t1],...])')
 def sk_captions(c, e):
+    if getattr(c, 'caption_hold', False) or any(a <= c.t < b for a, b in CAPTION_BLOCKS): return  # a graphic is using the caption space
     cfg = cached(e, 'cfg', lambda: {**cap_cfg(CAP.get(e.o.get('style', 'pop'), CAP['pop']), e.o.get('cfg')), **({'hl': col(e.o['color'])} if e.o.get('color') else {}),
                                      **({'scale': float(e.o['scale'])} if e.o.get('scale') else {})})
     def mk():
@@ -1094,12 +1095,59 @@ def graphic_frame(gdir_frames, i, W):
     return im, len(files)
 
 
-@effect('sk-graphic', 'one of your saved graphics (HTML, rendered transparent) plays over the video (graphic, vars, behind, guard, hold, dx, dy)')
+CAPTION_BLOCKS = []  # (t0, t1) spans where a graphic uses the caption space: captions pause there
+
+
+def _graphic_union(d, W):
+    """Where a graphic ever draws, over all its frames: (x0, y0, x1, y1) in frame pixels."""
+    box = None
+    for f in sorted(x for x in os.listdir(d) if x.endswith('.png')):
+        im = cv2.imread(os.path.join(d, f), cv2.IMREAD_UNCHANGED)
+        if im is None or im.shape[2] < 4: continue
+        k = W / im.shape[1]; ys, xs = np.nonzero(im[..., 3] > 8)
+        if not len(ys): continue
+        bb = (xs.min() * k, ys.min() * k, (xs.max() + 1) * k, (ys.max() + 1) * k)
+        box = bb if box is None else (min(box[0], bb[0]), min(box[1], bb[1]), max(box[2], bb[2]), max(box[3], bb[3]))
+    return box
+
+
+def _make_room(c, box):
+    """Keep a graphic off the face: returns (scale, dy, anchor_x, anchor_y) or None to skip it.
+    Tries where it is, then above the head, then below the chin, shrinking to no less than 55 %."""
+    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
+    if w * h > 0.6 * c.W * c.H: return (1.0, 0.0, x0, y0)  # full-frame graphic: it's meant to cover the shot
+    fx0, fx1 = c.fx - c.fw * 1.0, c.fx + c.fw * 1.0
+    ft, fb = c.fy - c.fw * 1.45, c.fy + c.fw * 1.25
+    if x1 < fx0 or x0 > fx1 or y1 < ft or y0 > fb: return (1.0, 0.0, x0, y0)  # already clear
+    m = c.H * 0.012; top, low = c.H * SAFE_TOP, c.H * 0.765  # the safe zone; captions pause if a card has to use their space
+    opts = []
+    above = ft - m - top
+    if above > 0: s_ = min(1.0, above / h); opts.append((s_, ft - m - h * s_))
+    below = low - (fb + m)
+    if below > 0: s_ = min(1.0, below / h); opts.append((s_, fb + m))
+    if not opts: return None
+    s_, ny = max(opts, key=lambda o: o[0])
+    if s_ < 0.55: return None
+    return (s_, ny - y0, x0, y0)
+
+
+@effect('sk-graphic', 'one of your saved graphics (HTML, rendered transparent) plays over the video (graphic, vars, behind, guard, hold, dx, dy, room)')
 def sk_graphic(c, e):
     d = cached(e, 'dir', lambda: render_graphic(e.o['graphic'], e.o.get('vars'), quiet=True))
     i = int(c.lt * GFPS)
     n = cached(e, 'n', lambda: len([f for f in os.listdir(d) if f.endswith('.png')]))
     if i >= n and not e.o.get('hold'): return
+    behind = bool(e.o.get('behind'))
+    if 'fit' not in e.state:  # decided once, at the start, from where the face is
+        box = _graphic_union(d, c.W)
+        e.state['fit'] = (1.0, 0.0, 0, 0) if (behind or box is None or e.o.get('room') is False) else _make_room(c, box)
+        f_ = e.state['fit']
+        if f_ is not None and box is not None and not behind:
+            top = box[1] + f_[1] + float(e.o.get('dy', 0)) * c.H; bot = top + (box[3] - box[1]) * f_[0]
+            if bot > c.H * 0.62 and top < c.H * 0.765: CAPTION_BLOCKS.append((c.t - c.lt, c.t - c.lt + e.d))
+    fit = e.state['fit']
+    if fit is None: return  # no clean room for it next to the face this time: skip rather than crowd
+    s_, dy_, ax, ay = fit
     key = ('f', min(i, n - 1))
     if e.state.get('last_key') != key:
         im, _ = graphic_frame(d, i, c.W)
@@ -1108,12 +1156,18 @@ def sk_graphic(c, e):
         if not len(ys): e.state['last'] = None
         else:
             y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-            e.state['last'] = (im[y0:y1, x0:x1].astype(np.float32) / 255, x0, y0)
+            L = im[y0:y1, x0:x1].astype(np.float32) / 255
+            if s_ < 0.999:  # shrink around the graphic's own top-left corner, centred on its column
+                L = cv2.resize(L, (max(1, int(L.shape[1] * s_)), max(1, int(L.shape[0] * s_))), interpolation=cv2.INTER_AREA)
+                cx = (x0 + x1) / 2; x0 = cx - (x1 - x0) * s_ / 2; y0 = ay + (y0 - ay) * s_
+            e.state['last'] = (L, x0, y0 + dy_)
         e.state['last_key'] = key
     L = e.state.get('last')
     if L is None: return
-    comp(c, L[0], L[1] + float(e.o.get('dx', 0)) * c.W, L[2] + float(e.o.get('dy', 0)) * c.H, float(e.o.get('alpha', 1)),
-         behind=bool(e.o.get('behind')), guard=bool(e.o.get('guard', not e.o.get('behind'))))
+    gy = L[2] + float(e.o.get('dy', 0)) * c.H
+    if not behind and gy + L[0].shape[0] > c.H * 0.62 and gy < c.H * 0.765: c.caption_hold = True  # never stack a card on the captions
+    comp(c, L[0], L[1] + float(e.o.get('dx', 0)) * c.W, gy, float(e.o.get('alpha', 1)),
+         behind=behind, guard=bool(e.o.get('guard', not behind)))
 
 
 WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
@@ -1193,8 +1247,14 @@ def beat_text(ws):
 
 
 def plan_graphics(R, words, sents, emp, used, END, hide):
-    out = []
-    for spec in R.get('graphics', []):
+    """Places the recipe's graphics. A style can have any number of graphics, but the frame is never crowded:
+    one graphic on screen at a time (always-on ones like a counter chip don't count), a new one at most every
+    `graphic_gap` seconds (default 2.5), never on top of another moment. When several want the same slot, the one
+    tied to something specific wins (a number, a named word, the opening or the close); key-word headlines fill gaps."""
+    out, cands = [], []
+    gap = float(R.get('graphic_gap', 2.5)); room = float(R.get('graphic_room', 0.35))
+    PRI = {'start': 0, 'last': 0, 'number': 1, 'words': 1, 'list': 1, 'sentence': 2, 'clause': 2, 'emphasis': 3}
+    for k, spec in enumerate(R.get('graphics', [])):
         info = graphic_info(find_graphic(spec['graphic']))
         on = spec.get('on', info.get('on', 'emphasis')); fills = {**info.get('fills', {}), **spec.get('fills', {})}
         beats = clauses(words) if on in ('clause', 'last') else sents
@@ -1213,30 +1273,75 @@ def plan_graphics(R, words, sents, emp, used, END, hide):
             hit = [i for i, w in enumerate(words) if clean_word(w['w'], False).lower() == spec['word']]
             idx = hit[-1:] or idx
         durv = spec.get('duration', info['duration']); lead = float(spec.get('lead', info.get('lead', 0.1)))
-        persistent = durv == 'next'
-        # pick the moments first, so numbering ("02/05") and the full item list are known
-        sel = []
+        beat_of = (lambda bs: lambda i: next((b_ for b_ in bs if b_[0]['s'] <= words[i]['s'] <= b_[-1]['e']), [words[i]]))(beats)
+        ctx = dict(k=k, spec=spec, info=info, fills=fills, beat_of=beat_of, pri=PRI.get(on, 3))
+        if durv == 'next':  # always-on element that advances (counter chip, checklist): small, placed as is
+            sel = [(i, max(0.0, words[i]['s'] - lead)) for i in idx][:int(spec.get('max', 99))]
+            sel = [x for x in sel if x[1] + 0.5 <= END]
+            for n, (i, t0) in enumerate(sel):
+                t1 = sel[n + 1][1] if n + 1 < len(sel) else END
+                out.append(_graphic_layer(ctx, words, sents, i, t0, t1, n, sel, hide, hold=True))
+            continue
         for i in idx:
             t0 = max(0.0, words[i]['s'] - lead)
-            if len(sel) >= int(spec.get('max', 99)) or t0 + 0.5 > END: continue
-            if not persistent and any(abs(t0 - u) < max(1.2, float(durv) * 0.8) for u in used): continue
-            sel.append((i, t0))
-        beat_of = lambda i: next((b_ for b_ in beats if b_[0]['s'] <= words[i]['s'] <= b_[-1]['e']), [words[i]])
-        keys = [keyword(beat_of(i)) for i, _ in sel]
-        for n, (i, t0) in enumerate(sel):
-            t1 = (sel[n + 1][1] if n + 1 < len(sel) else END) if persistent else min(END, t0 + float(durv))
-            special = {'count': f'{n + 1:02d}', 'total': f'{len(sel):02d}', 'keyword': keys[n], 'index': n,
-                       'items': '|'.join(keys), 'slug': '/' + keys[n].replace(' ', '-'),
-                       'beat': beat_text(beat_of(i))}
-            vars_ = {k: (special[v] if v in special else graphic_fill(v, words, i, sents)) for k, v in fills.items()}
-            vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
-            e = fx_('sk-graphic', t0, t1, graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
-                    sfx=spec.get('sfx', info.get('sfx', 'pop')))
-            if persistent: e['hold'] = True
-            out.append(e)
-            if not persistent: used.add(t0)
-            if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(t1, 2)])
+            if t0 + 0.5 <= END: cands.append(dict(ctx, i=i, t0=t0, dur=float(durv)))
+    # one at a time, spaced out; specific triggers first, then the least-used graphic
+    cands.sort(key=lambda c: c['t0']); acc, uses = [], {}
+    def ok(c):
+        if uses.get(c['k'], 0) >= int(c['spec'].get('max', 99)): return False
+        if any(abs(c['t0'] - u) < 1.2 for u in used): return False
+        c['t1'] = min(END, c['t0'] + c['dur'])
+        for a_ in acc:
+            if abs(c['t0'] - a_['t0']) < gap: return False
+            if c['t0'] < a_['t1'] + room and a_['t0'] < c['t1'] + room:  # overlap
+                if a_['t0'] > c['t0'] and a_['t0'] - room - c['t0'] >= 1.5: c['t1'] = a_['t0'] - room  # end early, before the next one
+                else: return False
+        return True
+    # pass 1: specific triggers claim their moments; pass 2: key-word graphics fill what's left
+    for tier in (lambda c: c['pri'] == 0, lambda c: c['pri'] == 1, lambda c: c['pri'] > 1):
+        pool = [c for c in cands if tier(c)]
+        j = 0
+        while j < len(pool):
+            c = pool[j]
+            if not ok(c): j += 1; continue
+            near = [x for x in pool[j:] if x['t0'] <= c['t0'] + 0.6 and ok(x)]
+            best = min(near, key=lambda x: (x['pri'], uses.get(x['k'], 0), x['k']))
+            ok(best); acc.append(best); uses[best['k']] = uses.get(best['k'], 0) + 1
+            j = pool.index(best) + 1
+    acc.sort(key=lambda c: c['t0'])
+    # always-on side elements that "yield" (the checklist) step aside while another graphic is on screen
+    busy = [(c['t0'], c['t1']) for c in acc]
+    kept = []
+    for e in out:
+        g = graphic_info(find_graphic(e['graphic']))
+        if not (e.get('hold') and g.get('yield')): kept.append(e); continue
+        segs = [(e['start'], e['end'])]
+        for b0, b1 in busy:
+            segs = [x for s0, s1 in segs for x in ((s0, min(s1, b0)), (max(s0, b1), s1)) if x[1] - x[0] > 0.8]
+        for s0, s1 in segs: kept.append({**e, 'start': round(s0, 2), 'end': round(s1, 2)})
+    out[:] = kept
+    per = {}
+    for c in acc: per.setdefault(c['k'], []).append(c)
+    for k, lst in per.items():
+        sel = [(c['i'], c['t0']) for c in lst]
+        for n, c in enumerate(lst):
+            out.append(_graphic_layer(c, words, sents, c['i'], c['t0'], c['t1'], n, sel, hide))
+            used.add(c['t0'])
     return out
+
+
+def _graphic_layer(ctx, words, sents, i, t0, t1, n, sel, hide, hold=False):
+    spec, info, beat_of = ctx['spec'], ctx['info'], ctx['beat_of']
+    keys = [keyword(beat_of(x)) for x, _ in sel]
+    special = {'count': f'{n + 1:02d}', 'total': f'{len(sel):02d}', 'keyword': keys[n], 'index': n,
+               'items': '|'.join(keys), 'slug': '/' + keys[n].replace(' ', '-'), 'beat': beat_text(beat_of(i))}
+    vars_ = {k: (special[v] if v in special else graphic_fill(v, words, i, sents)) for k, v in ctx['fills'].items()}
+    vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
+    e = fx_('sk-graphic', t0, t1, graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
+            sfx=spec.get('sfx', info.get('sfx', 'pop')))
+    if hold: e['hold'] = True
+    if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(t1, 2)])
+    return e
 
 
 def graphic_sheet(name, vars_, out, over=None, at=1.0):
@@ -1589,6 +1694,7 @@ def order_plan(eff):
     def k(d):
         n = d['fx']
         if n == 'sk-graphic' and d.get('behind'): return (0, ORDER.index('sk-kinetic'), d['start'])
+        if n == 'sk-graphic': return (1, -1, d['start'])  # before the captions, so a card claims their space first
         if n in ORDER: return (0, ORDER.index(n), d['start'])
         if n in TAIL: return (2, TAIL.index(n), d['start'])
         return (1, 0, d['start'])

@@ -128,5 +128,11 @@ Every layer also takes `sfx` (pop, whoosh, thump, ding, click, shutter, paper, r
 
 ## Rules
 - Never cover the face. If a check frame shows something on the face, move it (`x`/`y`/`side`/`pos`), shorten the text, or put it `behind`.
-- Space moments out (the engine keeps graphics apart in time) so each one reads; never stack two on the same moment.
+- **Never crowd the frame.** A style can hold any number of moves and graphics, but the engine shows them one at a time:
+  - one graphic on screen at once; small always-on elements (a counter chip) don't count, and side elements marked `"yield": true` in graphic.json (a checklist) step aside while another graphic plays;
+  - a new graphic at most every `graphic_gap` seconds (recipe key, default 2.5);
+  - when graphics compete for a moment, specific triggers win (opening, close, a number, a named word), then key-word headlines rotate so none repeats;
+  - a graphic that would touch the face moves above the head or below the chin, shrinking to no less than 55 %; if it still can't fit, it is skipped rather than crowd the face;
+  - captions pause while a card uses their space.
+  If a check frame still looks busy, raise `graphic_gap` or cut graphics from the recipe.
 - These are original looks inspired by common creator editing genres, not copies of any creator's or product's templates. Music isn't included; suggest they add a track in CapCut or their app.

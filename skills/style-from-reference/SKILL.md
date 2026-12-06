@@ -143,6 +143,6 @@ Put each check frame next to a reference sheet and actually compare. Do they sha
 
 ## Rules
 - **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Rebuild its graphics as original templates in that design language, with new content. Never take the reference's footage, logos, people, script, or its exact artwork.
-- Carry over every signature move and rebuild every graphic the reference uses. There is no limit on how many. Put them all in `graphics`; use `graphics_optional` only for a graphic the user asks to keep out of their edits. Spacing (EDITING-RULES section 2) and the safe zone still apply, so moves take turns rather than stack on one moment.
+- Carry over every signature move and rebuild every graphic the reference uses. There is no limit on how many. Put them all in `graphics`; use `graphics_optional` only for a graphic the user asks to keep out of their edits. But never crowd the frame: the engine shows one graphic at a time, spaced at least `graphic_gap` seconds apart (default 2.5), keeps them off the face and the captions, and skips one rather than crowd. Check the frames, and raise `graphic_gap` if it still feels busy.
 - Readability and the safe zone (`video-styles/EDITING-RULES.md`) beat matching the reference.
 - Fonts: you can't know the exact font from a still. Pick the closest one the engine has, and say it's a close match.

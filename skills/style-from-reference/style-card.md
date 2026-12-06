@@ -29,7 +29,7 @@
 - **Size of the main type:** {{as a share of the frame height}}
 - **The person:** {{full frame, small in a corner, cut out on a background, beside the graphics; or no person at all}}
 
-## Signature moves (three at most)
+## Signature moves (all of them)
 
 1. **{{name}}:** {{what it looks like, when it fires (on a number, a list, a name...), how it moves}}
 2. **{{name}}:** {{...}}

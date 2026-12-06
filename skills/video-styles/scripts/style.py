@@ -1168,28 +1168,71 @@ def graphic_fill(src, words, i, sents):
     return src  # a fixed value
 
 
+def clauses(words):
+    """Sentences, also split at commas: the beats of a line."""
+    out, cur = [], []
+    for s_ in sentences(words):
+        for w in s_:
+            cur.append(w)
+            if re.search(r'[,;:]$', w['w']): out.append(cur); cur = []
+        if cur: out.append(cur); cur = []
+    return out
+
+
+def keyword(ws):
+    """The word a viewer would file this beat under: the longest word that isn't filler."""
+    c = [clean_word(x['w'], False).lower() for x in ws]
+    c = [t for t in c if t and t not in STOP and t not in GWEAK] or [t for t in c if t]
+    return max(c, key=len) if c else ''
+
+
+def beat_text(ws):
+    """A beat as written: its own punctuation and case, first letter capitalised, no trailing comma."""
+    t = ' '.join(x['w'].strip() for x in ws).strip().rstrip(',;:')
+    return t[:1].upper() + t[1:]
+
+
 def plan_graphics(R, words, sents, emp, used, END, hide):
     out = []
     for spec in R.get('graphics', []):
         info = graphic_info(find_graphic(spec['graphic']))
         on = spec.get('on', info.get('on', 'emphasis')); fills = {**info.get('fills', {}), **spec.get('fills', {})}
+        beats = clauses(words) if on in ('clause', 'last') else sents
         if on == 'start': idx = [0] if words else []
         elif on == 'number':
             idx = [i for i, w in enumerate(words) if re.search(r'\d', w['w'])]
             idx = [i for i in idx if not (i + 2 < len(words) and i + 2 in idx and clean_word(words[i + 1]['w'], False).lower() in ('to', 'into', '->'))]
-        elif on == 'sentence': idx = [words.index(s_[0]) for s_ in sents][::int(spec.get('every', 1))]
+        elif on in ('sentence', 'clause'): idx = [words.index(s_[0]) for s_ in beats][::int(spec.get('every', 1))]
         elif on == 'list': idx = [words.index(s_[0]) for s_ in sents if clean_word(s_[0]['w'], False).lower() in LIST_WORDS]
+        elif on == 'last': idx = [words.index(beats[-1][0])] if beats else []  # the closing line (last clause)
         else: idx = list(emp)
-        dur = float(spec.get('duration', info['duration'])); lead = float(spec.get('lead', info.get('lead', 0.1))); n = 0
+        if on == 'last' and spec.get('word'):  # fire on a word in the last line, e.g. "follow"
+            hit = [i for i, w in enumerate(words) if clean_word(w['w'], False).lower() == spec['word']]
+            idx = hit[-1:] or idx
+        durv = spec.get('duration', info['duration']); lead = float(spec.get('lead', info.get('lead', 0.1)))
+        persistent = durv == 'next'
+        # pick the moments first, so numbering ("02/05") and the full item list are known
+        sel = []
         for i in idx:
             t0 = max(0.0, words[i]['s'] - lead)
-            if n >= int(spec.get('max', 99)) or t0 + 0.5 > END or any(abs(t0 - u) < max(1.2, dur * 0.8) for u in used): continue
-            vars_ = {k: graphic_fill(v, words, i, sents) for k, v in fills.items()}
+            if len(sel) >= int(spec.get('max', 99)) or t0 + 0.5 > END: continue
+            if not persistent and any(abs(t0 - u) < max(1.2, float(durv) * 0.8) for u in used): continue
+            sel.append((i, t0))
+        beat_of = lambda i: next((b_ for b_ in beats if b_[0]['s'] <= words[i]['s'] <= b_[-1]['e']), [words[i]])
+        keys = [keyword(beat_of(i)) for i, _ in sel]
+        for n, (i, t0) in enumerate(sel):
+            t1 = (sel[n + 1][1] if n + 1 < len(sel) else END) if persistent else min(END, t0 + float(durv))
+            special = {'count': f'{n + 1:02d}', 'total': f'{len(sel):02d}', 'keyword': keys[n], 'index': n,
+                       'items': '|'.join(keys), 'slug': '/' + keys[n].replace(' ', '-'),
+                       'beat': beat_text(beat_of(i))}
+            vars_ = {k: (special[v] if v in special else graphic_fill(v, words, i, sents)) for k, v in fills.items()}
             vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
-            out.append(fx_('sk-graphic', t0, min(END, t0 + dur), graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
-                           sfx=spec.get('sfx', info.get('sfx', 'pop'))))
-            used.add(t0); n += 1
-            if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(min(END, t0 + dur), 2)])
+            e = fx_('sk-graphic', t0, t1, graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
+                    sfx=spec.get('sfx', info.get('sfx', 'pop')))
+            if persistent: e['hold'] = True
+            out.append(e)
+            if not persistent: used.add(t0)
+            if spec.get('hide_captions', info.get('hide_captions')): hide.append([round(t0, 2), round(t1, 2)])
     return out
 
 

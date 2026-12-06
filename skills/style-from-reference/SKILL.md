@@ -98,8 +98,8 @@ Rebuild each of the reference's graphics (up to three) as a reusable template **
    - `kind`;
    - `style`: the style's name;
    - `learned_from`;
-   - `on`: when it fires (`start`, `number`, `list`, `sentence`, `emphasis`);
-   - `fills`: which words fill each variable. The options are `word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, or fixed text;
+   - `on`: when it fires (`start`, `number`, `list`, `sentence`, `clause`, `last`, `emphasis`), and `duration` (`"next"` for an always-on element that advances, like a counter);
+   - `fills`: which words fill each variable. The options are `word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat`, `keyword`, `slug`, `count`, `total`, `index`, `items`, or fixed text;
    - `hide_captions`, `behind`, `lead` and `sfx`.
 4. Test it over their footage, and over a still of the reference next to it, then compare:
    ```bash

@@ -87,10 +87,10 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 ```
 - In a recipe (built-in or custom), `"graphics"` is a list of entries:
   - `graphic`: its name;
-  - `on`: `start`, `number`, `list`, `sentence` or `emphasis`;
+  - `on`: `start`, `number`, `list`, `sentence`, `clause` (sentences split at commas), `last` (the closing line; `word` narrows it to a word) or `emphasis`;
   - `every` and `max`: how often, and the most per video;
-  - `duration` and `lead`;
-  - `fills`: which words fill each variable (`word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, or fixed text);
+  - `duration` (seconds, or `"next"` to stay on until the next firing, like a running counter) and `lead`;
+  - `fills`: which words fill each variable (`word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat` (the line as said), `keyword`, `slug` (/keyword), `count` (01), `total` (05), `index` (0-based), `items` (every firing's keyword, split with |), or fixed text);
   - `vars`: fixed values;
   - `behind`, `hide_captions` and `sfx`.
 

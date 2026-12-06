@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Notes Countdown: A wall of little phone screens fills the frame behind you while a giant white number counts up over it
+     Set "behind": true so you stay in front of the wall. The tiles are drawn shapes, not screenshots. -->
+<html lang="en" data-composition-variables='[{"id": "value", "type": "number", "label": "Number", "default": 300}, {"id": "suffix", "type": "string", "label": "After the number", "default": "+"}, {"id": "prefix", "type": "string", "label": "Before the number", "default": ""}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'ArchivoX'; src: url('assets/ArchivoBlack-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #wall { position: absolute; left: -40px; top: -40px; width: 1160px; height: 2000px; }
+  .ph { position: absolute; width: 150px; height: 280px; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+  .ph i { position: absolute; left: 14px; right: 14px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.75); }
+  .ph b { position: absolute; left: 14px; width: 60px; height: 60px; border-radius: 50%; top: 120px; background: rgba(255,255,255,.35); }
+  .num { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font: 400 330px 'ArchivoX'; color: #fff; letter-spacing: -0.04em; line-height: 1; text-shadow: 0 14px 40px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div id="wall"></div><div class="num"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const wall = document.getElementById('wall'), cols = ['#2B2118', '#F4E3B5', '#FF2A7B', '#1F2A44', '#F2B705', '#E9E4DA', '#3B2A20', '#22C55E', '#111111'];
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) { const p = document.createElement('div'), i = r * 7 + c; p.className = 'ph';
+    p.style.left = (c * 166 + (r % 2) * 40) + 'px'; p.style.top = (r * 292 + R(i) * 20) + 'px';
+    p.style.background = `linear-gradient(${Math.round(R(i + 5) * 360)}deg, ${cols[i % 9]}, ${cols[(i * 4 + 2) % 9]})`;
+    p.innerHTML = `<i style="top:22px;width:${40 + R(i) * 50}%"></i><i style="top:42px;width:${30 + R(i + 1) * 40}%"></i><b></b><i style="bottom:30px;top:auto;width:${50 + R(i + 2) * 30}%"></i>`; wall.appendChild(p); }
+  const n = document.querySelector('.num'), s = { v: 0 };
+  n.textContent = V.prefix + Number(V.value).toLocaleString('en-US') + V.suffix; n.style.display = 'inline-block'; n.style.left = '50%'; n.style.right = 'auto'; n.style.transform = 'translateX(-50%)'; n.style.whiteSpace = 'nowrap';
+  let nf = 330; while (n.offsetWidth > 1000 && nf > 120) { nf -= 10; n.style.fontSize = nf + 'px'; } const f = () => { n.textContent = V.prefix + Math.round(s.v).toLocaleString('en-US') + (s.v >= Number(V.value) ? V.suffix : ''); }; f();
+  tl.fromTo('.ph', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2)', stagger: { each: 0.008, from: 'center' } }, 0);
+  tl.to('#wall', { y: -60, duration: 2.6, ease: 'none' }, 0);
+  tl.fromTo('.num', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2)' }, 0.15);
+  tl.to(s, { v: Number(V.value), duration: 1.3, ease: 'power2.out', onUpdate: f }, 0.2);
+  tl.to('#g', { opacity: 0, duration: 0.25 }, 2.55);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

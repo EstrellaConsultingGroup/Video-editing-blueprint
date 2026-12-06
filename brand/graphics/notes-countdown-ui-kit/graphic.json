@@ -1,0 +1,11 @@
+{
+ "description": "A burst of phone controls at the top: a red count bubble, a notification card, toggles that flip on, a Continue button, a slider and Reels/Posts/Stories tabs",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "ui",
+ "on": "start",
+ "fills": {},
+ "hide_captions": false,
+ "lead": 0.0,
+ "sfx": "click"
+}

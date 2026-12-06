@@ -1,6 +1,6 @@
 {
  "notes-countdown": {
-  "about": "A countdown explainer: a hot-pink counter chip and a notes-app checklist tick through every beat, small white words appear at chest height as you say them, warm golden grade, and it closes on a follow click.",
+  "about": "A countdown explainer: a hot-pink counter chip and a notes-app checklist tick through every beat, small white words appear at chest height, warm golden grade, an opening title bar and a follow-click close. 21 more graphics from the reel are saved in graphics_optional: move any into graphics to use it.",
   "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
   "grade_custom": {
    "sat": 1.14,
@@ -52,11 +52,186 @@
     }
    },
    {
+    "graphic": "notes-countdown-title",
+    "on": "start"
+   },
+   {
     "graphic": "notes-countdown-follow",
     "on": "last",
     "vars": {
      "name": "Estrella Consulting Group"
     }
+   }
+  ],
+  "graphics_optional": [
+   {
+    "graphic": "notes-countdown-card-wheel",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-chrome-word",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-comments",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "comment",
+     "comments"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-dm",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "link",
+     "dm",
+     "dms",
+     "message",
+     "free"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-exploding-word",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-growth-card",
+    "on": "number",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-icon-skyline",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "tools",
+     "apps",
+     "app",
+     "logos",
+     "brands",
+     "software"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-icon-word",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-layered-word",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-notebook",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-number-wall",
+    "on": "number",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-offer",
+    "on": "number",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-paper-city",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "world",
+     "city",
+     "everywhere",
+     "global",
+     "country"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-paper-plane",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "send",
+     "sent",
+     "launch",
+     "fly",
+     "ship",
+     "shipped"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-phone-orbit",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "reels",
+     "reel",
+     "videos",
+     "posts",
+     "content"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-sfx-timeline",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "sound",
+     "sounds",
+     "sfx",
+     "audio",
+     "music",
+     "beat"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-silk-ribbon",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-speed-ramp",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "speed",
+     "fast",
+     "faster",
+     "slow",
+     "slower",
+     "quick",
+     "quickly"
+    ]
+   },
+   {
+    "graphic": "notes-countdown-stack-word",
+    "on": "emphasis",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-ui-kit",
+    "on": "start",
+    "max": 1
+   },
+   {
+    "graphic": "notes-countdown-website",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "website",
+     "site",
+     "page",
+     "landing"
+    ]
    }
   ]
  }

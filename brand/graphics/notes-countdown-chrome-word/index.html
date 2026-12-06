@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Notes Countdown: One word above your head in polished chrome letters, with a light streak and a white swoosh
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "text", "type": "string", "label": "Word", "default": "CHROME"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #w { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+  .cw { position: relative; display: inline-block; font: 400 230px 'AntonX'; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1;
+        background: linear-gradient(180deg, #F4FBFF 0%, #B8CCDA 38%, #2F4A5E 50%, #8FB0C6 62%, #EAF5FF 82%, #9DB2C2 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 #1C2C38) drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
+  .sh { position: absolute; inset: 0; font: inherit; letter-spacing: inherit; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.95) 48%, transparent 60%);
+        background-size: 300% 100%; background-position: 120% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #sw { position: absolute; left: 60px; top: 330px; width: 960px; height: 260px; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.2">
+  <div id="g" class="clip" data-start="0" data-duration="2.2" data-track-index="1">
+    <div id="w"><div class="cw"><span class="tx"></span><span class="sh"></span></div></div>
+    <svg id="sw" viewBox="0 0 960 260"><path id="sp" d="M10 210 C 220 120, 420 260, 600 150 S 880 40, 950 70" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(180,220,255,.9))"/></svg>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const t = String(V.text).toUpperCase(); document.querySelector('.tx').textContent = t; document.querySelector('.sh').textContent = t;
+  const p = document.getElementById('sp'), L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+  tl.fromTo('.cw', { scale: 1.25, opacity: 0, filter: 'blur(8px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power3.out' }, 0);
+  tl.to(p, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, 0.1); tl.to(p, { opacity: 0, duration: 0.3 }, 0.9);
+  tl.to('.sh', { backgroundPosition: '-20% 0', duration: 0.8, ease: 'power1.inOut' }, 0.35);
+  tl.to('#w', { opacity: 0, y: -20, duration: 0.2, ease: 'power2.in' }, 2.0);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

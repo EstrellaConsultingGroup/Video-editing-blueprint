@@ -1,0 +1,13 @@
+{
+ "description": "A big white number-and-word slams in above your head with a red tag under it and a burst of confetti",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "headline",
+ "on": "number",
+ "fills": {
+  "text": "phrase"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "thump"
+}

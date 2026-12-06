@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Notes Countdown: A white stats card at the top: the number you say counts up in green while a growth line draws across a chart
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "value", "type": "number", "label": "Number", "default": 98700}, {"id": "label", "type": "string", "label": "What it counts", "default": "followers"}, {"id": "name", "type": "string", "label": "Account name", "default": "Your Name"}, {"id": "since", "type": "string", "label": "Green pill", "default": "from 0"}, {"id": "date", "type": "string", "label": "Date (optional)", "default": ""}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #gc { position: absolute; left: 70px; top: 320px; width: 940px; }
+  #gc .in { background: rgba(253,253,250,.96); border-radius: 30px; padding: 26px 32px 22px; box-shadow: 0 18px 44px rgba(0,0,0,.25); }
+  .tp { display: flex; align-items: center; gap: 14px; } .av { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg,#FF2A7B,#8E3BFF); color: #fff; font: 800 22px 'Inter'; display: grid; place-items: center; }
+  .nm { font: 800 28px 'Inter'; color: #111; } .lb { font: 700 17px 'Space Mono', monospace; letter-spacing: .14em; color: #777; text-transform: uppercase; } .dt { margin-left: auto; font: 600 20px 'Inter'; color: #666; }
+  .row { display: flex; align-items: center; gap: 18px; margin-top: 10px; } .val { font: 900 118px 'Inter'; color: #17A34A; letter-spacing: -0.04em; line-height: 1; }
+  .pill { background: #DCF7E5; color: #138A3D; font: 800 24px 'Inter'; border-radius: 99px; padding: 6px 16px; }
+  svg { display: block; width: 876px; height: 250px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.8">
+  <div id="g" class="clip" data-start="0" data-duration="2.8" data-track-index="1">
+    <div id="gc"><div class="in"><div class="tp"><div class="av"></div><div><div class="nm"></div><div class="lb"></div></div><div class="dt"></div></div>
+      <div class="row"><div class="val">0</div><div class="pill"></div></div>
+      <svg viewBox="0 0 876 250"><g stroke="rgba(0,0,0,.08)" stroke-width="2"><line x1="40" y1="30" x2="876" y2="30"/><line x1="40" y1="100" x2="876" y2="100"/><line x1="40" y1="170" x2="876" y2="170"/><line x1="40" y1="240" x2="876" y2="240"/></g>
+      <path id="area" d="" fill="rgba(34,197,94,.14)"/><path id="ln" d="" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 4px 8px rgba(34,197,94,.5))"/><circle id="dot" r="12" fill="#fff" stroke="#22C55E" stroke-width="6"/></svg></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const ini = String(V.name).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  document.querySelector('.av').textContent = ini; document.querySelector('.nm').textContent = V.name; document.querySelector('.lb').textContent = V.label;
+  document.querySelector('.dt').textContent = V.date; const pl = document.querySelector('.pill'); pl.textContent = V.since ? V.since + ' \u2191' : ''; if (!V.since) pl.style.display = 'none';
+  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([40 + t * 820, 236 - (Math.pow(t, 2.2) * 190 + Math.sin(i * 1.7) * 6 * t)]); }
+  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L'); const ln = document.getElementById('ln'); ln.setAttribute('d', d);
+  document.getElementById('area').setAttribute('d', d + ' L860 240 L40 240 Z'); const L = ln.getTotalLength(); gsap.set(ln, { strokeDasharray: L, strokeDashoffset: L });
+  const dot = document.getElementById('dot'); const fmt = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : Math.round(v).toLocaleString('en-US');
+  const val = document.querySelector('.val'), s = { v: 0, p: 0 }; const upd = () => { val.textContent = fmt(s.v * Number(V.value)); const q = ln.getPointAtLength(s.p * L); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); gsap.set(ln, { strokeDashoffset: L * (1 - s.p) }); gsap.set('#area', { opacity: s.p }); }; upd();
+  tl.fromTo('#gc .in', { y: -40, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(1.6)' }, 0);
+  tl.to(s, { v: 1, p: 1, duration: 1.4, ease: 'power2.inOut', onUpdate: upd }, 0.2);
+  tl.to('#gc .in', { y: -30, opacity: 0, duration: 0.22, ease: 'power2.in' }, 2.58);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

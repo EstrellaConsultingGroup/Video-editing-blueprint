@@ -1,0 +1,13 @@
+{
+ "description": "A tall wheel of phone cards spins past on the left, then stops on one card with your line on it",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "motion",
+ "on": "emphasis",
+ "fills": {
+  "text": "beat"
+ },
+ "hide_captions": true,
+ "lead": 0.1,
+ "sfx": "click"
+}

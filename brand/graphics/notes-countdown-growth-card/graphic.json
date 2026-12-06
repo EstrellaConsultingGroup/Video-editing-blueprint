@@ -1,0 +1,14 @@
+{
+ "description": "A white stats card at the top: the number you say counts up in green while a growth line draws across a chart",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "stat",
+ "on": "number",
+ "fills": {
+  "value": "number",
+  "label": "after"
+ },
+ "hide_captions": false,
+ "lead": 0.15,
+ "sfx": "riser"
+}

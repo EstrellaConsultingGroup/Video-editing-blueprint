@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Notes Countdown: A big white number-and-word slams in above your head with a red tag under it and a burst of confetti
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "text", "type": "string", "label": "Big words", "default": "30 DAYS"}, {"id": "tag", "type": "string", "label": "Red tag", "default": "FREE"}, {"id": "color", "type": "color", "label": "Tag colour", "default": "#E3172F"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'ArchivoX'; src: url('assets/ArchivoBlack-Regular.ttf'); font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #o { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+  .big { font: 400 170px 'ArchivoX'; color: #fff; text-transform: uppercase; line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
+         -webkit-text-stroke: 6px #2A1A1A; paint-order: stroke fill; text-shadow: 0 6px 0 #2A1A1A, 0 16px 30px rgba(0,0,0,.35); }
+  .tag { display: inline-flex; align-items: center; gap: 12px; margin-top: 6px; padding: 8px 22px 10px; border-radius: 12px; font: 900 62px 'Inter'; color: #fff; transform: rotate(-3deg); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .tag svg { width: 54px; height: 54px; }
+  .cf { position: absolute; width: 16px; height: 26px; border-radius: 3px; left: 540px; top: 470px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.6">
+  <div id="g" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+    <div id="o"><div class="big"></div><div class="tag"><svg viewBox="0 0 24 24"><path d="M4 18 18 4M18 4H8M18 4v10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tt"></span></div></div><div class="cfs"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  const big = document.querySelector('.big'); big.textContent = V.text; let fs = 170; while (big.scrollWidth > 980 && fs > 80) { fs -= 6; big.style.fontSize = fs + 'px'; }
+  document.querySelector('.tt').textContent = String(V.tag).toUpperCase(); const tg = document.querySelector('.tag'); tg.style.background = V.color; if (!V.tag) tg.style.display = 'none';
+  const cfs = document.querySelector('.cfs'); for (let i = 0; i < 46; i++) { const c = document.createElement('div'); c.className = 'cf'; c.style.background = PAL[i % 6]; cfs.appendChild(c); }
+  tl.fromTo('.big', { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: 'power4.in' }, 0);
+  tl.to('#o', { y: 10, duration: 0.06, yoyo: true, repeat: 1 }, 0.2);
+  tl.fromTo('.tag', { scale: 0, rotation: -14 }, { scale: 1, rotation: -3, duration: 0.3, ease: 'back.out(3)' }, 0.32);
+  document.querySelectorAll('.cf').forEach((c, i) => { const a = -Math.PI / 2 + (R(i) - 0.5) * 2.6, v = 380 + R(i + 40) * 420;
+    tl.fromTo(c, { x: 0, y: 0, rotation: 0, opacity: 1 }, { x: Math.cos(a) * v, y: Math.sin(a) * v * 0.7 + 520, rotation: (R(i + 3) - 0.5) * 900, opacity: 0, duration: 1.6 + R(i + 9) * 0.5, ease: 'power1.out' }, 0.2); });
+  tl.to('#o', { opacity: 0, scale: 0.95, duration: 0.2, ease: 'power2.in' }, 2.4);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

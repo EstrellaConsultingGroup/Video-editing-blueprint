@@ -1,0 +1,18 @@
+{
+ "description": "A dark direct-message card at the top: your message with a blue button, then a second one with a pink button",
+ "style": "notes-countdown",
+ "learned_from": "Instagram reel DgffjOZRBDF (20 video effects in 20 seconds)",
+ "kind": "cta",
+ "on": "words",
+ "words": [
+  "link",
+  "dm",
+  "dms",
+  "message",
+  "free"
+ ],
+ "fills": {},
+ "hide_captions": false,
+ "lead": 0.1,
+ "sfx": "ding"
+}

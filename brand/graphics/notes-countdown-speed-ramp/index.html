@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Notes Countdown: A dark speed-ramp card: a yellow curve with handles draws in and a playhead rides it while the speed readout climbs
+     Rebuilt in the design language of the reference; original artwork, new content from what the user says. -->
+<html lang="en" data-composition-variables='[{"id": "value", "type": "number", "label": "Top speed", "default": 5.6}, {"id": "label", "type": "string", "label": "Bar label", "default": "speed ramp"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; inset: 0; }
+  #sr { position: absolute; left: 110px; top: 320px; width: 860px; }
+  #sr .in { background: #121315; border-radius: 26px; padding: 22px 26px 20px; box-shadow: 0 18px 44px rgba(0,0,0,.4); }
+  .hd { display: flex; align-items: center; gap: 16px; } .hd b { font: 800 28px 'Inter'; color: #fff; }
+  .seg { display: flex; background: #2A2C30; border-radius: 10px; padding: 4px; } .seg span { font: 600 18px 'Inter'; color: #9AA0A8; padding: 6px 14px; border-radius: 8px; } .seg .on { background: #45484E; color: #fff; }
+  .rd { margin-left: auto; font: 900 54px 'Inter'; color: #F7C84A; letter-spacing: -0.02em; }
+  svg { display: block; width: 808px; height: 300px; margin-top: 8px; }
+  .bt { display: flex; gap: 8px; margin-top: 10px; } .bt div { height: 36px; border-radius: 8px; font: 700 17px 'Inter'; color: #fff; display: flex; align-items: center; padding: 0 12px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="2.6">
+  <div id="g" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+    <div id="sr"><div class="in"><div class="hd"><b>Speed</b><div class="seg"><span>Normal</span><span class="on">Curve</span></div><div class="rd">1.0x</div></div>
+      <svg viewBox="0 0 808 300"><g font-family="Space Mono" font-size="15" fill="#6F757D"><text x="0" y="40">8x</text><text x="0" y="110">4x</text><text x="0" y="180">2x</text><text x="0" y="250">1x</text></g>
+      <g stroke="#26292E" stroke-width="2"><line x1="48" y1="36" x2="808" y2="36"/><line x1="48" y1="106" x2="808" y2="106"/><line x1="48" y1="176" x2="808" y2="176"/><line x1="48" y1="246" x2="808" y2="246"/></g>
+      <path id="cv" d="M60 230 C 160 250, 220 280, 300 260 S 440 60, 540 70 S 660 230, 790 250" fill="none" stroke="#F7C84A" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#fff" stroke="#F7C84A" stroke-width="4"><circle cx="60" cy="230" r="9" class="hd2"/><circle cx="300" cy="260" r="9" class="hd2"/><circle cx="540" cy="70" r="9" class="hd2"/><circle cx="790" cy="250" r="9" class="hd2"/></g>
+      <line id="pl" x1="60" y1="20" x2="60" y2="290" stroke="#fff" stroke-width="3"/><circle id="pd" r="11" fill="#F7C84A" stroke="#fff" stroke-width="4"/></svg>
+      <div class="bt"><div style="background:#2F6FEB;flex:6" class="lb"></div><div style="background:#7B3FE4;flex:1">&#x25B6;</div></div></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const R=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);}; const PAL=['#FF2A7B','#F2B705','#4C8DF6','#22C55E','#A23FEA','#FF7A1A','#111111','#F4EDE2'];
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.lb').textContent = V.label; const cv = document.getElementById('cv'), L = cv.getTotalLength(); gsap.set(cv, { strokeDasharray: L, strokeDashoffset: L });
+  const rd = document.querySelector('.rd'), pl = document.getElementById('pl'), pd = document.getElementById('pd'), s = { p: 0 };
+  const upd = () => { const q = cv.getPointAtLength(s.p * L); pl.setAttribute('x1', q.x); pl.setAttribute('x2', q.x); pd.setAttribute('cx', q.x); pd.setAttribute('cy', q.y);
+    const sp = 1 + (Number(V.value) - 1) * Math.max(0, (246 - q.y) / 176); rd.textContent = sp.toFixed(1) + 'x'; }; upd();
+  tl.fromTo('#sr .in', { y: -40, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.5)' }, 0);
+  tl.to(cv, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' }, 0.15); tl.fromTo('.hd2', { scale: 0, transformOrigin: 'center' }, { scale: 1, duration: 0.18, stagger: 0.08, ease: 'back.out(3)' }, 0.3);
+  tl.to(s, { p: 1, duration: 1.5, ease: 'sine.inOut', onUpdate: upd }, 0.6);
+  tl.to('#sr .in', { y: -30, opacity: 0, duration: 0.22, ease: 'power2.in' }, 2.38);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

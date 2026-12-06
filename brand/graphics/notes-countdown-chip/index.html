@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Notes Countdown: the counter chip. A hot-pink "02/05" pill and a white "/slug" pill in the top-left corner.
+     It swaps on a hard cut at every beat and stays until the next one (recipe: "duration": "next"). -->
+<html lang="en" data-composition-variables='[
+  {"id":"count","type":"string","label":"This beat","default":"01"},
+  {"id":"total","type":"string","label":"How many beats","default":"05"},
+  {"id":"slug","type":"string","label":"Slug","default":"/first-point"},
+  {"id":"accent","type":"color","label":"Counter colour","default":"#FF2A7B"}
+]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #chip { position: absolute; left: 46px; top: 236px; }
+  #chip .in { display: flex; gap: 12px; align-items: center; }
+  .pill { font: 800 34px 'Inter', sans-serif; letter-spacing: -0.01em; padding: 8px 16px 9px; border-radius: 14px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  .n { color: #fff; }
+  .s { background: #fff; color: #111; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="0.4">
+  <div id="chip" class="clip" data-start="0" data-duration="0.4" data-track-index="1">
+    <div class="in"><div class="pill n"></div><div class="pill s"></div></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const n = document.querySelector('.n'); n.textContent = `${V.count}/${V.total}`; n.style.background = V.accent;
+  const sl = String(V.slug || ''); document.querySelector('.s').textContent = sl.startsWith('/') ? sl : '/' + sl;
+  const tl = gsap.timeline({ paused: true });
+  // the reference swaps on a hard cut: one 2-frame settle, no slide
+  tl.fromTo('#chip .in', { scale: 1.06, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.07, ease: 'none', transformOrigin: 'left center' }, 0);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

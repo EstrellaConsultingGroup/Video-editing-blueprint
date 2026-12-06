@@ -1204,6 +1204,9 @@ def plan_graphics(R, words, sents, emp, used, END, hide):
             idx = [i for i in idx if not (i + 2 < len(words) and i + 2 in idx and clean_word(words[i + 1]['w'], False).lower() in ('to', 'into', '->'))]
         elif on in ('sentence', 'clause'): idx = [words.index(s_[0]) for s_ in beats][::int(spec.get('every', 1))]
         elif on == 'list': idx = [words.index(s_[0]) for s_ in sents if clean_word(s_[0]['w'], False).lower() in LIST_WORDS]
+        elif on == 'words':  # fire on any of these spoken words (graphic.json or recipe "words")
+            ws = {w.lower() for w in spec.get('words', info.get('words', []))}
+            idx = [i for i, w in enumerate(words) if clean_word(w['w'], False).lower() in ws]
         elif on == 'last': idx = [words.index(beats[-1][0])] if beats else []  # the closing line (last clause)
         else: idx = list(emp)
         if on == 'last' and spec.get('word'):  # fire on a word in the last line, e.g. "follow"

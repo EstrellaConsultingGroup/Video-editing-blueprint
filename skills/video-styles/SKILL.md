@@ -87,7 +87,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 ```
 - In a recipe (built-in or custom), `"graphics"` is a list of entries:
   - `graphic`: its name;
-  - `on`: `start`, `number`, `list`, `sentence`, `clause` (sentences split at commas), `last` (the closing line; `word` narrows it to a word) or `emphasis`;
+  - `on`: `start`, `number`, `list`, `sentence`, `clause` (sentences split at commas), `last` (the closing line), `words` (any of the spoken words in a `words` list, e.g. ["speed", "fast"]) or `emphasis`;
   - `every` and `max`: how often, and the most per video;
   - `duration` (seconds, or `"next"` to stay on until the next firing, like a running counter) and `lead`;
   - `fills`: which words fill each variable (`word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat` (the line as said), `keyword`, `slug` (/keyword), `count` (01), `total` (05), `index` (0-based), `items` (every firing's keyword, split with |), or fixed text);
@@ -95,6 +95,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
   - `behind`, `hide_captions` and `sfx`.
 
   `plan` places them on the matching words, keeps them apart from other moments, and hides captions under cards that set `hide_captions`. In "went from 2,000 to 200,000", a stat counts to 200,000 and is labelled "up from 2,000".
+- A recipe can also keep `graphics_optional`: graphics saved with the style but not placed. Move an entry into `graphics` to use it.
 - To save every learned style, graphic and style card to the user's Video-editing-blueprint repository, run `bash ~/.claude/skills/video-styles/scripts/save-to-repo.sh "<message>"`. The repository is public.
 
 ## Style layers (`sk-*`) for hand-edited plans

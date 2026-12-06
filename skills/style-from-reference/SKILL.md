@@ -80,7 +80,7 @@ If a signature move has no layer in the engine, say so. Then use the nearest lay
 `$PY $ST list` shows the saved style, marked "(yours)".
 
 ## 3b. Rebuild the signature graphics
-Rebuild each of the reference's graphics (up to three) as a reusable template **in the same design language**: same feel, colours, type, shapes, position and motion, with *new* content filled from what the user says. Each one is a small HyperFrames composition with a transparent background, laid over the video by the `sk-graphic` layer.
+Rebuild **every** designed graphic in the reference (not just the signature moves) as a reusable template **in the same design language**: same feel, colours, type, shapes, position and motion, with *new* content filled from what the user says. Each one is a small HyperFrames composition with a transparent background, laid over the video by the `sk-graphic` layer.
 
 1. Start one from the template. It goes in `~/.claude/brand/graphics/<name>/`; name it `<style-name>-<what>`, e.g. `neon-hustle-stat`.
    ```bash
@@ -98,7 +98,7 @@ Rebuild each of the reference's graphics (up to three) as a reusable template **
    - `kind`;
    - `style`: the style's name;
    - `learned_from`;
-   - `on`: when it fires (`start`, `number`, `list`, `sentence`, `clause`, `last`, `emphasis`), and `duration` (`"next"` for an always-on element that advances, like a counter);
+   - `on`: when it fires (`start`, `number`, `list`, `sentence`, `clause`, `last`, `words` with a `words` list, `emphasis`), and `duration` (`"next"` for an always-on element that advances, like a counter);
    - `fills`: which words fill each variable. The options are `word`, `word_lower`, `number`, `after`, `before`, `phrase`, `sentence`, `rest`, `beat`, `keyword`, `slug`, `count`, `total`, `index`, `items`, or fixed text;
    - `hide_captions`, `behind`, `lead` and `sfx`.
 4. Test it over their footage, and over a still of the reference next to it, then compare:
@@ -106,7 +106,7 @@ Rebuild each of the reference's graphics (up to three) as a reusable template **
    $PY $ST graphic test <name> --vars '{"value": 48000, "label": "followers"}' --over <their video> --at 3 --out g.jpg
    ```
    The sheet shows 8 moments with the safe zone in green. Compare it with the reference's 12-fps sheet: entrance, hold, exit, colours and weight. Fix it and test again until it reads as the same designer's work.
-5. Add it to the style's recipe, as an entry in `graphics`. Values in the recipe override graphic.json:
+5. Add the signature graphics to the style's recipe as entries in `graphics`, and every other one to `graphics_optional` (saved, listed, not placed until moved into `graphics`). Values in the recipe override graphic.json:
    ```json
    "graphics": [{"graphic": "neon-hustle-stat", "on": "number", "max": 2, "vars": {"suffix": "+"}},
                 {"graphic": "neon-hustle-step", "on": "list"}]
@@ -143,6 +143,6 @@ Put each check frame next to a reference sheet and actually compare. Do they sha
 
 ## Rules
 - **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Rebuild its graphics as original templates in that design language, with new content. Never take the reference's footage, logos, people, script, or its exact artwork.
-- Use three signature moves at most. Leave the rest out rather than crowd the frame.
+- Rebuild every graphic the reference uses, so the library is complete. But in any one edit, use three signature moves at most: the rest stay in `graphics_optional`.
 - Readability and the safe zone (`video-styles/EDITING-RULES.md`) beat matching the reference.
 - Fonts: you can't know the exact font from a still. Pick the closest one the engine has, and say it's a close match.

@@ -128,5 +128,5 @@ Every layer also takes `sfx` (pop, whoosh, thump, ding, click, shutter, paper, r
 
 ## Rules
 - Never cover the face. If a check frame shows something on the face, move it (`x`/`y`/`side`/`pos`), shorten the text, or put it `behind`.
-- Don't stack too much: about one moment every 2-4 seconds. Delete layers rather than crowd the frame.
+- Space moments out (the engine keeps graphics apart in time) so each one reads; never stack two on the same moment.
 - These are original looks inspired by common creator editing genres, not copies of any creator's or product's templates. Music isn't included; suggest they add a track in CapCut or their app.

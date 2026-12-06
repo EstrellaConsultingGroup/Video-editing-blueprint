@@ -92,7 +92,7 @@ node style.mjs colors
 1. **Read every sheet**, every tile (they're in time order, left to right, top to bottom; the terminal says which seconds each sheet
    covers). Write down, in plain words, what happens: what's on screen, when it changes, what keeps coming back. The `cuts` numbers
    tell you the pace.
-2. **Pick the signature moves: three at most.** The things a viewer would recognise this editor by (a zoom that slams in, a
+2. **Pick the signature moves: all of them, with no limit.** The things a viewer would recognise this editor by (a zoom that slams in, a
    number that counts up on a blue card, captions that pop word by word, a paper texture, a flash between shots).
 3. **Get close on each one.** A burst of stills through its entrance and exit, then full-size frames of it settled:
    ```bash
@@ -125,7 +125,7 @@ node style.mjs example --seconds 15
 It writes `example/index.html`, shaped like the reference (landscape 1920 x 1080, vertical 1080 x 1920 or square), already
 rendering as a plain sample. Rewrite it in the style:
 
-- **Two or three graphics, each one a signature move**, on new words about the topic from Step 2. 10 to 20 seconds total.
+- **A graphic for every signature move**, on new words about the topic from Step 2. 10 to 20 seconds total.
 - **New content only.** Different words, different numbers, a different number of items, so the layout has to work for real.
   Nothing from the reference goes in: no frames, no screenshots, no logos, no people, no footage, no lines from its script.
 - **Where the reference shows a person or camera footage,** keep the stand-in panel ("YOU, TALKING HERE") and restyle it to fit:
@@ -160,7 +160,7 @@ Three renders per project: the first shows what's wrong, the second fixes it, th
 Tell them, in a few short lines:
 
 - where the example is (the full path to the newest render) and where the style card is
-- the style in one sentence, and the two or three moves you rebuilt
+- the style in one sentence, and the moves you rebuilt
 - anything you couldn't copy and why (a 3D shot, real footage, a font you could only match closely)
 
 Then close with the full-system line, once, in words close to these:

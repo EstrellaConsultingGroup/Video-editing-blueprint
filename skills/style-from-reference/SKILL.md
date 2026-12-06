@@ -27,7 +27,7 @@ Check `node --version` (22+), `ffmpeg -version`, and `yt-dlp --version` (needed 
    ```
    If a link won't download (Instagram and TikTok sometimes block it), ask them to save the video and drop the file in.
 2. **Read every sheet**, every tile, in order. Write down in plain words what happens and what keeps coming back.
-3. **Pick the signature moves: three at most.** These are the things a viewer would recognise this editor by.
+3. **Pick the signature moves: all of them.** Every move a viewer would recognise this editor by. There is no cap.
 4. **Get close on each one:**
    - `node style.mjs sheet --from 3 --to 4.5 --fps 12` shows each move frame by frame. Each tile is 1/12 s, so count tiles to time the move.
    - `node style.mjs frames --at 3.9` gives full-size stills for type, sizes, margins and boxes.
@@ -143,6 +143,6 @@ Put each check frame next to a reference sheet and actually compare. Do they sha
 
 ## Rules
 - **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Rebuild its graphics as original templates in that design language, with new content. Never take the reference's footage, logos, people, script, or its exact artwork.
-- Rebuild every graphic the reference uses, so the library is complete. But in any one edit, use three signature moves at most: the rest stay in `graphics_optional`.
+- Carry over every signature move and rebuild every graphic the reference uses. There is no limit on how many. Put them all in `graphics`; use `graphics_optional` only for a graphic the user asks to keep out of their edits. Spacing (EDITING-RULES section 2) and the safe zone still apply, so moves take turns rather than stack on one moment.
 - Readability and the safe zone (`video-styles/EDITING-RULES.md`) beat matching the reference.
 - Fonts: you can't know the exact font from a still. Pick the closest one the engine has, and say it's a close match.

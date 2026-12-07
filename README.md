@@ -87,8 +87,7 @@ skills/
   copy-video-style/        study a style, make a sample clip (bundled, MIT)
   video-quality-check/     pre-post checks (scripts/qc.py)
   brand-brief/, content-coach/, post-writer/, post-grader/, viral-hooks/, repurpose/, post-scheduler/
-vendor/contentskills/      a full copy of blotato/contentskills (see vendor/README.md)
-vendor/claude-copy-style/  a full copy of jasonc00person/claude-copy-style
+vendor/README.md           links to the upstream projects, pinned to the commits the skills were built from
 brand/                     what Claude learned for you: video-styles.json, graphics/, style-cards/ (see brand/README.md)
 install.sh
 docs/                      style reel and preview frames
@@ -129,7 +128,11 @@ Rendering takes about 7x the video length on a laptop CPU at 1080p.
 ## Credits
 
 - `skills/effects` is [claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) by Vibha Ramprakash (MIT licence), bundled unchanged at commit `60840ac`, the version these styles were tested against. Its fonts are under the SIL Open Font License, and its models under MIT (YuNet) and Apache 2.0 (MediaPipe Selfie Segmenter). The licence files are included in that folder. Use it on its own with `/effects`.
-- [blotato/contentskills](https://github.com/blotato/contentskills) by Blotato (MIT licence) is copied in full at `vendor/contentskills` (see [`vendor/README.md`](vendor/README.md)). From it come: the 7 writing skills (adapted to run without its local server), the editing rules, the quality check's thresholds and app safe zone, and the looks of the 11 theme-based styles. The fonts in `skills/video-styles/fonts` are from its theme folders, under the SIL Open Font License, with their licence files.
-- [claude-copy-style](https://github.com/jasonc00person/claude-copy-style) by Jason Cooperson (MIT licence) is bundled unchanged as `skills/copy-video-style` and copied in full at `vendor/claude-copy-style`. Its study method and style card are the basis of `style-from-reference`. Its sample clips render with [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0).
+- [blotato/contentskills](https://github.com/blotato/contentskills) by Blotato (MIT licence), pinned at commit `b8b6b0f` (see [`vendor/README.md`](vendor/README.md)). From it come: the 7 writing skills (adapted to run without its local server), the editing rules, the quality check's thresholds and app safe zone, and the looks of the 11 theme-based styles. The fonts in `skills/video-styles/fonts` are from its theme folders, under the SIL Open Font License, with their licence files.
+- [claude-copy-style](https://github.com/jasonc00person/claude-copy-style) by Jason Cooperson (MIT licence) is bundled unchanged as `skills/copy-video-style` (upstream commit `82e9a04`). Its study method and style card are the basis of `style-from-reference`. Its sample clips render with [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0).
 - The style categories follow common creator editing genres. Every look here is an original implementation and doesn't copy any creator's or product's templates.
 - Preview frames use a public-domain NASA portrait and sample photos bundled with scikit-image. The test voice is a speech synthesiser, so a few captions in the reel contain mishears.
+
+## Licence
+
+MIT, Copyright (c) 2026 Estrella Consulting Group. The bundled effects skill, `copy-video-style`, the parts adapted from blotato/contentskills and the fonts keep their own licences: see [`LICENSE`](LICENSE).

@@ -1,39 +1,39 @@
 # vendor/
 
+This folder used to hold full copies of two upstream projects (about 115 MB). Nothing in `skills/` or `install.sh` loads
+them: the skills here were rebuilt from what those projects teach, and each one links to the exact upstream file it came
+from. The copies were removed to keep the repository small; the links below are pinned to the commits the skills were
+built from, so the originals stay one click away.
+
 ## contentskills
 
-A reference copy of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT licence, by Blotato) at
-upstream commit `b8b6b0f`. The native skills in `skills/` were rebuilt from what this project teaches; this copy is
-kept so the original code, themes, docs and rules stay available next to them.
+[blotato/contentskills](https://github.com/blotato/contentskills) (MIT licence, by Blotato), pinned at commit
+[`b8b6b0f`](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb).
 
-Changed from upstream, on purpose:
+Used here:
+- the 11 rebuilt `style-*` skills (from its themes' palettes, fonts and signature moves);
+- `skills/video-styles/EDITING-RULES.md` (from its `docs/VIDEO-RULES.md`, rewritten for this engine);
+- `video-quality-check`, `brand-brief`, `content-coach`, `post-writer`, `post-grader`, `viral-hooks`, `repurpose`,
+  `post-scheduler` (adapted to run without its local server);
+- the OFL fonts in `skills/video-styles/fonts/`.
 
-| Left out or renamed | Why |
-| --- | --- |
-| `gallery/`, `examples/` | These videos and voice clips show the project's author. The MIT licence covers the code, not a person's likeness or voice (see `THIRD_PARTY_NOTICES.md`). The app's lite install doesn't need them. |
-| `.github/workflows/` | Upstream's daily maintenance job would otherwise run in this repository. |
-| `.gitattributes` -> `gitattributes.upstream` | Its Git LFS rules. Videos and painted theme art are LFS placeholder files here, as in any clone without LFS; the app's own setup downloads the real files. |
-| `.claude/` -> `dot-claude.upstream/` | It links upstream's 13 skills into any session opened in this repository. They expect upstream's local server, and the native skills replace them. Rename it back to use them. |
+Its gallery and example videos show the project's author: the MIT licence covers the code, not a person's likeness or
+voice. Its UI kits and the `gta6` theme depict other companies' products and a game. None of that is used here.
 
-To run the full app as upstream intends (web studio at `http://localhost:3000`, Node 22+, FFmpeg and uv required),
-clone upstream directly, or from this folder rename `dot-claude.upstream` back to `.claude` and run
-`npm run setup && npm start` (`setup lite` without the gallery and examples).
+To run the full upstream app (web studio, Node 22+, FFmpeg and uv), clone it directly:
 
-The UI kits in `library/ui/` and the `gta6` theme depict other companies' products and a game; their names and looks
-belong to their owners. The native skills don't use them.
+```bash
+git clone https://github.com/blotato/contentskills
+```
 
 ## claude-copy-style
 
-A reference copy of [jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style) (MIT licence,
-by Jason Cooperson) at upstream commit `82e9a04`.
-
-| Renamed | Why |
-| --- | --- |
-| `.claude/` -> `dot-claude.upstream/` | Keeps its skill from loading twice: the same skill is installed from `skills/copy-video-style`. |
-| `CLAUDE.md` -> `CLAUDE.upstream.md` | Its instructions are for a session opened in that repository, not this one. |
+[jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style) (MIT licence, by Jason
+Cooperson), pinned at commit
+[`82e9a04`](https://github.com/jasonc00person/claude-copy-style/tree/82e9a04f3587c58cd98077c6ee17f72f25b3ecc5).
 
 Used here:
-- `skills/copy-video-style`: its skill, unchanged (with its licence). It studies a reference and makes a short sample clip
-  with HyperFrames. The render loads GSAP from `cdn.jsdelivr.net`, so a cloud environment must allow that host.
+- `skills/copy-video-style`: its skill, bundled unchanged with its licence. It studies a reference and makes a short
+  sample clip with HyperFrames. The render loads GSAP from `cdn.jsdelivr.net`, so a cloud environment must allow that host.
 - `skills/style-from-reference`: its study method and style card, rebuilt to turn a reference into a saved custom style
-  that edits your own footage (`style.py measure`, custom styles in `~/.claude/brand/video-styles.json`).
+  that edits your own footage.

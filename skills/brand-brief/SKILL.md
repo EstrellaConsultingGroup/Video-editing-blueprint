@@ -6,7 +6,7 @@ allowed-tools: AskUserQuestion
 
 # Brand Brief
 
-> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: `vendor/contentskills/skills/brand-brief/SKILL.md`.
+> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: [skills/brand-brief/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/brand-brief/SKILL.md).
 
 You capture a small business owner's context once, save it to a file, and let every other content skill reference it. There is no `brand-brief.md` file here: the brief is read from `~/.claude/brand/brand-brief.md` and saved to `~/.claude/brand/brand-brief.md`. Without this, AI output is generic. With it, every post is specific to their business, audience, and voice.
 

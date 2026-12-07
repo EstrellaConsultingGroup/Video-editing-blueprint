@@ -5,7 +5,7 @@ description: "Check a finished short-form video before it is posted: format (9:1
 
 # Video quality check
 
-> The checks, thresholds and safe zone are adapted from the `quality-check` skill of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato), rebuilt to run on any video file without its server. Original: `vendor/contentskills/skills/quality-check/SKILL.md`.
+> The checks, thresholds and safe zone are adapted from the `quality-check` skill of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato), rebuilt to run on any video file without its server. Original: [skills/quality-check/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/quality-check/SKILL.md).
 
 Run it on every finished video before you hand it over. Fix every FAIL, then look at the WARNs and the sheet.
 

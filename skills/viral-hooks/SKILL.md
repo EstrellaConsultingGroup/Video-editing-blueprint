@@ -7,7 +7,7 @@ allowed-tools: AskUserQuestion
 
 # Viral Hooks
 
-> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: `vendor/contentskills/skills/viral-hooks/SKILL.md`.
+> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: [skills/viral-hooks/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/viral-hooks/SKILL.md).
 
 The hook is the first 5 seconds of any post or video. It decides whether the reader stops or scrolls. If you can hold 50% retention through the first 6 seconds of a short-form video, it has a real shot at going viral. The hook carries that weight, so it gets written first and rewritten until it earns the read.
 

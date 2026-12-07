@@ -354,7 +354,7 @@
   "graphics_optional": []
  },
  "luxury-tour": {
-  "about": "A luxury property-tour edit: a bright, crisp, punchy grade, glowing orange-edged brush-script captions in Title Case down by your feet, fast push-ins and motion-blur whip transitions between every line.",
+  "about": "A luxury property-tour edit: a bright, crisp, punchy grade, glowing orange-edged brush-script captions in Title Case down by your feet, fast push-ins and motion-blur whip transitions between every line. Graphics: a price count-up, room labels, feature checks, call-to-action pills for Follow, Like, Subscribe and sellers or investors, a lending-terms card with disclosure, and the owner's end card.",
   "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour)",
   "grade_custom": {
    "sat": 1.28,
@@ -401,8 +401,113 @@
    "lower": true
   },
   "accent": "#FF5A1F",
-  "graphics": [],
+  "graphics": [
+   {
+    "graphic": "luxury-tour-price",
+    "on": "number",
+    "max": 1
+   },
+   {
+    "graphic": "luxury-tour-room",
+    "on": "words",
+    "max": 8
+   },
+   {
+    "graphic": "luxury-tour-feature",
+    "on": "words",
+    "max": 4
+   },
+   {
+    "graphic": "luxury-tour-loan-terms",
+    "on": "words",
+    "max": 1,
+    "vars": {
+     "loan": ""
+    }
+   },
+   {
+    "graphic": "luxury-tour-cta-pill",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "welcome",
+     "listing",
+     "tour",
+     "today"
+    ],
+    "vars": {
+     "text": "+ Follow @LuisTheCloser",
+     "icon": "plus",
+     "color": "#FE2C55"
+    }
+   },
+   {
+    "graphic": "luxury-tour-cta-pill",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "yourself",
+     "imagine",
+     "love",
+     "beautiful",
+     "incredible",
+     "gorgeous",
+     "stunning",
+     "immaculate"
+    ],
+    "vars": {
+     "text": "Double-tap if you love this",
+     "icon": "heart",
+     "color": "#FE2C55"
+    }
+   },
+   {
+    "graphic": "luxury-tour-cta-pill",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "another",
+     "upstairs",
+     "second",
+     "third"
+    ],
+    "vars": {
+     "text": "Subscribe @LuisTheCloser for more tours",
+     "icon": "bell",
+     "color": "#FE2C55"
+    }
+   },
+   {
+    "graphic": "luxury-tour-cta-pill",
+    "on": "words",
+    "max": 1,
+    "words": [
+     "penthouse",
+     "suite",
+     "invest",
+     "investment",
+     "investing",
+     "sell",
+     "selling",
+     "value",
+     "dreams"
+    ],
+    "vars": {
+     "text": "Buying, selling or investing? Ask me",
+     "icon": "chat",
+     "color": "#25F4EE"
+    }
+   },
+   {
+    "graphic": "luxury-tour-end-card",
+    "on": "last",
+    "vars": {
+     "keyword": "TOUR"
+    }
+   }
+  ],
   "graphics_optional": [],
-  "transition_on": "clause"
+  "transition_on": "clause",
+  "graphics_note": "Per video, set the end card's keyword (vars.keyword) and the loan label (luxury-tour-loan-terms vars.loan, e.g. 'FHA LOAN | 3.5% DOWN') when money terms are spoken. The end card plays on the closing line: leave about 4 s of footage after the last word."
  }
 }

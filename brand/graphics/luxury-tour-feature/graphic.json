@@ -1,0 +1,34 @@
+{
+ "description": "A feature callout: a dark glass chip with an orange check that draws itself, then the feature types in",
+ "kind": "callout",
+ "on": "words",
+ "words": [
+  "quartz",
+  "marble",
+  "hardwood",
+  "oak",
+  "tile",
+  "granite",
+  "fireplace",
+  "island",
+  "skylight",
+  "skylights",
+  "walk-in",
+  "chandelier",
+  "windows",
+  "light",
+  "washer",
+  "dryer",
+  "finished",
+  "renovated",
+  "brand"
+ ],
+ "fills": {
+  "feature": "phrase"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "pop",
+ "style": "luxury-tour",
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+}

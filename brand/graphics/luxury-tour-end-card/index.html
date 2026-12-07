@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Luxury tour: the owner's close. The shot dims and blurs behind a dark scrim, then line by line: the specs, TEXT, the keyword in huge glowing capitals, "number in the caption", the website, a Follow pill and the brokerage line. No phone number on screen (TikTok rule). -->
+<html lang="en" data-composition-variables='[{"id": "keyword", "type": "string", "label": "Text-in keyword", "default": "TOUR"}, {"id": "specs", "type": "string", "label": "Specs line (optional)", "default": ""}, {"id": "site", "type": "string", "label": "Website", "default": "MEETLUIS.COM"}, {"id": "handle", "type": "string", "label": "Handle", "default": "@LuisTheCloser"}, {"id": "brokerage", "type": "string", "label": "Brokerage line", "default": "Luis Estrella | Keller Williams Village Square Realty"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-weight: 400; font-style: normal; font-display: block; }
+  :root { --ink: #FFFFFF; --accent: #FF5A1F; --glow: 0 0 18px rgba(255,90,31,0.95), 0 0 42px rgba(255,90,31,0.6); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #scrim { position: absolute; inset: 0; background: rgba(8,8,10,0.72); backdrop-filter: blur(16px); }
+  #g { position: absolute; left: 40px; right: 40px; top: 380px; text-align: center; }
+  .row { margin: 0 0 22px; }
+  .sp { display: inline-block; font: 700 36px 'Inter', sans-serif; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.25); border-radius: 40px; padding: 8px 26px; }
+  .tx { font: 400 110px 'AntonX', sans-serif; color: #fff; line-height: 1; }
+  .kw { font: 400 190px 'AntonX', sans-serif; color: #fff; line-height: 1; text-transform: uppercase; text-shadow: var(--glow), 0 4px 0 rgba(0,0,0,0.35); }
+  .nc { display: inline-block; font: 800 46px 'Inter', sans-serif; color: #111; background: #fff; border-radius: 40px; padding: 10px 32px; }
+  .st { font: 400 100px 'AntonX', sans-serif; color: #fff; line-height: 1; }
+  .fo { display: inline-block; font: 800 46px 'Inter', sans-serif; color: #fff; background: #FE2C55; border-radius: 50px; padding: 12px 36px; }
+  .br { font: 600 30px 'Inter', sans-serif; color: rgba(255,255,255,0.85); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="4.5">
+  <div id="scrim" class="clip" data-start="0" data-duration="4.5" data-track-index="0"></div>
+  <div id="g" class="clip" data-start="0" data-duration="4.5" data-track-index="1">
+    <div class="row r0"><span class="sp"></span></div><div class="row r1 tx">TEXT</div><div class="row r2 kw"></div>
+    <div class="row r3"><span class="nc">number in the caption</span></div><div class="row r4 st"></div>
+    <div class="row r5"><span class="fo"></span></div><div class="row r6 br"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const tl = gsap.timeline({ paused: true });
+  const sp = document.querySelector('.sp'); sp.textContent = V.specs; if (!V.specs) sp.parentElement.style.visibility = 'hidden';
+  const kw = String(V.keyword).replace(/["“”]/g, '').toUpperCase(); const k = document.querySelector('.kw'); k.textContent = '\u201C' + kw + '\u201D';
+  k.style.display = 'inline-block'; let fs = 190; while (k.getBoundingClientRect().width > 960 && fs > 90) { fs -= 6; k.style.fontSize = fs + 'px'; }
+  document.querySelector('.st').textContent = V.site; document.querySelector('.fo').textContent = '+ Follow ' + V.handle; document.querySelector('.br').textContent = V.brokerage;
+  tl.fromTo('#scrim', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0);
+  [0.1, 0.35, 0.6, 1.0, 1.3, 1.65, 2.0].forEach((t, i) => tl.fromTo('.r' + i, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: i === 2 ? 'back.out(2.2)' : 'power3.out' }, t));
+  tl.to('.r5 .fo', { scale: 1.07, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 2.4);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

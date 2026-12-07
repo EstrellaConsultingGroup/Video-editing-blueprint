@@ -8,5 +8,7 @@
  "lead": 0.0,
  "sfx": "pop",
  "style": "luxury-tour",
- "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits",
+ "guard": false,
+ "room": false
 }

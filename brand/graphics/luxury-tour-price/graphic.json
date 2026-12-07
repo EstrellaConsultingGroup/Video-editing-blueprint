@@ -1,0 +1,13 @@
+{
+ "description": "The price: counts up to the spoken number in glowing white type with an orange halo, then a specs chip pops in",
+ "kind": "stat",
+ "on": "number",
+ "fills": {
+  "price": "number"
+ },
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "ding",
+ "style": "luxury-tour",
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+}

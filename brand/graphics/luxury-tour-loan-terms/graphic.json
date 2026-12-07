@@ -1,0 +1,21 @@
+{
+ "description": "Lending terms for a spoken down payment, rate or payment: the loan label slams in, + CLOSING COSTS pops, a 3-line disclosure sits above the captions",
+ "kind": "callout",
+ "on": "words",
+ "words": [
+  "down",
+  "fha",
+  "va",
+  "mortgage",
+  "financing",
+  "payment",
+  "rate",
+  "apr"
+ ],
+ "fills": {},
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "thump",
+ "style": "luxury-tour",
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+}

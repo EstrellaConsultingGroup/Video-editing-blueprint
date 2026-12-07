@@ -1,8 +1,53 @@
 # Editing rules (every style, every video)
 
-> The standing rules from [blotato/contentskills](https://github.com/blotato/contentskills) `docs/VIDEO-RULES.md` (MIT, by Blotato), rewritten for this engine: the `style.py` plan and its `sk-*` layers instead of storyboards and server jobs. The original is at `vendor/contentskills/docs/VIDEO-RULES.md`.
+> The standing rules from [blotato/contentskills](https://github.com/blotato/contentskills) `docs/VIDEO-RULES.md` (MIT, by Blotato), rewritten for this engine: the `style.py` plan and its `sk-*` layers instead of storyboards and server jobs. The original is at [docs/VIDEO-RULES.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/docs/VIDEO-RULES.md).
 
 Read this before you edit a plan by hand. The style recipes already follow most of it; these rules are how to judge a plan and fix one.
+
+## 0. House rules (Estrella Consulting Group): these win over everything below
+
+These are the owner's standing rules for every video edited with this blueprint. Where a rule further down disagrees,
+this section wins.
+
+**The workflow ("activate Luis editing flow")**
+1. Transcribe every clip first (`style.py prep`), and read the transcript before choosing anything.
+2. Decide which blend of styles and effects fits each clip, and why: what will make a viewer stop, watch, and like,
+   follow, subscribe, buy, sell, invest or learn.
+3. Before rendering anything, deliver a storyboard: one panel per beat on a real frame, showing the effect and a
+   one-line reason it was chosen, plus a map of every call to action. Wait for approval, then render.
+4. Deliver the video, then a cover (thumbnail) and a caption for each platform when asked.
+
+**Cuts and transitions**
+- Use as many cuts as it takes to keep the viewer watching, but never a bare jump cut and never two hard cuts back to
+  back. Every cut gets a smooth transition (whip, flash, wipe, zoom, slide or dissolve), and the types are mixed.
+  `plan` does this automatically for the cuts made by `prep --jumpcut` (opt out per style with `"smooth_cuts": false`).
+- Mix editing styles within a video: speed ramps on walking shots with no talking, slow pushes on reveals,
+  punch-ins on key words.
+
+**Calls to action, layered through the video**
+- Spread small call-to-action pills through the video, about one every 20 s, each tied to what is on screen at that
+  moment (for example "Double-tap if you would cook here" on a kitchen line): Follow, Like, Subscribe to
+  **@LuisTheCloser**, and "Buying, selling or investing? Ask me" for viewers who aren't the buyer.
+- Keep pills inside the safe zone (section 3) and clear of the speaker's face, including a picture-in-picture face cam.
+- Always end on the owner's call to action: an end card with the listing's text-in keyword (for example
+  TEXT "MAPLEWOOD"), "number in the caption", MEETLUIS.COM, Follow @LuisTheCloser, and the brokerage line.
+
+**Platform and compliance**
+- TikTok: never put a phone number in the video itself (TikTok flags it). The end card says the number is in the
+  caption; the number goes in the post caption only.
+- Real estate ads carry the brokerage name (for example "Keller Williams Village Square Realty") on the end card or in
+  the caption.
+- Fair Housing: describe the property and the location, never who the home is "perfect for" (families, singles, a
+  religion, an age group and so on).
+- Lending terms: a down payment amount or percentage, a monthly payment or a rate in an ad can trigger Truth in
+  Lending (Regulation Z) disclosures. When one is said or shown, label the loan type and terms on screen (for example
+  "FHA LOAN | 3.5% DOWN"), add "+ CLOSING COSTS", add a short disclosure ("Example only. Closing costs and other costs
+  extra. Subject to credit approval. Not a commitment to lend."), and tell the owner that APR and repayment terms may
+  also be required before the video is posted or boosted.
+- Claims that can be checked (commute times, "steps from", school names) are used as the owner states them, softened
+  with "about" when they vary, and flagged to the owner when they couldn't be confirmed.
+- Music recorded in the footage (a song in the car, a store's speakers) is likely copyrighted: deliver a version
+  without it so the owner can add a licensed sound in the app.
 
 ## 1. Plan the beats before the layers
 
@@ -25,7 +70,8 @@ Then read the sequence as a whole:
 - Something lands on every stressed word, about 0.4-0.8 s apart in a fast style and every 1-1.5 s in a calm one: a punch-in, a caption highlight, a sticker, a word. In between, something keeps moving (a slow push, the captions).
 - Time every layer to the word that triggers it: take `start` from that word's `s` in the words JSON, and start a graphic 0.03-0.1 s before the word so it lands *on* it.
 - Split long sentences into two or three beats rather than one long graphic.
-- Jump cuts: cut pauses over 0.3 s (`prep --jumpcut`, `--max-gap`). Hide a zoom change under a cut.
+- Jump cuts: cut pauses over 0.3 s (`prep --jumpcut`, `--max-gap`), and cover every cut with a transition (section 0;
+  `plan` adds them from `<video>_cut.cuts.json`). Hide a zoom change under a cut.
 
 ## 3. Where things go (the app safe zone)
 
@@ -78,6 +124,8 @@ So: graphics and big words inside x 35-1045, y 220-1470; captions inside x 35-10
 - Carry over every signature move, with no limit on how many, written on a one-page style card with numbers. Rebuild every graphic the reference uses.
 - No limit on moves is not a licence to crowd: one graphic on screen at a time, spaced out, never on the face or on top of the captions. The engine enforces this (see the video-styles SKILL.md rules); if a frame still looks busy, space graphics further apart.
 - Copy the style, not the content: never its footage, people, logos, script, or exact artwork.
+- When the reference can't be opened (Instagram and TikTok often block downloads), ask for the video file. Don't save
+  a style from a reference you couldn't study frame by frame.
 - Look before you render: check frames side by side with a reference sheet. Plan three renders (the first shows what's wrong, the second fixes it, the third is the one).
 - Rebuild the reference's graphics as templates in its design language (`graphic new`, `graphic test`), with new content from the user's words. Never copy its logos, people, footage or exact artwork.
 - Save every learned style, graphic and style card to the Video-editing-blueprint repository (`scripts/save-to-repo.sh`) so it is there in future sessions.

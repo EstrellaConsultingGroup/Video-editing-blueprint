@@ -1,0 +1,12 @@
+{
+ "description": "A small call-to-action pill (Follow, Like, Subscribe, Ask me) rising in above the captions with a bouncing icon",
+ "kind": "cta",
+ "on": "words",
+ "words": [],
+ "fills": {},
+ "hide_captions": false,
+ "lead": 0.0,
+ "sfx": "pop",
+ "style": "luxury-tour",
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+}

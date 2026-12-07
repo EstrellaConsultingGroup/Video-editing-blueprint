@@ -7,9 +7,9 @@ description: "Edit a talking-head video in the Comic Book style - a printed comi
 
 A printed comic page come to life: punchy saturated grade with Ben-Day halftone dots in the shadows, comic-lettered captions in cream boxes with hard black shadows, jagged POW bursts on key words, a shouted word behind you outlined in ink.
 
-> Rebuilt from the `comic` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: `vendor/contentskills/library/themes/comic/`.
+> Rebuilt from the `comic` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: [library/themes/comic/](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/library/themes/comic/).
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there before editing a plan by hand. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there: its section 0 (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit, the rest before editing a plan by hand. Keep replies short and do the work for the user.
 
 ## The look
 - Saturated, contrasty grade with Ben-Day halftone dots in the shadows

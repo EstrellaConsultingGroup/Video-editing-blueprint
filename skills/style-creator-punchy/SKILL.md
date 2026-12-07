@@ -7,10 +7,10 @@ description: "Edit a talking-head video in the Creator Punchy style - classic hi
 
 Classic high-retention creator edit: tight jump cuts, alternating punch-ins with whooshes, big bold captions with the spoken word highlighted, a slam word behind you.
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and section 0 of `EDITING-RULES.md` there (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit. Keep replies short and do the work for the user.
 
 ## The look
-- Tight jump cuts (pauses removed)
+- Tight jump cuts (pauses removed), each covered by a quick whip or flash (house rule)
 - Punchy grade
 - Alternating snap punch-ins every other sentence, each with a whoosh
 - Big bold condensed captions, 3 words at a time, the spoken word in yellow

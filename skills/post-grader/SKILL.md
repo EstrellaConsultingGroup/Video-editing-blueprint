@@ -7,7 +7,7 @@ allowed-tools: AskUserQuestion
 
 # Post Grader
 
-> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: `vendor/contentskills/skills/post-grader/SKILL.md`.
+> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: [skills/post-grader/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/post-grader/SKILL.md).
 
 You grade social media posts and tell the user exactly what to fix. You don't write or rewrite — you score, identify problems, and recommend specific changes. The post writer (or the user) applies the fixes.
 

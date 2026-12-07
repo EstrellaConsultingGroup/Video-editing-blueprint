@@ -19,6 +19,16 @@ B="$HOME/.claude/brand"; mkdir -p "$REPO/brand"
 for d in graphics style-cards; do
   [ -d "$B/$d" ] && { mkdir -p "$REPO/brand/$d"; cp -R "$B/$d/." "$REPO/brand/$d/"; find "$REPO/brand/$d" -name .hyperframes -type d -prune -exec rm -rf {} +; }
 done
+# Fonts are stored once in skills/video-styles/fonts and skills/effects/fonts; the engine fills them into a graphic at
+# render time. Drop any graphic's copy that is identical to a shared one, so the repository doesn't grow with duplicates.
+for f in "$REPO"/brand/graphics/*/assets/*; do
+  [ -f "$f" ] || continue
+  b="$(basename "$f")"
+  for s in "$REPO/skills/video-styles/fonts/$b" "$REPO/skills/effects/fonts/$b"; do
+    [ -f "$s" ] && cmp -s "$f" "$s" && { rm -f "$f"; break; }
+  done
+done
+find "$REPO/brand/graphics" -type d -name assets -empty -delete 2>/dev/null
 cd "$REPO" || exit 1
 git add brand
 if git diff --cached --quiet; then echo "Nothing new to save: the repository already has everything in $B."; exit 0; fi

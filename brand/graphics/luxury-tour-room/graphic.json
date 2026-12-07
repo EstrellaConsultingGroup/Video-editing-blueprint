@@ -1,0 +1,36 @@
+{
+ "description": "The room name slides in with a motion blur in glowing white capitals, an orange underline draws under it",
+ "kind": "headline",
+ "on": "words",
+ "words": [
+  "kitchen",
+  "bedroom",
+  "bedrooms",
+  "primary",
+  "bathroom",
+  "bathrooms",
+  "basement",
+  "living",
+  "dining",
+  "office",
+  "closet",
+  "mudroom",
+  "penthouse",
+  "backyard",
+  "garage",
+  "suite",
+  "foyer",
+  "laundry",
+  "patio",
+  "deck",
+  "den"
+ ],
+ "fills": {
+  "room": "word"
+ },
+ "hide_captions": false,
+ "lead": 0.05,
+ "sfx": "whoosh",
+ "style": "luxury-tour",
+ "learned_from": "Instagram reel DgGb1OXPCQJ (new-construction house tour), rebuilt from the owner's approved listing edits"
+}

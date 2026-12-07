@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Luxury tour: the lending-terms card for a spoken down payment, rate or monthly payment. The loan label slams in, "+ CLOSING COSTS" pops under it, and a three-line disclosure sits above the captions. Shown whenever money terms are said (house rule, Regulation Z). -->
+<html lang="en" data-composition-variables='[{"id": "loan", "type": "string", "label": "Loan label, e.g. FHA LOAN | 3.5% DOWN (empty hides it)", "default": ""}, {"id": "extra", "type": "string", "label": "Second chip", "default": "+ CLOSING COSTS"}, {"id": "d1", "type": "string", "label": "Disclosure line 1", "default": "Example only. Closing costs, mortgage insurance"}, {"id": "d2", "type": "string", "label": "Disclosure line 2", "default": "and other costs extra. Subject to credit approval."}, {"id": "d3", "type": "string", "label": "Disclosure line 3", "default": "Not a commitment to lend."}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-weight: 400; font-style: normal; font-display: block; }
+  :root { --ink: #FFFFFF; --accent: #FF5A1F; --glow: 0 0 18px rgba(255,90,31,0.95), 0 0 42px rgba(255,90,31,0.6); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #top { position: absolute; left: 0; right: 0; top: 470px; text-align: center; }
+  .ln { display: inline-block; font: 400 100px 'AntonX', sans-serif; color: #FFC24A; text-transform: uppercase; line-height: 1.05; text-shadow: 0 0 18px rgba(255,90,31,0.9), 0 4px 0 rgba(0,0,0,0.4); -webkit-text-stroke: 3px #111; }
+  .ex { display: inline-block; margin-top: 18px; font: 800 50px 'Inter', sans-serif; color: #111; background: #fff; border-radius: 40px; padding: 10px 34px; }
+  #disc { position: absolute; left: 0; right: 0; top: 1210px; text-align: center; }
+  .dl { display: inline-block; font: 500 25px 'Inter', sans-serif; color: #eee; background: rgba(0,0,0,0.62); border-radius: 10px; padding: 4px 16px; margin: 3px 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="4.0">
+  <div id="top" class="clip" data-start="0" data-duration="4.0" data-track-index="1"><div><div class="ln"></div></div><div><span class="ex"></span></div></div>
+  <div id="disc" class="clip" data-start="0" data-duration="4.0" data-track-index="2"><div><span class="dl d1"></span></div><div><span class="dl d2"></span></div><div><span class="dl d3"></span></div></div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const tl = gsap.timeline({ paused: true });
+  const ln = document.querySelector('.ln'); ln.textContent = V.loan; if (!V.loan) ln.parentElement.style.display = 'none';
+  document.querySelector('.ex').textContent = V.extra;
+  ['d1', 'd2', 'd3'].forEach(k => { const el = document.querySelector('.' + k); el.textContent = V[k]; if (!V[k]) el.parentElement.style.display = 'none'; });
+  tl.fromTo('.ln', { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: 'power3.in' }, 0);
+  tl.fromTo('.ex', { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2.4)' }, 0.5);
+  tl.fromTo('#disc', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.1);
+  tl.to(['#top', '#disc'], { opacity: 0, duration: 0.25, ease: 'power2.in' }, 3.75);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

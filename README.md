@@ -51,16 +51,16 @@ The last 11 are rebuilt from the themes of [blotato/contentskills](https://githu
 | **`repurpose`** | Turns one piece (a video, a post, an article) into posts for each platform. |
 | **`post-scheduler`** | Posts or schedules finished posts and videos through Blotato, if connected. Always confirms first. |
 
-[`skills/video-styles/EDITING-RULES.md`](skills/video-styles/EDITING-RULES.md) holds the standing editing rules every style follows: beats and variety, pace, the app safe zone, the face, captions, and the house sound mix.
+[`skills/video-styles/EDITING-RULES.md`](skills/video-styles/EDITING-RULES.md) holds the standing editing rules every style follows. **Section 0 is the house rules** and wins over the rest: transcribe first, storyboard with reasons before rendering, a smooth transition on every cut (`plan` adds them to jump cuts automatically), calls to action layered through the video (@LuisTheCloser) and the owner's end card, no phone number on screen for TikTok, and the real estate ad checks (brokerage name, Fair Housing, lending terms). The rest covers beats and variety, pace, the app safe zone, the face, captions and the house sound mix.
 
 ## Install
 
 ```bash
-git clone https://github.com/EstrellaConsultingGroup/video-editing-blueprint
+git clone --depth 1 https://github.com/EstrellaConsultingGroup/video-editing-blueprint
 bash video-editing-blueprint/install.sh
 ```
 
-The installer is safe to rerun. It:
+`--depth 1` downloads only the current files, not the repository's history. The installer is safe to rerun. It:
 1. copies all 35 skills into `~/.claude/skills`: `effects`, `video-styles`, the 23 `style-*` skills, `style-from-reference`, `copy-video-style`, `video-quality-check` and the 7 writing skills, plus everything saved in `brand/` (your own video styles, the graphics and style cards learned from reference videos, and your brand brief) into `~/.claude/brand`;
 2. on headless Linux, installs the EGL/GLES libraries MediaPipe needs;
 3. runs the effects skill's setup (a Python environment with MediaPipe, OpenCV and Pillow);

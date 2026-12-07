@@ -7,10 +7,10 @@ description: "Edit a talking-head video in the Editing Details style - the polis
 
 The polish pass: jump cuts, gentle alternating zooms with soft whooshes, clean captions, a progress bar, subtle grade and vignette. Small details that add up.
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and section 0 of `EDITING-RULES.md` there (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit. Keep replies short and do the work for the user.
 
 ## The look
-- Jump cuts
+- Jump cuts, each covered by a quick whip or flash (house rule)
 - Clean subtle grade, a light vignette and a hint of grain
 - Gentle alternating 1.07x punch-ins, each with a soft whoosh
 - Clean captions: spoken word bright, upcoming words dimmed, with a soft band

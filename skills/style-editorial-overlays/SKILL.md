@@ -7,7 +7,7 @@ description: "Edit a talking-head video in the Editorial Overlays style - magazi
 
 Magazine editorial: muted warm grade, thin rules with small-caps masthead and handle, an italic serif name title, serif captions, one huge serif word behind you.
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and section 0 of `EDITING-RULES.md` there (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit. Keep replies short and do the work for the user.
 
 ## The look
 - Muted warm editorial grade, light grain

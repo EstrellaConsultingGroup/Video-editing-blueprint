@@ -7,9 +7,9 @@ description: "Edit a talking-head video in the Ransom Collage style - a hand-mad
 
 A hand-made magazine collage: warm paper grade, ransom-note captions with every word cut from a different magazine, taped polaroids of your photos, red marker doodles and torn-paper wipes between sentences.
 
-> Rebuilt from the `collage` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: `vendor/contentskills/library/themes/collage/`.
+> Rebuilt from the `collage` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: [library/themes/collage/](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/library/themes/collage/).
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there before editing a plan by hand. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there: its section 0 (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit, the rest before editing a plan by hand. Keep replies short and do the work for the user.
 
 ## The look
 - A warm paper grade

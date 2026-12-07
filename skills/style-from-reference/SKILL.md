@@ -5,7 +5,7 @@ description: "Learn the editing style of a reference video (a YouTube, Instagram
 
 # Style from a reference: copy the look onto your own video
 
-> Learned from [jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style) (MIT, by Jason Cooperson). It teaches how to study a reference: wide sheets first, then 12-fps bursts through each signature move, measured cuts and real colours, all written up on a style card. That kit stops at a sample clip. Here the style becomes a reusable custom style that edits the user's own footage. Original: `vendor/claude-copy-style/`.
+> Learned from [jasonc00person/claude-copy-style](https://github.com/jasonc00person/claude-copy-style) (MIT, by Jason Cooperson). It teaches how to study a reference: wide sheets first, then 12-fps bursts through each signature move, measured cuts and real colours, all written up on a style card. That kit stops at a sample clip. Here the style becomes a reusable custom style that edits the user's own footage. Original: [claude-copy-style](https://github.com/jasonc00person/claude-copy-style/tree/82e9a04f3587c58cd98077c6ee17f72f25b3ecc5/).
 
 The user is usually a creator, not a coder: plain words, one line on what you're doing, then do it. Never ask them to run commands.
 
@@ -145,5 +145,5 @@ Put each check frame next to a reference sheet and actually compare. Do they sha
 ## Rules
 - **Copy the style, not the content.** Take general traits: colours, type feel, pace and how things move. Rebuild its graphics as original templates in that design language, with new content. Never take the reference's footage, logos, people, script, or its exact artwork.
 - Carry over every signature move and rebuild every graphic the reference uses. There is no limit on how many. Put them all in `graphics`; use `graphics_optional` only for a graphic the user asks to keep out of their edits. But never crowd the frame: the engine shows one graphic at a time, spaced at least `graphic_gap` seconds apart (default 2.5), keeps them off the face and the captions, and skips one rather than crowd. Check the frames, and raise `graphic_gap` if it still feels busy.
-- Readability and the safe zone (`video-styles/EDITING-RULES.md`) beat matching the reference.
+- Readability, the safe zone and the house rules (`video-styles/EDITING-RULES.md`, section 0) beat matching the reference.
 - Fonts: you can't know the exact font from a still. Pick the closest one the engine has, and say it's a close match.

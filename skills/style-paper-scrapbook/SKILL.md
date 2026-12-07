@@ -7,7 +7,7 @@ description: "Edit a talking-head video in the Paper Scrapbook style - handmade 
 
 Handmade scrapbook: torn paper border with tape, marker captions on tape strips, taped polaroids and hand-drawn doodles around you.
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and section 0 of `EDITING-RULES.md` there (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit. Keep replies short and do the work for the user.
 
 ## The look
 - Warm paper grade

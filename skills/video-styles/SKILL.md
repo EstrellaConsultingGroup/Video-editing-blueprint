@@ -9,6 +9,8 @@ A style is a complete edit: colour grade, captions synced to their words, overla
 
 The user is usually not technical. Keep replies short, do the work, never ask them to run commands.
 
+**House rules first.** Before every edit, read section 0 of [`EDITING-RULES.md`](EDITING-RULES.md): transcribe, storyboard with reasons and wait for approval before rendering, a smooth transition on every cut, calls to action layered through the video and the owner's end card, no phone number on screen for TikTok, and the real estate ad checks (brokerage name, Fair Housing, lending terms).
+
 ```bash
 PY=~/.claude/skills/effects/.venv/bin/python
 ST=~/.claude/skills/video-styles/scripts/style.py

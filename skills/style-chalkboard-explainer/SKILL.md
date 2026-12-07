@@ -7,9 +7,9 @@ description: "Edit a talking-head video in the Chalkboard Explainer style - a cl
 
 A classroom blackboard for fast explainers: you inside a green slate frame, captions chalked on the board in handwriting with yellow chalk for the word you're saying, chalk arrows and circles on key words.
 
-> Rebuilt from the `chalkboard` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: `vendor/contentskills/library/themes/chalkboard/`.
+> Rebuilt from the `chalkboard` theme of [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato): its palette, fonts and signature moves, redrawn for this engine. Original: [library/themes/chalkboard/](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/library/themes/chalkboard/).
 
-This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there before editing a plan by hand. Keep replies short and do the work for the user.
+This style runs on the shared engine in the `video-styles` skill. Read `~/.claude/skills/video-styles/SKILL.md` once for setup, the check-and-render rules and the layer reference, and `EDITING-RULES.md` there: its section 0 (house rules: storyboard before render, smooth transitions on every cut, layered calls to action, the TikTok phone rule, ad compliance) before every edit, the rest before editing a plan by hand. Keep replies short and do the work for the user.
 
 ## The look
 - You inside a deep green slate frame with chalk lines

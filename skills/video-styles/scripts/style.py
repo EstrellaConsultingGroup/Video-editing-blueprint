@@ -1562,6 +1562,9 @@ def mix_sfx(video, events, dst, gain=0.6, lufs=-14.0):
 def words_path(video): return os.path.splitext(video)[0] + '.words.json'
 
 
+def cuts_path(video): return os.path.splitext(video)[0] + '.cuts.json'
+
+
 def normalize_words(ws):
     """Glue split tokens back together ('2' + ',000' -> '2,000', '50' + '%' -> '50%')."""
     out = []
@@ -1611,6 +1614,10 @@ def jumpcut(video, pre=0.08, post=0.12, max_gap=0.3):
             if w['s'] >= a - 1e-3 and w['e'] <= b + 1e-3: nw.append({'w': w['w'], 's': round(w['s'] - a + off, 2), 'e': round(w['e'] - a + off, 2)})
         off += b - a
     json.dump(nw, open(words_path(out), 'w'), indent=0)
+    # where each cut lands on the new timeline, so `plan` can give every cut a transition (house rule: no bare jump cuts)
+    cuts, t = [], 0.0
+    for a, b in segs[:-1]: t += b - a; cuts.append(round(t, 2))
+    json.dump(cuts, open(cuts_path(out), 'w'))
     print(f'Cut {dur - off:.1f}s of pauses ({dur:.1f}s -> {off:.1f}s): {out}')
     return out
 
@@ -1752,6 +1759,19 @@ def build_plan(style, video, a):
             if tr == 'wipe': P.append(fx_('sk-wipe', t - 0.28, t + 0.22, kind=['stripes', 'blob', 'paper'][i % 3] if R.get('wipe_mix') else R.get('wipe', 'stripes'), colors=R.get('wipe_colors')))
             elif tr == 'flash': P.append(fx_('sk-flash', t - 0.04, t + 0.3, color=R.get('flash_color'), strength=0.7))
             elif tr == 'whip': P.append(fx_('sk-whip', t - 0.2, t + 0.2, direction=['v', 'h'][i % 2] if R.get('whip_mix') else R.get('whip', 'v'), sfx='whoosh'))
+    # 5b. house rule: every jump cut gets a smooth transition, never a bare cut. The cuts come from `prep --jumpcut`
+    # (<video>.cuts.json). Types rotate so no two cuts in a row look the same. Opt out with "smooth_cuts": false.
+    if R.get('smooth_cuts', True) and os.path.exists(cuts_path(video)):
+        have = [(e['start'] + e['end']) / 2 for e in P if e['fx'] in ('sk-whip', 'sk-wipe', 'sk-flash')]
+        kinds = ['whip-v', 'flash', 'whip-h'] + (['wipe'] if tr == 'wipe' else [])
+        n = 0
+        for t in json.load(open(cuts_path(video))):
+            if t < 0.3 or t > END - 0.3 or any(abs(t - h) < 0.35 for h in have): continue
+            k = kinds[n % len(kinds)]; n += 1; have.append(t)
+            if k.startswith('whip'): P.append(fx_('sk-whip', t - 0.16, t + 0.16, direction=k[-1], strength=0.7, sfx='whoosh'))
+            elif k == 'flash': P.append(fx_('sk-flash', t - 0.04, t + 0.22, color=R.get('flash_color'), strength=0.45))
+            else: P.append(fx_('sk-wipe', t - 0.24, t + 0.2, kind=R.get('wipe', 'stripes'), colors=R.get('wipe_colors')))
+        if n: notes.add(f'{n} jump cuts smoothed with transitions (house rule)')
     # 6. notifications
     if R.get('notify'):
         apps = ['Messages', 'Notes', 'Reminders', 'Mail', 'Calendar']

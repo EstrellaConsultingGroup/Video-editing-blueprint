@@ -1426,7 +1426,7 @@ def _graphic_layer(ctx, words, sents, i, t0, t1, n, sel, hide, hold=False):
     vars_.update(spec.get('vars', {})); vars_ = {k: v for k, v in vars_.items() if v is not None}
     e = fx_('sk-graphic', t0, t1, graphic=info['name'], vars=vars_, behind=spec.get('behind', info.get('behind')),
             sfx=spec.get('sfx', info.get('sfx', 'pop')))
-    for k_ in ('follow', 'silhouette', 'room', 'dy', 'dx'):
+    for k_ in ('follow', 'silhouette', 'room', 'dy', 'dx', 'guard'):
         v_ = spec.get(k_, info.get(k_))
         if v_ is not None: e[k_] = v_
     if hold: e['hold'] = True

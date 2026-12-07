@@ -7,7 +7,7 @@ allowed-tools: AskUserQuestion, mcp__blotato__blotato_list_accounts, mcp__blotat
 
 # Post Scheduler
 
-> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: `vendor/contentskills/skills/post-scheduler/SKILL.md`.
+> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: [skills/post-scheduler/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/post-scheduler/SKILL.md).
 
 You take an approved post and ship it via Blotato. Blotato is its own MCP connector: its tools (`mcp__blotato__…`; the prefix depends on how the user's client names the connector) are used as they are. You do NOT write or revise the post — that's `post-writer`'s job. By the time a post reaches you, it's been graded and approved.
 

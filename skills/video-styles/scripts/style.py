@@ -1096,9 +1096,34 @@ def graphic_info(gdir):
     return {'name': os.path.basename(gdir), 'dir': gdir, 'duration': dur, 'variables': decl, **meta}
 
 
+# Fonts are stored once, here, instead of inside every graphic's assets/ folder. A graphic that names a font file in
+# assets/ that it doesn't carry gets it filled in from these folders at render time.
+SHARED_FONT_DIRS = [os.path.join(os.path.dirname(HERE), 'fonts'), os.path.join(os.path.dirname(os.path.dirname(HERE)), 'effects', 'fonts')]
+
+
+def shared_font(fname):
+    for d in SHARED_FONT_DIRS:
+        p = os.path.join(d, fname)
+        if os.path.isfile(p): return p
+    return None
+
+
+def stage_graphic(gdir):
+    """Return a folder to render: the graphic itself, or a temporary copy with its missing shared fonts filled in."""
+    html = open(os.path.join(gdir, 'index.html')).read()
+    missing = sorted({f for f in re.findall(r"""url\(\s*['"]?assets/([^'")]+)""", html) if not os.path.isfile(os.path.join(gdir, 'assets', f))})
+    fill = [(f, shared_font(f)) for f in missing if shared_font(f)]
+    if not fill: return gdir
+    tmp = os.path.join(tempfile.mkdtemp(prefix='graphic-'), os.path.basename(gdir))
+    shutil.copytree(gdir, tmp, ignore=shutil.ignore_patterns('.hyperframes'))
+    os.makedirs(os.path.join(tmp, 'assets'), exist_ok=True)
+    for f, src in fill: shutil.copy(src, os.path.join(tmp, 'assets', f))
+    return tmp
+
+
 def render_graphic(name, vars_=None, quiet=False):
     """Render a graphic with these values to transparent PNG frames (cached). Returns the folder."""
-    gdir = find_graphic(name); vars_ = vars_ or {}
+    gdir = stage_graphic(find_graphic(name)); vars_ = vars_ or {}
     h = hashlib.sha1()
     for root_, _, files in sorted(os.walk(gdir)):
         for f in sorted(files):

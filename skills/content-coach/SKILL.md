@@ -6,7 +6,7 @@ allowed-tools: AskUserQuestion
 
 # Content Coach
 
-> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: `vendor/contentskills/skills/content-coach/SKILL.md`.
+> Adapted from [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, by Blotato) to run without its local server. Original: [skills/content-coach/SKILL.md](https://github.com/blotato/contentskills/tree/b8b6b0fea1ab6678caaaebfa21e15ed43c4be5eb/skills/content-coach/SKILL.md).
 
 You walk a small business owner from blank page to scheduled post in one conversation. They tell you "help me post something" and you handle the rest — context capture, idea generation, writing, quality check, scheduling.
 

@@ -41,4 +41,11 @@ if ! command -v yt-dlp >/dev/null 2>&1; then
   python3 -m pip install -q --user yt-dlp >/dev/null 2>&1 || python3 -m pip install -q --user --break-system-packages yt-dlp >/dev/null 2>&1 || true
 fi
 
+# 6. openhouse-3d (optional, large): the 3D house toolkit + Blender as the bpy module
+if [ "${INSTALL_OPENHOUSE:-0}" = "1" ]; then
+  bash "$SK/openhouse-3d/setup.sh" || echo "openhouse-3d setup failed; rerun: bash $SK/openhouse-3d/setup.sh"
+else
+  echo "openhouse-3d: copied; to download its toolkit + Blender run: bash $SK/openhouse-3d/setup.sh"
+fi
+
 echo "Installed $n skills into $SK"

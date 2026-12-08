@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stand-in for the Blender executable, for machines where Blender itself can't be
+# downloaded: runs scripts through the `bpy` module (Blender 5.2.1 from PyPI) in the
+# skill's own Python environment. Handles the forms openhouse-3d uses:
+#   blender -b [scene.blend] [--python-exit-code N] --python script.py [-- args...]
+#   blender --version
+# If a real Blender is installed, set BLENDER to it and this file is not used.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec "$HERE/repo/.venv/bin/python" -I "$HERE/bin/blender_shim.py" "$@"

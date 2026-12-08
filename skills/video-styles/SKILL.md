@@ -106,7 +106,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 | Layer | What it does | Options |
 |---|---|---|
 | `sk-grade` | colour grade | `params` (custom: sat, con, warm, lift, crush, expo, sh, hi); `look`: retro, film-warm, editorial, tech, ugc, punchy, clean, paper, mono, comic, chalk, grunge, horror, archive, scifi, glass, fashion, airy, minimal; `amount` |
-| `sk-finish` | film finish | `grain` (0-0.12), `vignette` (0-0.5), `leak` (light leak 0-0.6), `dust`, `scan`, `halftone` (comic dots 0-0.5), `flicker` (failing lamp 0-0.4) |
+| `sk-finish` | film finish (a recipe's `finish` is a dict of these, or just a list of names for the defaults) | `grain` (0-0.12), `vignette` (0-0.5), `leak` (light leak 0-0.6), `dust`, `scan`, `halftone` (comic dots 0-0.5), `flicker` (failing lamp 0-0.4) |
 | `sk-card` | the shot shrinks to a card over a blurred copy of itself | `scale` (0.7-0.9), `radius` |
 | `sk-punch` | camera move on the face | `zoom` (max 2), `mode`: snap, smooth, out; `from` |
 | `sk-flash` | flash of light | `color`, `strength` |
@@ -129,7 +129,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 
 Graphics beside the head (`sk-sticker`, `sk-burst`, `sk-stamp`) pick the side with room and shrink to fit, so they never land on the face.
 
-Every layer also takes `sfx` (pop, whoosh, thump, ding, click, shutter, paper, riser, or null), `sfx_at` and `sfx_gain`.
+Every layer also takes `sfx` (pop, whoosh, thump, ding, click, shutter, paper, riser, or null), `sfx_at` and `sfx_gain`. Common names are mapped (boom, hit, slam -> thump; swoosh, swish -> whoosh; bell, chime -> ding); any other name prints a warning before the render and stays silent.
 
 ## Rules
 - Never cover the face. If a check frame shows something on the face, move it (`x`/`y`/`side`/`pos`), shorten the text, or put it `behind`.

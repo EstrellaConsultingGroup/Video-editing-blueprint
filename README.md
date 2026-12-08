@@ -57,7 +57,7 @@ The last 11 are rebuilt from the themes of [blotato/contentskills](https://githu
 ## Install
 
 ```bash
-git clone --depth 1 https://github.com/EstrellaConsultingGroup/video-editing-blueprint
+git clone --depth 1 https://github.com/EstrellaConsultingGroup/Video-editing-blueprint
 bash video-editing-blueprint/install.sh
 ```
 

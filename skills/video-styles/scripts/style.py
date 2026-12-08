@@ -1508,12 +1508,28 @@ DEFAULT_SFX = {'sk-sticker': 'pop', 'sk-photo': 'pop', 'sk-cutaway': 'whoosh', '
                'sk-burst': 'pop', 'sk-stamp': 'thump', 'sk-quote': 'whoosh', 'sk-card': 'whoosh'}
 
 
+SFX_NAMES = ('pop', 'whoosh', 'thump', 'ding', 'click', 'shutter', 'paper', 'riser')
+SFX_ALIAS = {'boom': 'thump', 'bass': 'thump', 'hit': 'thump', 'impact': 'thump', 'slam': 'thump', 'drop': 'thump', 'land': 'thump',
+             'swoosh': 'whoosh', 'swish': 'whoosh', 'swipe': 'whoosh', 'whip': 'whoosh', 'woosh': 'whoosh', 'bell': 'ding',
+             'chime': 'ding', 'notification': 'ding', 'tick': 'click', 'tap': 'click', 'camera': 'shutter', 'snap': 'shutter',
+             'rustle': 'paper', 'tear': 'paper', 'rise': 'riser', 'build': 'riser', 'bubble': 'pop', 'blip': 'pop'}
+
+
+def sfx_name(s):
+    """A sound-effect name the synth knows (aliases like 'boom' -> 'thump'), or None with a warning."""
+    if not s: return None
+    k = str(s).strip().lower(); k = SFX_ALIAS.get(k, k)
+    if k in SFX_NAMES: return k
+    print(f"Warning: unknown sound effect '{s}' (left silent). Use one of: {', '.join(SFX_NAMES)}.", flush=True)
+    return None
+
+
 def sfx_events(plan):
     ev = []
     for d in plan:
-        s = d.get('sfx', DEFAULT_SFX.get(d['fx']))
+        s = sfx_name(d.get('sfx', DEFAULT_SFX.get(d['fx'])))
         if d['fx'] == 'sk-notify':
-            for it in d.get('items', []): ev.append((float(d['start']) + float(it.get('at', 0)), d.get('sfx', 'ding'), float(d.get('sfx_gain', 0.7))))
+            for it in d.get('items', []): ev.append((float(d['start']) + float(it.get('at', 0)), sfx_name(d.get('sfx', 'ding')) or 'ding', float(d.get('sfx_gain', 0.7))))
             continue
         if s: ev.append((float(d['start']) + float(d.get('sfx_at', 0)), s, float(d.get('sfx_gain', 1.0))))
     return ev
@@ -1665,6 +1681,17 @@ def phrase(ws, n=8):
     return ' '.join(toks[:n]) + ('…' if len(toks) > n else '')
 
 
+FINISH_DEFAULTS = {'grain': 0.05, 'vignette': 0.3, 'leak': 0.25, 'dust': 0.3, 'flicker': 0.2, 'halftone': 0.3, 'scan': 0.2}
+
+
+def finish_opts(f):
+    """A recipe's `finish`: a dict ({'grain': 0.05}), a list of names (['grain', 'vignette']) or one name ('grain')."""
+    if isinstance(f, dict): return f
+    if isinstance(f, str): f = [f]
+    if isinstance(f, (list, tuple)): return {str(k): FINISH_DEFAULTS.get(str(k), 0.3) for k in f}
+    sys.exit(f"The style's 'finish' must be a dict like {{'grain': 0.05, 'vignette': 0.3}}, not {f!r}.")
+
+
 def fx_(name, start, end, **kw):
     d = {'fx': name, 'start': round(max(0.0, float(start)), 2), 'end': round(float(end), 2)}
     d.update({k: v for k, v in kw.items() if v is not None}); return d
@@ -1794,7 +1821,7 @@ def build_plan(style, video, a):
                      color=R.get('accent') if R['frame'] == 'progress' else None))
     if R.get('progress') and R.get('frame') != 'progress':
         P.append(fx_('sk-frame', 0, END, kind='progress', total=END, color=R.get('accent')))
-    if R.get('finish'): P.append(fx_('sk-finish', 0, END, **R['finish']))
+    if R.get('finish'): P.append(fx_('sk-finish', 0, END, **finish_opts(R['finish'])))
     return {'style': style, 'video': os.path.abspath(video), 'words': wp, 'notes': sorted(notes), 'effects': P}
 
 
@@ -1818,6 +1845,7 @@ def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, 
     eff = order_plan(eff)
     for d in eff:
         if d['fx'] == 'sk-graphic': render_graphic(d['graphic'], d.get('vars'))
+    ev = sfx_events(eff) if (sfx and not still) else []  # checked up front, so a bad sound name warns before the long render
     tmpd = tempfile.mkdtemp(); tp = os.path.join(tmpd, 'plan.json'); json.dump({'effects': eff}, open(tp, 'w'))
     out = dst if (still or not (sfx or lufs)) else os.path.join(tmpd, 'render.mp4')
     argv = ['fx.py', '--plan', tp, src, out, '--width', str(width)] + (['--still', still] if still else [])
@@ -1825,7 +1853,6 @@ def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, 
     try: fx.main()
     finally: sys.argv = old
     if not still and (sfx or lufs):
-        ev = sfx_events(eff) if sfx else []
         mix_sfx(out, ev, dst, sfx_gain, lufs)
         if ev: print(f'Added {len(ev)} sound effects.')
         if lufs: print(f'Voice levelled to {lufs:g} LUFS.')
@@ -1895,6 +1922,11 @@ def main():
     p.add_argument('--width', type=int, default=1080); p.add_argument('--no-sfx', action='store_true'); p.add_argument('--sfx-gain', type=float, default=0.6)
     p.add_argument('--lufs', type=float, default=-14, help='voice loudness target (TikTok/Reels: -14); 0 leaves the sound as it is')
     a = ap.parse_args()
+    for k in ('video', 'plan'):  # a mistyped path otherwise surfaces as a confusing ffprobe/ValueError traceback
+        v = getattr(a, k, None)
+        if v and not os.path.isfile(v):
+            near = [f for f in os.listdir(os.path.dirname(v) or '.') if os.path.splitext(f)[0] == os.path.splitext(os.path.basename(v))[0]]
+            sys.exit(f"No such file: {v}" + (f" (did you mean {', '.join(near)}?)" if near else ''))
     if a.cmd == 'list':
         for k, v in all_styles().items(): print(f"{k:24s} {'(yours) ' if v.get('custom') else ''}{v['about']}")
     elif a.cmd == 'graphic':

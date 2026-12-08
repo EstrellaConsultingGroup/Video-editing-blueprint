@@ -2210,6 +2210,14 @@ class Tracker:
         self.fd = cv2.FaceDetectorYN.create(os.path.join(ROOT, 'models', 'yunet.onnx'), '', (aw, ah), 0.6, 0.3, 20)
         self.prev = None
 
+    def close(self):
+        """Close the segmenter while MediaPipe is still loaded (left to the garbage collector at exit, it prints a
+        harmless but alarming 'NoneType object is not callable' traceback after every render)."""
+        if getattr(self, 'seg', None) is not None:
+            try: self.seg.close()
+            except Exception: pass
+            self.seg = None
+
     def __call__(self, rgb, ms):
         img = self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))
         ms_ = self.seg.segment_for_video(img, ms).confidence_masks
@@ -2307,6 +2315,7 @@ def main():
             m, f = trk(fr_, int(t * 1000)); masks[i] = m; faces.append(f)
         else:
             faces.append(None); trk.prev = None
+    trk.close()
     sm = smooth(faces, fps)
     if sm is None: sm = np.tile([aw / 2, ah * 0.33, aw * 0.15], (len(faces), 1))
     for f in fxs:

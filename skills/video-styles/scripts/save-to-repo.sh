@@ -30,13 +30,38 @@ for f in "$REPO"/brand/graphics/*/assets/*; do
 done
 find "$REPO/brand/graphics" -type d -name assets -empty -delete 2>/dev/null
 cd "$REPO" || exit 1
+# The canonical address (GitHub otherwise prints a "repository moved" notice on every push).
+case "$(git remote get-url origin 2>/dev/null)" in
+  *github.com/EstrellaConsultingGroup/video-editing-blueprint*) git remote set-url origin https://github.com/EstrellaConsultingGroup/Video-editing-blueprint ;;
+esac
+BR="$(git rev-parse --abbrev-ref HEAD)"
+# Catch up with the repository first (another session or a merged pull request may have changed it), so the push
+# isn't rejected. Uncommitted work outside brand/ is kept aside and put back.
+sync_up() {
+  git fetch -q origin "$BR" || return 0
+  if ! git merge-base --is-ancestor HEAD "origin/$BR" 2>/dev/null && ! git merge-base HEAD "origin/$BR" >/dev/null 2>&1; then
+    echo "The repository's history was rewritten upstream and this clone no longer shares it."
+    echo "Fix: git fetch origin && git checkout -B $BR origin/$BR, then run this again (brand files are copied in fresh)."
+    exit 3
+  fi
+  git pull -q --rebase --autostash origin "$BR" || { git rebase --abort 2>/dev/null; echo "Could not catch up with origin/$BR (a conflict). Resolve it in $REPO and run this again."; exit 3; }
+}
+before="$(git rev-parse HEAD)"
+sync_up
+if [ "$before" != "$(git rev-parse HEAD)" ] && ! git diff --quiet "$before" HEAD -- skills install.sh; then
+  echo "The repository had newer skills; refreshing this computer's copy (install.sh)."
+  bash "$REPO/install.sh" >/dev/null 2>&1 || echo "Run: bash $REPO/install.sh"
+fi
 git add brand
 if git diff --cached --quiet; then echo "Nothing new to save: the repository already has everything in $B."; exit 0; fi
 git diff --cached --stat | tail -1
 git commit -q -m "$MSG" || exit 1
-BR="$(git rev-parse --abbrev-ref HEAD)"
 for i in 1 2 3 4; do
-  git -c core.hooksPath=/dev/null push -q origin "$BR" && { echo "Saved to $(git remote get-url origin | sed 's#https://[^@]*@#https://#') ($BR, $(git rev-parse --short HEAD))"; exit 0; }
+  out="$(git push -q origin "$BR" 2>&1)" && { echo "Saved to $(git remote get-url origin | sed 's#https://[^@]*@#https://#') ($BR, $(git rev-parse --short HEAD))"; exit 0; }
+  if echo "$out" | grep -q "rejected\|fetch first\|non-fast-forward"; then sync_up; continue; fi
+  if echo "$out" | grep -qi "403\|denied\|permission\|authentication"; then
+    echo "Committed locally, but this session has no push access to the repository:"; echo "$out" | tail -2; exit 2
+  fi
   sleep $((2 ** i))
 done
-echo "Committed locally but the push failed: this session may not have push access to the repository."; exit 2
+echo "Committed locally but the push failed:"; echo "$out" | tail -3; exit 2

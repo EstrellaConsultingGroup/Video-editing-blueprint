@@ -62,6 +62,10 @@ Learn from the worked examples in `houses/stanford/`, `houses/webster/` and `hou
 ## Using it with the video editor
 A finished walkthrough (`houses/<name>/output/final/*.mp4`) is ordinary footage. Cut it into a tour with the `luxury-tour` style (whips, glowing script captions) or any other `video-styles` style, or use its staged stills as b-roll and cutaways.
 
+This toolkit's furniture also powers **`sk-furnish`** in video-styles: furniture flying into the empty rooms of a *filmed*
+walkthrough. `skills/video-styles/scripts/furniture_kit.py` renders the pieces once as transparent cut-outs into
+`~/.claude/brand/furniture` with this Blender (see video-styles, Virtual staging).
+
 ## Rules (from the toolkit's maintainer notes, applied here)
 - **Before coding:** read `README.md` and the house's own README before changing a workflow.
 - **Where code goes:** general helpers go in `archviz/`; house-specific choices go in `houses/<name>/`. The library never imports a house.

@@ -25,6 +25,7 @@ from fx import (effect, clamp, ease_out, ease_inout, ease_back, font, text_img, 
                 to_np, comp, place, face_cam, cached, heart, hand_path, arrow_pts, arrow_head, above_head)
 
 fx.CARD_FX = tuple(fx.CARD_FX) + ('sk-photo', 'sk-cutaway')
+import furnish  # noqa: E402  (registers sk-furnish: furniture flying into an empty room)
 STYLES_JSON = os.path.join(os.path.dirname(HERE), 'styles.json')
 CUSTOM_JSON = os.path.expanduser('~/.claude/brand/video-styles.json')   # the user's own styles (e.g. learned from a reference)
 
@@ -1527,6 +1528,9 @@ def sfx_name(s):
 def sfx_events(plan):
     ev = []
     for d in plan:
+        if d['fx'] == 'sk-furnish':
+            if d.get('sfx', True): ev += [(t, sfx_name(n), g) for t, n, g in furnish.sfx(d)]
+            continue
         s = sfx_name(d.get('sfx', DEFAULT_SFX.get(d['fx'])))
         if d['fx'] == 'sk-notify':
             for it in d.get('items', []): ev.append((float(d['start']) + float(it.get('at', 0)), sfx_name(d.get('sfx', 'ding')) or 'ding', float(d.get('sfx_gain', 0.7))))
@@ -1692,6 +1696,13 @@ def finish_opts(f):
     sys.exit(f"The style's 'finish' must be a dict like {{'grain': 0.05, 'vignette': 0.3}}, not {f!r}.")
 
 
+def furnish_entry(spec, opts, end):
+    """'living@1.5' or 'bedroom@2-9' -> an sk-furnish plan entry (virtual staging, added only on request)."""
+    room, _, when = spec.partition('@'); t0, _, t1 = (when or '0.5').partition('-')
+    if room not in furnish.ROOMS: sys.exit(f"Unknown room '{room}' for --furnish. Rooms: {', '.join(furnish.ROOMS)}")
+    return {'fx': 'sk-furnish', 'start': float(t0), 'end': float(t1) if t1 else end, 'room': room, **opts}
+
+
 def fx_(name, start, end, **kw):
     d = {'fx': name, 'start': round(max(0.0, float(start)), 2), 'end': round(float(end), 2)}
     d.update({k: v for k, v in kw.items() if v is not None}); return d
@@ -1825,7 +1836,7 @@ def build_plan(style, video, a):
     return {'style': style, 'video': os.path.abspath(video), 'words': wp, 'notes': sorted(notes), 'effects': P}
 
 
-ORDER = ['sk-punch', 'sk-card', 'lean-in', 'slow-push', 'locked-on', 'spotlight', 'sk-grade', 'sk-kinetic', 'backdrop-word', 'crayon-write', 'huge-strike', 'sk-cutaway']
+ORDER = ['sk-furnish', 'sk-punch', 'sk-card', 'lean-in', 'slow-push', 'locked-on', 'spotlight', 'sk-grade', 'sk-kinetic', 'backdrop-word', 'crayon-write', 'huge-strike', 'sk-cutaway']
 TAIL = ['sk-wipe', 'sk-flash', 'sk-frame', 'sk-finish']
 
 
@@ -1845,6 +1856,8 @@ def render(plan_path, src, dst, still=None, width=1080, sfx=True, sfx_gain=0.6, 
     eff = order_plan(eff)
     for d in eff:
         if d['fx'] == 'sk-graphic': render_graphic(d['graphic'], d.get('vars'))
+        if d['fx'] == 'sk-furnish' and d.get('track', True) and not (d.get('track_file') and os.path.isfile(d['track_file'])):
+            d['track_file'] = furnish.compute_track(src, float(d['start']), float(d['end']), float(d.get('horizon', 0.45)))
     ev = sfx_events(eff) if (sfx and not still) else []  # checked up front, so a bad sound name warns before the long render
     tmpd = tempfile.mkdtemp(); tp = os.path.join(tmpd, 'plan.json'); json.dump({'effects': eff}, open(tp, 'w'))
     out = dst if (still or not (sfx or lufs)) else os.path.join(tmpd, 'render.mp4')
@@ -1918,6 +1931,14 @@ def main():
     p.add_argument('--max-gap', type=float, default=0.3)
     p = sub.add_parser('plan'); p.add_argument('style'); p.add_argument('video'); p.add_argument('--images')
     p.add_argument('--title'); p.add_argument('--handle'); p.add_argument('--name'); p.add_argument('--hook'); p.add_argument('--label'); p.add_argument('--out')
+    p.add_argument('--furnish', action='append', default=[], metavar='ROOM@START[-END]',
+                   help='on request: furniture flies into the empty room (living, bedroom, dining, office) from START seconds')
+    p.add_argument('--furnish-opts', default='{}', help='JSON options for --furnish: center, horizon, scale, items, add, rug, from...')
+    p = sub.add_parser('furnish', help='virtual staging on any walkthrough: furniture flies into the empty room and lands on the floor')
+    p.add_argument('video'); p.add_argument('out'); p.add_argument('--room', default='living'); p.add_argument('--at', type=float, default=0.5)
+    p.add_argument('--until', type=float); p.add_argument('--opts', default='{}', help='JSON: center, horizon, scale, items, add, rug, from, gap, fly...')
+    p.add_argument('--grid', action='store_true', help='only save a check picture (horizon, 1 m floor grid, footprints) of the first frame')
+    p.add_argument('--still'); p.add_argument('--no-sfx', action='store_true')
     p = sub.add_parser('render'); p.add_argument('plan'); p.add_argument('video'); p.add_argument('out'); p.add_argument('--still')
     p.add_argument('--width', type=int, default=1080); p.add_argument('--no-sfx', action='store_true'); p.add_argument('--sfx-gain', type=float, default=0.6)
     p.add_argument('--lufs', type=float, default=-14, help='voice loudness target (TikTok/Reels: -14); 0 leaves the sound as it is')
@@ -1965,6 +1986,8 @@ def main():
             ws = get_words(a.video); print(f'{len(ws)} words -> {words_path(a.video)}')
     elif a.cmd == 'plan':
         plan = build_plan(a.style, a.video, a)
+        end = max([float(d['end']) for d in plan['effects']] or [0.0])
+        for spec in a.furnish: plan['effects'].insert(0, furnish_entry(spec, json.loads(a.furnish_opts), end))
         out = a.out or os.path.splitext(a.video)[0] + f'_{a.style}.json'
         json.dump(plan, open(out, 'w'), indent=1)
         print(f'Plan with {len(plan["effects"])} layers -> {out}')
@@ -1974,6 +1997,18 @@ def main():
         for d in plan['effects']:
             extra = d.get('text') or d.get('kind') or d.get('look') or d.get('style') or ''
             print(f"  {d['start']:6.2f}-{d['end']:6.2f}  {d['fx']:16s} {extra}")
+    elif a.cmd == 'furnish':
+        dur = fx.probe(a.video)[2]
+        d = {'fx': 'sk-furnish', 'start': a.at, 'end': a.until or dur, 'room': a.room, **json.loads(a.opts)}
+        if a.grid:
+            fr, fps, _, sw, sh = fx.probe(a.video); W = 1080 if sw <= sh else int(round(1080 * sw / sh / 2)) * 2; H = int(round(W * sh / sw / 2)) * 2
+            frame = None
+            for i, f in enumerate(fx.read_frames(a.video, W, H, fr)):
+                if i >= int(round(a.at * fps)): frame = f; break
+            out = os.path.splitext(a.out)[0] + '_grid.png'
+            cv2.imwrite(out, cv2.cvtColor(furnish.grid_preview(frame, d), cv2.COLOR_RGB2BGR)); print('Check picture:', out); return
+        tp_ = os.path.splitext(a.out)[0] + '_furnish.json'; json.dump({'effects': [d]}, open(tp_, 'w'), indent=1)
+        render(tp_, a.video, os.path.splitext(a.out)[0] + '.png' if a.still else a.out, a.still, 1080, not a.no_sfx, 0.6, 0)
     elif a.cmd == 'render':
         render(a.plan, a.video, a.out, a.still, a.width, not a.no_sfx, a.sfx_gain, a.lufs)
     else:

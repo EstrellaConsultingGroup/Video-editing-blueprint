@@ -29,11 +29,11 @@ Bright and punchy: sat 1.28, con 1.14, expo +0.12, slightly cool whites (warm âˆ
 - **Glowing script captions:** `caption_cfg` `kind: brush`, `glow`, `stroke_fill`, `title`, `reveal`.
 - **Whip transitions:** `transitions: whip`, `whip_mix`, `transition_on: clause` (also at commas, so short clips get them).
 - **Push-ins:** `camera: alternate`, `zoom: 1.1`, with whoosh sounds.
+- **Furniture flying into empty rooms (on request):** rebuilt without AI video as `sk-furnish`: 3D-rendered pieces fly in and land on the tracked floor. Add with `plan luxury-tour tour.mp4 --furnish living@1.2` (see video-styles, Virtual staging).
 
 ## Graphics
 The reel has no designed graphics beyond its captions (no cards, titles or stickers), so there was nothing else to rebuild.
 
 ## Left out
-- **Furniture that flies in to stage empty rooms:** AI virtual staging, which needs generated footage.
 - **Drone and FPV shots:** filming, not editing.
 - **The presenter, the car and the house:** not copied.

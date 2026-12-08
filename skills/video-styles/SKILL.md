@@ -102,6 +102,31 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 - A recipe can also keep `graphics_optional`: graphics saved with the style but not placed. Move an entry into `graphics` to use it.
 - To save every learned style, graphic and style card to the user's Video-editing-blueprint repository, run `bash ~/.claude/skills/video-styles/scripts/save-to-repo.sh "<message>"`. The repository is public.
 
+## Virtual staging on request: furniture flies into an empty room (`sk-furnish`)
+For walkthrough videos of empty rooms. **Add it only when the user asks** ("stage the living room", "make the furniture fly
+in", "add furniture at 0:04"); it is never part of a style by itself. It works on any style or on a plain video, on the CPU.
+
+- The pieces are real 3D renders from the furniture kit in `~/.claude/brand/furniture` (sofa, armchair, coffee table, side
+  table, floor lamp, plant, dining set, bed, nightstand, console; five angles each). If it's missing, make it once
+  (~20 min): `bash ~/.claude/skills/openhouse-3d/setup.sh`, then
+  `~/.claude/skills/openhouse-3d/bin/blender -b --python ~/.claude/skills/video-styles/scripts/furniture_kit.py`.
+- Rooms: `living` (rug, sofa, coffee table, armchair, side table, lamp, plant), `bedroom`, `dining`, `office`. Pieces
+  are placed in metres on the floor, sized and angled for where they stand; the rug unrolls first, then each piece flies
+  in on an arc with motion blur, lands with a squash, a contact shadow, dust and a thump; the floor is tracked so they stay
+  put while the camera moves.
+- **Always check the floor first** with a grid picture of the start frame, and look at it:
+  `$PY $S furnish room.mp4 out.mp4 --room living --at 1.2 --grid` -> `out_grid.png`. The orange line is the `horizon` (eye
+  level: about 1.5 m up the walls, where a door handle's height sits a bit below it); the white grid is 1 m squares.
+  Set `horizon` (share of the frame height) so the grid's lines run into the room's own floor lines, and `center` (the
+  middle of the arrangement, shares of width and height) on open floor. Footprints must stay on the floor, clear of walls,
+  doors and stairs; `scale` resizes everything if the room reads bigger or smaller.
+- Plain video: `$PY $S furnish room.mp4 staged.mp4 --room living --at 1.2 --opts '{"horizon": 0.44, "center": [0.5, 0.7]}'`
+  (keeps the sound, adds the whooshes and thumps; `--still 2,4` for check frames).
+- With a style: `$PY $S plan luxury-tour tour.mp4 --furnish living@1.2 --furnish-opts '{"horizon": 0.44, "center": [0.5, 0.7]}'`
+  (repeat `--furnish bedroom@9.5-14` for more rooms; each runs from its start to the end time or the end of the video).
+- Best on a steady, slow shot of one empty room that holds for 3 s or more: the pieces take about 0.4 s each. A shot that
+  cuts away ends the staging (give each room its own `--furnish` with an end time).
+
 ## Style layers (`sk-*`) for hand-edited plans
 | Layer | What it does | Options |
 |---|---|---|
@@ -125,6 +150,7 @@ $PY $ST graphic test <name> --vars '{...}' --over video.mp4 --at 3 --out g.jpg  
 | `sk-frame` | whole-video frame | `kind`: paper, retro, vhs, editorial, tech, progress, hud, chalk, grunge, archive; `title`, `handle`, `issue`, `date`, `text`, `total`, `color` |
 | `sk-lower-third` | editorial name title | `text`, `sub`, `y` |
 | `sk-whip` | a whip transition: motion blur and a punch-in peaking at the cut | `direction` (`v` or `h`), `strength` |
+| `sk-furnish` | virtual staging, only on request: furniture flies into the empty room and lands on the tracked floor (see below) | `room`, `center`, `horizon`, `cam_h`, `scale`, `items`, `add`, `rug`, `from`, `gap`, `fly`, `shake`, `dust`, `behind` |
 | `sk-graphic` | a HyperFrames graphic (see Graphics) | `graphic`, `vars`, `behind`, `guard` (keep off the face, default on unless behind), `hold` (keep the last frame), `dx`, `dy`, `alpha`, `follow` (`face`), `silhouette` (`#hex`) |
 
 Graphics beside the head (`sk-sticker`, `sk-burst`, `sk-stamp`) pick the side with room and shrink to fit, so they never land on the face.

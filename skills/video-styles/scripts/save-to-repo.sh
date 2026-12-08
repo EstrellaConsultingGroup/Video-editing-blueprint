@@ -4,6 +4,7 @@
 #   ~/.claude/brand/video-styles.json   your custom styles (recipes)
 #   ~/.claude/brand/graphics/           the graphics rebuilt from references (HyperFrames templates)
 #   ~/.claude/brand/style-cards/        the one-page style cards
+#   ~/.claude/brand/furniture/          the furniture kit for sk-furnish (3D renders made by furniture_kit.py)
 # Usage: save-to-repo.sh "<commit message>" [path to the repository clone]
 # The repository is public: everything saved here can be seen by anyone.
 MSG="${1:-Save learned video styles and graphics}"
@@ -16,7 +17,7 @@ fi
 [ -z "$REPO" ] && { echo "No clone of Video-editing-blueprint found. Clone it (git clone https://github.com/EstrellaConsultingGroup/Video-editing-blueprint) and pass its path."; exit 1; }
 B="$HOME/.claude/brand"; mkdir -p "$REPO/brand"
 [ -f "$B/video-styles.json" ] && cp "$B/video-styles.json" "$REPO/brand/"
-for d in graphics style-cards; do
+for d in graphics style-cards furniture; do
   [ -d "$B/$d" ] && { mkdir -p "$REPO/brand/$d"; cp -R "$B/$d/." "$REPO/brand/$d/"; find "$REPO/brand/$d" -name .hyperframes -type d -prune -exec rm -rf {} +; }
 done
 # Fonts are stored once in skills/video-styles/fonts and skills/effects/fonts; the engine fills them into a graphic at

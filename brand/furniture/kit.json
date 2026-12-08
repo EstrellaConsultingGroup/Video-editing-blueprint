@@ -1,0 +1,752 @@
+{
+ "sofa_0": {
+  "item": "sofa",
+  "yaw": 0,
+  "file": "sofa_0.webp",
+  "anchor": [
+   406.0,
+   293.5
+  ],
+  "ppm": 297.42,
+  "size_m": [
+   2.2,
+   0.92
+  ],
+  "elevation": 22.0
+ },
+ "sofa_+30": {
+  "item": "sofa",
+  "yaw": 30,
+  "file": "sofa_+30.webp",
+  "anchor": [
+   323.0,
+   265.3
+  ],
+  "ppm": 242.33,
+  "size_m": [
+   2.2,
+   0.92
+  ],
+  "elevation": 22.0
+ },
+ "sofa_-30": {
+  "item": "sofa",
+  "yaw": -30,
+  "file": "sofa_-30.webp",
+  "anchor": [
+   303.0,
+   264.3
+  ],
+  "ppm": 242.33,
+  "size_m": [
+   2.2,
+   0.92
+  ],
+  "elevation": 22.0
+ },
+ "sofa_+60": {
+  "item": "sofa",
+  "yaw": 60,
+  "file": "sofa_+60.webp",
+  "anchor": [
+   288.0,
+   280.3
+  ],
+  "ppm": 242.33,
+  "size_m": [
+   2.2,
+   0.92
+  ],
+  "elevation": 22.0
+ },
+ "sofa_-60": {
+  "item": "sofa",
+  "yaw": -60,
+  "file": "sofa_-60.webp",
+  "anchor": [
+   220.0,
+   279.3
+  ],
+  "ppm": 242.33,
+  "size_m": [
+   2.2,
+   0.92
+  ],
+  "elevation": 22.0
+ },
+ "armchair_0": {
+  "item": "armchair",
+  "yaw": 0,
+  "file": "armchair_0.webp",
+  "anchor": [
+   336.0,
+   428.6
+  ],
+  "ppm": 485.42,
+  "size_m": [
+   0.95,
+   0.88
+  ],
+  "elevation": 22.0
+ },
+ "armchair_+30": {
+  "item": "armchair",
+  "yaw": 30,
+  "file": "armchair_+30.webp",
+  "anchor": [
+   268.0,
+   348.6
+  ],
+  "ppm": 384.07,
+  "size_m": [
+   0.95,
+   0.88
+  ],
+  "elevation": 22.0
+ },
+ "armchair_-30": {
+  "item": "armchair",
+  "yaw": -30,
+  "file": "armchair_-30.webp",
+  "anchor": [
+   289.0,
+   348.6
+  ],
+  "ppm": 384.07,
+  "size_m": [
+   0.95,
+   0.88
+  ],
+  "elevation": 22.0
+ },
+ "armchair_+60": {
+  "item": "armchair",
+  "yaw": 60,
+  "file": "armchair_+60.webp",
+  "anchor": [
+   283.0,
+   346.6
+  ],
+  "ppm": 384.07,
+  "size_m": [
+   0.95,
+   0.88
+  ],
+  "elevation": 22.0
+ },
+ "armchair_-60": {
+  "item": "armchair",
+  "yaw": -60,
+  "file": "armchair_-60.webp",
+  "anchor": [
+   251.0,
+   346.6
+  ],
+  "ppm": 384.07,
+  "size_m": [
+   0.95,
+   0.88
+  ],
+  "elevation": 22.0
+ },
+ "coffee_table_0": {
+  "item": "coffee_table",
+  "yaw": 0,
+  "file": "coffee_table_0.webp",
+  "anchor": [
+   283.0,
+   319.2
+  ],
+  "ppm": 491.57,
+  "size_m": [
+   1.04,
+   1.04
+  ],
+  "elevation": 22.0
+ },
+ "coffee_table_+30": {
+  "item": "coffee_table",
+  "yaw": 30,
+  "file": "coffee_table_+30.webp",
+  "anchor": [
+   213.0,
+   255.5
+  ],
+  "ppm": 376.89,
+  "size_m": [
+   1.04,
+   1.04
+  ],
+  "elevation": 22.0
+ },
+ "coffee_table_-30": {
+  "item": "coffee_table",
+  "yaw": -30,
+  "file": "coffee_table_-30.webp",
+  "anchor": [
+   213.0,
+   230.5
+  ],
+  "ppm": 376.89,
+  "size_m": [
+   1.04,
+   1.04
+  ],
+  "elevation": 22.0
+ },
+ "coffee_table_+60": {
+  "item": "coffee_table",
+  "yaw": 60,
+  "file": "coffee_table_+60.webp",
+  "anchor": [
+   213.0,
+   260.5
+  ],
+  "ppm": 376.89,
+  "size_m": [
+   1.04,
+   1.04
+  ],
+  "elevation": 22.0
+ },
+ "coffee_table_-60": {
+  "item": "coffee_table",
+  "yaw": -60,
+  "file": "coffee_table_-60.webp",
+  "anchor": [
+   213.0,
+   215.5
+  ],
+  "ppm": 376.89,
+  "size_m": [
+   1.04,
+   1.04
+  ],
+  "elevation": 22.0
+ },
+ "side_table_0": {
+  "item": "side_table",
+  "yaw": 0,
+  "file": "side_table_0.webp",
+  "anchor": [
+   254.0,
+   526.0
+  ],
+  "ppm": 875.71,
+  "size_m": [
+   0.48,
+   0.48
+  ],
+  "elevation": 22.0
+ },
+ "side_table_+30": {
+  "item": "side_table",
+  "yaw": 30,
+  "file": "side_table_+30.webp",
+  "anchor": [
+   202.0,
+   432.9
+  ],
+  "ppm": 718.49,
+  "size_m": [
+   0.48,
+   0.48
+  ],
+  "elevation": 22.0
+ },
+ "side_table_-30": {
+  "item": "side_table",
+  "yaw": -30,
+  "file": "side_table_-30.webp",
+  "anchor": [
+   202.0,
+   432.9
+  ],
+  "ppm": 718.49,
+  "size_m": [
+   0.48,
+   0.48
+  ],
+  "elevation": 22.0
+ },
+ "side_table_+60": {
+  "item": "side_table",
+  "yaw": 60,
+  "file": "side_table_+60.webp",
+  "anchor": [
+   202.0,
+   432.9
+  ],
+  "ppm": 718.49,
+  "size_m": [
+   0.48,
+   0.48
+  ],
+  "elevation": 22.0
+ },
+ "side_table_-60": {
+  "item": "side_table",
+  "yaw": -60,
+  "file": "side_table_-60.webp",
+  "anchor": [
+   202.0,
+   432.9
+  ],
+  "ppm": 718.49,
+  "size_m": [
+   0.48,
+   0.48
+  ],
+  "elevation": 22.0
+ },
+ "floor_lamp_0": {
+  "item": "floor_lamp",
+  "yaw": 0,
+  "file": "floor_lamp_0.webp",
+  "anchor": [
+   113.0,
+   740.4
+  ],
+  "ppm": 429.7,
+  "size_m": [
+   0.42,
+   0.42
+  ],
+  "elevation": 22.0
+ },
+ "floor_lamp_+30": {
+  "item": "floor_lamp",
+  "yaw": 30,
+  "file": "floor_lamp_+30.webp",
+  "anchor": [
+   108.0,
+   712.8
+  ],
+  "ppm": 411.05,
+  "size_m": [
+   0.42,
+   0.42
+  ],
+  "elevation": 22.0
+ },
+ "floor_lamp_-30": {
+  "item": "floor_lamp",
+  "yaw": -30,
+  "file": "floor_lamp_-30.webp",
+  "anchor": [
+   108.0,
+   712.8
+  ],
+  "ppm": 411.05,
+  "size_m": [
+   0.42,
+   0.42
+  ],
+  "elevation": 22.0
+ },
+ "floor_lamp_+60": {
+  "item": "floor_lamp",
+  "yaw": 60,
+  "file": "floor_lamp_+60.webp",
+  "anchor": [
+   108.0,
+   712.8
+  ],
+  "ppm": 411.05,
+  "size_m": [
+   0.42,
+   0.42
+  ],
+  "elevation": 22.0
+ },
+ "floor_lamp_-60": {
+  "item": "floor_lamp",
+  "yaw": -60,
+  "file": "floor_lamp_-60.webp",
+  "anchor": [
+   108.0,
+   712.8
+  ],
+  "ppm": 411.05,
+  "size_m": [
+   0.42,
+   0.42
+  ],
+  "elevation": 22.0
+ },
+ "plant_0": {
+  "item": "plant",
+  "yaw": 0,
+  "file": "plant_0.webp",
+  "anchor": [
+   95.0,
+   736.2
+  ],
+  "ppm": 308.38,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "elevation": 22.0
+ },
+ "plant_+30": {
+  "item": "plant",
+  "yaw": 30,
+  "file": "plant_+30.webp",
+  "anchor": [
+   104.0,
+   697.3
+  ],
+  "ppm": 293.42,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "elevation": 22.0
+ },
+ "plant_-30": {
+  "item": "plant",
+  "yaw": -30,
+  "file": "plant_-30.webp",
+  "anchor": [
+   88.0,
+   695.3
+  ],
+  "ppm": 293.42,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "elevation": 22.0
+ },
+ "plant_+60": {
+  "item": "plant",
+  "yaw": 60,
+  "file": "plant_+60.webp",
+  "anchor": [
+   109.0,
+   698.3
+  ],
+  "ppm": 293.42,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "elevation": 22.0
+ },
+ "plant_-60": {
+  "item": "plant",
+  "yaw": -60,
+  "file": "plant_-60.webp",
+  "anchor": [
+   88.0,
+   693.3
+  ],
+  "ppm": 293.42,
+  "size_m": [
+   0.6,
+   0.6
+  ],
+  "elevation": 22.0
+ },
+ "dining_set_0": {
+  "item": "dining_set",
+  "yaw": 0,
+  "file": "dining_set_0.webp",
+  "anchor": [
+   300.0,
+   304.1
+  ],
+  "ppm": 275.78,
+  "size_m": [
+   1.8,
+   2.0
+  ],
+  "elevation": 22.0
+ },
+ "dining_set_+30": {
+  "item": "dining_set",
+  "yaw": 30,
+  "file": "dining_set_+30.webp",
+  "anchor": [
+   259.0,
+   276.1
+  ],
+  "ppm": 235.07,
+  "size_m": [
+   1.8,
+   2.0
+  ],
+  "elevation": 22.0
+ },
+ "dining_set_-30": {
+  "item": "dining_set",
+  "yaw": -30,
+  "file": "dining_set_-30.webp",
+  "anchor": [
+   294.0,
+   276.1
+  ],
+  "ppm": 235.07,
+  "size_m": [
+   1.8,
+   2.0
+  ],
+  "elevation": 22.0
+ },
+ "dining_set_+60": {
+  "item": "dining_set",
+  "yaw": 60,
+  "file": "dining_set_+60.webp",
+  "anchor": [
+   299.0,
+   281.1
+  ],
+  "ppm": 235.07,
+  "size_m": [
+   1.8,
+   2.0
+  ],
+  "elevation": 22.0
+ },
+ "dining_set_-60": {
+  "item": "dining_set",
+  "yaw": -60,
+  "file": "dining_set_-60.webp",
+  "anchor": [
+   290.0,
+   281.1
+  ],
+  "ppm": 235.07,
+  "size_m": [
+   1.8,
+   2.0
+  ],
+  "elevation": 22.0
+ },
+ "bed_0": {
+  "item": "bed",
+  "yaw": 0,
+  "file": "bed_0.webp",
+  "anchor": [
+   288.0,
+   360.4
+  ],
+  "ppm": 257.02,
+  "size_m": [
+   1.69,
+   2.17
+  ],
+  "elevation": 22.0
+ },
+ "bed_+30": {
+  "item": "bed",
+  "yaw": 30,
+  "file": "bed_+30.webp",
+  "anchor": [
+   264.0,
+   294.7
+  ],
+  "ppm": 197.74,
+  "size_m": [
+   1.69,
+   2.17
+  ],
+  "elevation": 22.0
+ },
+ "bed_-30": {
+  "item": "bed",
+  "yaw": -30,
+  "file": "bed_-30.webp",
+  "anchor": [
+   283.0,
+   294.7
+  ],
+  "ppm": 197.74,
+  "size_m": [
+   1.69,
+   2.17
+  ],
+  "elevation": 22.0
+ },
+ "bed_+60": {
+  "item": "bed",
+  "yaw": 60,
+  "file": "bed_+60.webp",
+  "anchor": [
+   315.0,
+   291.7
+  ],
+  "ppm": 197.74,
+  "size_m": [
+   1.69,
+   2.17
+  ],
+  "elevation": 22.0
+ },
+ "bed_-60": {
+  "item": "bed",
+  "yaw": -60,
+  "file": "bed_-60.webp",
+  "anchor": [
+   272.0,
+   291.7
+  ],
+  "ppm": 197.74,
+  "size_m": [
+   1.69,
+   2.17
+  ],
+  "elevation": 22.0
+ },
+ "nightstand_0": {
+  "item": "nightstand",
+  "yaw": 0,
+  "file": "nightstand_0.webp",
+  "anchor": [
+   315.0,
+   519.3
+  ],
+  "ppm": 848.3,
+  "size_m": [
+   0.5,
+   0.4
+  ],
+  "elevation": 22.0
+ },
+ "nightstand_+30": {
+  "item": "nightstand",
+  "yaw": 30,
+  "file": "nightstand_+30.webp",
+  "anchor": [
+   259.0,
+   438.5
+  ],
+  "ppm": 696.58,
+  "size_m": [
+   0.5,
+   0.4
+  ],
+  "elevation": 22.0
+ },
+ "nightstand_-30": {
+  "item": "nightstand",
+  "yaw": -30,
+  "file": "nightstand_-30.webp",
+  "anchor": [
+   278.0,
+   438.5
+  ],
+  "ppm": 696.58,
+  "size_m": [
+   0.5,
+   0.4
+  ],
+  "elevation": 22.0
+ },
+ "nightstand_+60": {
+  "item": "nightstand",
+  "yaw": 60,
+  "file": "nightstand_+60.webp",
+  "anchor": [
+   268.0,
+   441.5
+  ],
+  "ppm": 696.58,
+  "size_m": [
+   0.5,
+   0.4
+  ],
+  "elevation": 22.0
+ },
+ "nightstand_-60": {
+  "item": "nightstand",
+  "yaw": -60,
+  "file": "nightstand_-60.webp",
+  "anchor": [
+   239.0,
+   441.5
+  ],
+  "ppm": 696.58,
+  "size_m": [
+   0.5,
+   0.4
+  ],
+  "elevation": 22.0
+ },
+ "console_0": {
+  "item": "console",
+  "yaw": 0,
+  "file": "console_0.webp",
+  "anchor": [
+   422.0,
+   280.9
+  ],
+  "ppm": 445.97,
+  "size_m": [
+   1.6,
+   0.45
+  ],
+  "elevation": 22.0
+ },
+ "console_+30": {
+  "item": "console",
+  "yaw": 30,
+  "file": "console_+30.webp",
+  "anchor": [
+   350.0,
+   272.6
+  ],
+  "ppm": 378.35,
+  "size_m": [
+   1.6,
+   0.45
+  ],
+  "elevation": 22.0
+ },
+ "console_-30": {
+  "item": "console",
+  "yaw": -30,
+  "file": "console_-30.webp",
+  "anchor": [
+   309.0,
+   272.6
+  ],
+  "ppm": 378.35,
+  "size_m": [
+   1.6,
+   0.45
+  ],
+  "elevation": 22.0
+ },
+ "console_+60": {
+  "item": "console",
+  "yaw": 60,
+  "file": "console_+60.webp",
+  "anchor": [
+   293.0,
+   289.6
+  ],
+  "ppm": 378.35,
+  "size_m": [
+   1.6,
+   0.45
+  ],
+  "elevation": 22.0
+ },
+ "console_-60": {
+  "item": "console",
+  "yaw": -60,
+  "file": "console_-60.webp",
+  "anchor": [
+   208.0,
+   289.6
+  ],
+  "ppm": 378.35,
+  "size_m": [
+   1.6,
+   0.45
+  ],
+  "elevation": 22.0
+ }
+}

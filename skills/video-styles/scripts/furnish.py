@@ -405,8 +405,8 @@ def sk_furnish(c, e):
     # shadows under everything that has landed (and growing under what is about to)
     for i, it, k, x, y, ls, a, b in land_fx + fly:
         al = 0.5 * k ** 2.5
-        shadow(c, x, y + it['d_px'] * ls * 0.04, it['w_px'] * ls * 1.04, max(3, it['d_px'] * ls * 0.42), al * 0.55)
-        shadow(c, x, y + it['d_px'] * ls * 0.08, it['w_px'] * ls * 0.86, max(2, it['d_px'] * ls * 0.16), al)
+        shadow(c, x, y - it['d_px'] * ls * 0.02, it['w_px'] * ls * 1.0, max(3, it['d_px'] * ls * 0.40), al * 0.55)
+        shadow(c, x, y, it['w_px'] * ls * 0.8, max(2, it['d_px'] * ls * 0.13), al)
     shake = [0.0, 0.0]
     for i, it, k, x, y, ls, a, b in sorted(land_fx, key=lambda r: -r[1]['Z']):
         tau = c.lt - b; sq = 0.0

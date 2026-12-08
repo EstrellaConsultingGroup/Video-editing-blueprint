@@ -1564,12 +1564,24 @@ def mix_sfx(video, events, dst, gain=0.6, lufs=-14.0):
                                capture_output=True, text=True).stderr
             try:
                 m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
+                if not np.isfinite(float(m['input_i'])):  # silent track (e.g. a render with no voice): mix the effects alone
+                    raise StopIteration
                 norm = (f"loudnorm=I={lufs}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
                         f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000,")
             except (ValueError, KeyError):
                 norm = f'loudnorm=I={lufs}:TP=-1.5:LRA=11,aresample=48000,'
+            except StopIteration:
+                has_a = False
+    if has_a:
         fc = ['-filter_complex', f'[0:a]{norm}anull[v];[v][1:a]amix=inputs=2:normalize=0:duration=first,'
               'alimiter=limit=0.89:level=0[a]', '-map', '0:v', '-map', '[a]']
+    elif lufs:  # effects only: measure, apply the gain, then limit (loudnorm alone undershoots on short hits)
+        r = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                           capture_output=True, text=True).stderr
+        mi = re.findall(r'I:\s+(-?[\d.]+) LUFS', r)
+        g = min(lufs - float(mi[-1]), 30) if mi else 0
+        fc = ['-filter_complex', f'[1:a]volume={g:.2f}dB,alimiter=limit=0.7:attack=1:release=60:level=0,aresample=48000[a]',
+              '-map', '0:v', '-map', '[a]', '-shortest']
     else:
         fc = ['-map', '0:v', '-map', '1:a', '-shortest']
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, *fc, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', dst], check=True)

@@ -33,7 +33,8 @@ find "$REPO/brand/graphics" -type d -name assets -empty -delete 2>/dev/null
 cd "$REPO" || exit 1
 # The canonical address (GitHub otherwise prints a "repository moved" notice on every push).
 case "$(git remote get-url origin 2>/dev/null)" in
-  *github.com/EstrellaConsultingGroup/video-editing-blueprint*) git remote set-url origin https://github.com/EstrellaConsultingGroup/Video-editing-blueprint ;;
+  *github.com/EstrellaConsultingGroup/[Vv]ideo-editing-blueprint) git remote set-url origin https://github.com/EstrellaConsultingGroup/Video-editing-blueprint.git ;;
+  *github.com/EstrellaConsultingGroup/video-editing-blueprint*) git remote set-url origin https://github.com/EstrellaConsultingGroup/Video-editing-blueprint.git ;;
 esac
 BR="$(git rev-parse --abbrev-ref HEAD)"
 # Catch up with the repository first (another session or a merged pull request may have changed it), so the push

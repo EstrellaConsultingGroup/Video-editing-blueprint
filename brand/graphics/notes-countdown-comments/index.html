@@ -33,7 +33,7 @@
   const heart = '<svg class="ht" viewBox="0 0 24 24"><path class="hp" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="none" stroke="#999" stroke-width="1.8"/></svg>';
   const add = (nm, when, msg, col, cls) => { const c = document.createElement('div'); c.className = 'c ' + cls; c.innerHTML = `<div class="a" style="background:${col}"></div><div class="tx"><div class="n"><b></b><span>${when}</span></div><div class="m"></div><div class="r">Reply</div></div>${heart}`;
     c.querySelector('b').textContent = nm; c.querySelector('.m').textContent = msg; list.appendChild(c); return c; };
-  add(vs[0] || 'viewer', 'now', kw, '#FFB4C8', 'c1'); add(V.name, 'Creator \u00b7 now', V.reply, 'linear-gradient(135deg,#FF2A7B,#8E3BFF)', 'rp'); add(vs[1] || 'viewer', '3m', kw, '#B9D7FF', 'c3');
+  add(vs[0] || 'viewer', 'now', kw, '#FFB4C8', 'c1'); add(V.name, 'Creator \u00b7 now', V.reply, 'linear-gradient(135deg,#FF2A7B,#8E3BFF)', 'rp'); if (vs.length > 1 && vs[1]) add(vs[1], '3m', kw, '#B9D7FF', 'c3');
   tl.fromTo('#cm .in', { y: -40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.5)' }, 0);
   tl.fromTo('.c1, .c3', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.12 }, 0.15);
   tl.fromTo('.rp', { opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }, { opacity: 1, height: 'auto', paddingTop: 12, paddingBottom: 12, duration: 0.3, ease: 'power2.out' }, 0.9);

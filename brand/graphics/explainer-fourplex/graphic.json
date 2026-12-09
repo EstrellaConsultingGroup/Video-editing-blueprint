@@ -1,0 +1,14 @@
+{
+ "description": "House hack, explained: a four-unit building draws itself, the owner's unit lights up YOU, the other three light up RENT with a dollar sign, then a line under it",
+ "kind": "diagram",
+ "on": "words",
+ "words": ["four-family", "fourplex", "multi-family", "multifamily", "units", "duplex", "triplex", "house-hack", "hack"],
+ "fills": {},
+ "hide_captions": true,
+ "lead": 0.05,
+ "sfx": "pop",
+ "guard": false,
+ "room": false,
+ "style": "luxury-tour",
+ "learned_from": "Built for Estrella Consulting Group's VA loan explainer (Dec 2026)"
+}

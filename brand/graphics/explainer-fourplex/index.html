@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- House hack, explained: a four-unit building draws itself, the owner's unit lights up gold with YOU, then the other three light up green with RENT and a dollar sign, and a line says what that means. -->
+<html lang="en" data-composition-variables='[{"id":"you","type":"string","label":"Owner unit label","default":"YOU"},{"id":"rent","type":"string","label":"Rented unit label","default":"RENT"},{"id":"line","type":"string","label":"Line under the building","default":"Tenants help pay the mortgage"},{"id":"accent","type":"color","label":"Owner colour","default":"#FFC24A"},{"id":"money","type":"color","label":"Rent colour","default":"#2BD67B"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'AntonX'; src: url('assets/Anton-Regular.ttf'); font-weight: 400; font-style: normal; font-display: block; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Inter', sans-serif; }
+  #g { position: absolute; left: 190px; top: 430px; width: 700px; }
+  .roof { width: 0; height: 0; margin: 0 0 0 -30px; border-left: 380px solid transparent; border-right: 380px solid transparent; border-bottom: 150px solid #F4F1EA; transform-origin: 50% 100%; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
+  .body { position: relative; background: #F4F1EA; border-radius: 0 0 18px 18px; padding: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+  .u { position: relative; height: 250px; border-radius: 16px; background: #2A2F3A; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .u .glow { position: absolute; inset: 0; opacity: 0; }
+  .u .lb { position: relative; font: 400 74px 'AntonX', sans-serif; color: #fff; letter-spacing: 0.02em; opacity: 0; }
+  .u .dl { position: relative; font: 900 64px 'Inter', sans-serif; color: #fff; opacity: 0; margin-top: -4px; }
+  .door { width: 120px; height: 70px; margin: 0 auto; background: #F4F1EA; border-radius: 0 0 10px 10px; }
+  .ln { margin-top: 44px; text-align: center; font: 800 52px 'Inter', sans-serif; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,0.8); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="5.0">
+  <div id="g" class="clip" data-start="0" data-duration="5.0" data-track-index="1">
+    <div class="roof"></div>
+    <div class="body">
+      <div class="u u0"><div class="glow"></div><div class="lb"></div></div>
+      <div class="u u1"><div class="glow"></div><div class="lb"></div><div class="dl">$</div></div>
+      <div class="u u2"><div class="glow"></div><div class="lb"></div><div class="dl">$</div></div>
+      <div class="u u3"><div class="glow"></div><div class="lb"></div><div class="dl">$</div></div>
+    </div>
+    <div class="ln"></div>
+  </div>
+</div>
+<script>
+  const V = window.__hyperframes.getVariables();
+  const tl = gsap.timeline({ paused: true });
+  document.querySelector('.u0 .lb').textContent = V.you;
+  document.querySelector('.u0 .glow').style.background = V.accent;
+  [1, 2, 3].forEach(i => { document.querySelector('.u' + i + ' .lb').textContent = V.rent; document.querySelector('.u' + i + ' .glow').style.background = V.money; });
+  document.querySelector('.u0 .lb').style.color = '#111';
+  document.querySelector('.ln').textContent = V.line;
+  tl.fromTo('.body', { y: 260, opacity: 0, scaleY: 0.4 }, { y: 0, opacity: 1, scaleY: 1, duration: 0.4, ease: 'back.out(1.6)', transformOrigin: '50% 100%' }, 0);
+  tl.fromTo('.roof', { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)' }, 0.3);
+  tl.fromTo('.u0 .glow', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.75);
+  tl.fromTo('.u0 .lb', { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(3)' }, 0.8);
+  [1, 2, 3].forEach((i, k) => {
+    const t = 1.35 + k * 0.4;
+    tl.fromTo('.u' + i + ' .glow', { opacity: 0 }, { opacity: 1, duration: 0.18 }, t);
+    tl.fromTo('.u' + i + ' .lb', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'power3.out' }, t + 0.05);
+    tl.fromTo('.u' + i + ' .dl', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(3)' }, t + 0.15);
+  });
+  tl.to('.dl', { y: -10, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: 0.08 }, 2.7);
+  tl.fromTo('.ln', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }, 2.75);
+  tl.to('#g', { y: -60, opacity: 0, duration: 0.3, ease: 'power2.in' }, 4.7);
+  window.__timelines = window.__timelines || {}; window.__timelines['graphic'] = tl;
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Luxury tour: the owner's close. The shot dims and blurs behind a dark scrim, then line by line: the specs, TEXT, the keyword in huge glowing capitals, "number in the caption", the website, a Follow pill and the brokerage line. No phone number on screen (TikTok rule). -->
-<html lang="en" data-composition-variables='[{"id": "keyword", "type": "string", "label": "Text-in keyword", "default": "TOUR"}, {"id": "specs", "type": "string", "label": "Specs line (optional)", "default": ""}, {"id": "site", "type": "string", "label": "Website", "default": "MEETLUIS.COM"}, {"id": "handle", "type": "string", "label": "Handle", "default": "@LuisTheCloser"}, {"id": "brokerage", "type": "string", "label": "Brokerage line", "default": "Luis Estrella | Keller Williams Village Square Realty"}]'>
+<html lang="en" data-composition-variables='[{"id": "keyword", "type": "string", "label": "Text-in keyword", "default": "TOUR"}, {"id": "verb", "type": "string", "label": "Action word above the keyword", "default": "TEXT"}, {"id": "sub", "type": "string", "label": "Line under the keyword", "default": "number in the caption"}, {"id": "specs", "type": "string", "label": "Specs line (optional)", "default": ""}, {"id": "site", "type": "string", "label": "Website", "default": "MEETLUIS.COM"}, {"id": "handle", "type": "string", "label": "Handle", "default": "@LuisTheCloser"}, {"id": "brokerage", "type": "string", "label": "Brokerage line", "default": "Luis Estrella | Keller Williams Village Square Realty"}]'>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
@@ -26,8 +26,8 @@
 <div id="root" data-composition-id="graphic" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="4.5">
   <div id="scrim" class="clip" data-start="0" data-duration="4.5" data-track-index="0"></div>
   <div id="g" class="clip" data-start="0" data-duration="4.5" data-track-index="1">
-    <div class="row r0"><span class="sp"></span></div><div class="row r1 tx">TEXT</div><div class="row r2 kw"></div>
-    <div class="row r3"><span class="nc">number in the caption</span></div><div class="row r4 st"></div>
+    <div class="row r0"><span class="sp"></span></div><div class="row r1 tx"></div><div class="row r2 kw"></div>
+    <div class="row r3"><span class="nc"></span></div><div class="row r4 st"></div>
     <div class="row r5"><span class="fo"></span></div><div class="row r6 br"></div>
   </div>
 </div>
@@ -37,6 +37,7 @@
   const sp = document.querySelector('.sp'); sp.textContent = V.specs; if (!V.specs) sp.parentElement.style.visibility = 'hidden';
   const kw = String(V.keyword).replace(/["“”]/g, '').toUpperCase(); const k = document.querySelector('.kw'); k.textContent = '\u201C' + kw + '\u201D';
   k.style.display = 'inline-block'; let fs = 190; while (k.getBoundingClientRect().width > 960 && fs > 90) { fs -= 6; k.style.fontSize = fs + 'px'; }
+  document.querySelector('.r1').textContent = V.verb; const nc = document.querySelector('.nc'); nc.textContent = V.sub; if (!V.sub) nc.parentElement.style.visibility = 'hidden';
   document.querySelector('.st').textContent = V.site; document.querySelector('.fo').textContent = '+ Follow ' + V.handle; document.querySelector('.br').textContent = V.brokerage;
   tl.fromTo('#scrim', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0);
   [0.1, 0.35, 0.6, 1.0, 1.3, 1.65, 2.0].forEach((t, i) => tl.fromTo('.r' + i, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: i === 2 ? 'back.out(2.2)' : 'power3.out' }, t));

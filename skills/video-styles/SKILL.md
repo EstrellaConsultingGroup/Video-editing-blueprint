@@ -127,6 +127,36 @@ in", "add furniture at 0:04"); it is never part of a style by itself. It works o
 - Best on a steady, slow shot of one empty room that holds for 3 s or more: the pieces take about 0.4 s each. A shot that
   cuts away ends the staging (give each room its own `--furnish` with an end time).
 
+## Before-and-after staging from two photos (`walkthrough.py`)
+When the user has an **empty listing photo and a staged photo of the same room** (usually AI-staged) and wants the
+"furniture flies in" reel. Different from `sk-furnish`: no video needed, and the furniture is the staged photo's own,
+so the video ends exactly on their staged look. CPU only, about 20 s per video.
+
+```bash
+W=~/.claude/skills/video-styles/scripts/walkthrough.py
+$PY $W empty.jpg staged.jpg out.mp4 --check        # out_check.png + out_pieces.json: look at it first
+$PY $W empty.jpg staged.jpg out.mp4                # 1080x1920 with whooshes and thumps
+$PY $W empty.jpg staged.jpg check.png --still 3,5,8   # check frames
+```
+- The video: a slow pan of the empty room (`--pan`, 2.6 s), then the pieces arrive one by one: the rug unrolls, wall
+  art slides on, furniture flies in from the side or drops from above, with motion blur, a squash, dust and a thump
+  (big pieces shake the frame). The camera follows each piece, the frame settles exactly on the staged photo, then
+  pulls back to show the whole room over a blurred copy of it (`--no-fit-end` stays close). `--hold` (3 s), `--gap`,
+  `--fly`, `--zoom`, `--size 1080x1350` for a 4:5 post, `--no-sfx`.
+- **Always look at the check picture.** Pieces are found automatically (what changed between the photos, split by
+  colour and position) and coloured by kind: rug (yellow), wall (blue), fly (green), drop (pink). Auto pieces are
+  chunks, not always whole objects: a sofa can come in two halves. For a clean result, write the pieces yourself
+  from the check picture and pass `--pieces pieces.json`:
+  `[{"box": [x0, y0, x1, y1], "kind": "rug"}, ...]` in shares (0-1) of the staged photo, in arrival order: rug first,
+  wall art, then furniture; a piece that sits on another (cushions, a vase, a coffee table on the rug) after it.
+  A later piece wins where boxes overlap; `"shape": "ellipse"` for round things. Example:
+  [`docs/walkthrough-sample/pieces.json`](../../docs/walkthrough-sample/pieces.json). Hidden parts (the rug under the
+  table) are filled in from the piece's own colours, so no hole shows before the next piece lands.
+- `--horizon` (0.5): eye level as a share of the photo height; pieces wholly above it and rectangular are wall art.
+- The two photos must be the same room from the same spot. Small shifts and exposure changes are corrected.
+- Tests and the sample pair: `$PY -m pytest ~/.claude/skills/video-styles/tests` (makes `empty.jpg`/`staged.jpg`
+  from the furniture kit with `tests/sample_pair.py`).
+
 ## Style layers (`sk-*`) for hand-edited plans
 | Layer | What it does | Options |
 |---|---|---|

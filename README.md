@@ -43,6 +43,7 @@ The last 11 are rebuilt from the themes of [blotato/contentskills](https://githu
 | **`style-from-reference`** | Give it a video whose editing you love (a link or a file). It studies a minute of it frame by frame, measures its pace, grade and colours against your footage, writes a style card, saves it as **your own style**, and edits your video in it. Next time: "edit this in my *name* style". |
 | **`copy-video-style`** | Studies a reference video's style and makes a short original sample clip in it with HyperFrames, without touching your footage. Bundled unchanged from [claude-copy-style](https://github.com/jasonc00person/claude-copy-style). |
 | **`openhouse-3d`** | Rebuilds a house as a 3D model from its listing photos and renders a walkthrough or fly-through film in Blender, with virtual staging, landscaping and photo-vs-render comparisons. Wraps [yunfanye/openhouse-3d](https://github.com/yunfanye/openhouse-3d) (MIT); `setup.sh` downloads the pinned version plus Blender as the `bpy` Python module (Python 3.13). Optional: `INSTALL_OPENHOUSE=1 bash install.sh`. |
+| **Staging walkthrough** (in `video-styles`) | Turns an empty listing photo and an AI-staged photo of the same room into a vertical 1080x1920 before-and-after: a slow pan of the empty room, then the rug unrolls, wall art slides on and the furniture flies or drops in with dust and thumps, ending on the whole staged room. CPU only, about 20 s per video. Sample: [`docs/walkthrough-sample/`](docs/walkthrough-sample/). |
 | **`video-quality-check`** | Checks a finished video before posting: 9:16 format, TikTok/Reels loudness (-14 LUFS), peaks, dead air, black or frozen frames, the face under the app's top bar, captions that don't match what's said. Draws the app safe zone on a contact sheet. |
 | **`brand-brief`** | Captures your business, audience, offer and voice once, so every writing skill uses it. |
 | **`content-coach`** | Turns "I don't know what to post" into a post: asks questions, picks the angle, drafts it. |
@@ -81,6 +82,8 @@ skills/
     EDITING-RULES.md       the standing editing rules
     styles.json            the 23 style recipes
     scripts/style.py       the engine
+    scripts/walkthrough.py empty + staged photo -> before-and-after staging video
+    tests/                 sample photo pair + tests for walkthrough.py
     fonts/                 OFL fonts for the newer styles
     graphics/              built-in graphic templates (stat-counter, step-card, headline-bar) + _starter
     scripts/save-to-repo.sh  saves learned styles + graphics into this repository's brand/
@@ -93,7 +96,7 @@ skills/
 vendor/README.md           links to the upstream projects, pinned to the commits the skills were built from
 brand/                     what Claude learned for you: video-styles.json, graphics/, style-cards/ (see brand/README.md)
 install.sh
-docs/                      style reel and preview frames
+docs/                      style reel, preview frames, the staging walkthrough sample
 ```
 
 `style.py` runs in four steps:
